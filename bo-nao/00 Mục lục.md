@@ -25,6 +25,7 @@ Bộ não thứ hai của **web KPI sản xuất** (nhánh `claude/beautiful-pto
 
 ## Chung
 - [[Công cụ Claude]]: skill thiết kế, vai chuyên gia, plugin.
+- [[Cách dùng AI hiệu quả – kinh nghiệm cộng đồng]]: 69 mẹo (trí nhớ, kiểm chứng, giao việc, chế độ lô, trợ lý) – chủ dự án gửi 28/11.
 
 ## Cách giữ bộ não sống (cho phiên Claude)
 1. Đầu phiên: đọc `CLAUDE.md`, ghi chú này, rồi [[Việc chờ chủ dự án]] và các ghi chú của chủ đề sắp làm.
