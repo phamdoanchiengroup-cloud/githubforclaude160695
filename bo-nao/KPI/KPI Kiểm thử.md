@@ -22,6 +22,7 @@ DATA=/đường/dẫn/csdl.json OUT=/tmp/xem-thu-kpi.html node kpi-app/tests/tao
 - Lỗi đã biết: `hieu-ung.js` còn 1 lỗi "khung chờ tải bảng KPI" có từ trước (bản xem thử trả kết quả quá nhanh). – [[KPI Bảo mật và vận hành]]
 
 ## 15/11 – kiểm thử mới + dữ liệu thật
+- 29/11 tiện ích: `F=<bản xem thử DATA + DH> [BO_CHU=1] node kpi-app/tests/tien-ich-web.js` (chủ sở hữu 23 + TP 7 + CN 4).
 - 29/11 email 7h30 + báo cáo GĐSX: `F=<bản xem thử dựng với DATA + DH, GIO=…T07:30> node kpi-app/tests/bao-cao-sang-web.js` (3) · `don-hang.js` mục 4i (+3). DH lấy từ Sheet cầu nối: tách khối 61 cột theo ô `#TAB <tên>` dòng 1, dữ liệu từ dòng 2.
 - Mới: `du-bao-web.js` 18, `mot-khuc.js` 20 (DATA), `uu-tien-web.js` 20 (DATA). Đạt lại hết: `don-hang.js` 141, `quy-trinh.js` 76, `ho-so.js` 28, `luu-tru.js` 15, `cau-hinh-gay.js` 50.
 - Sheet thật nay có số do web tự ghi (DonHangChup, PhanLoaiSKU, CauHinhSP, QuyTrinh, CauHinhGay…) → các bộ kiểm thử **xóa trống các sheet đó trong bộ nhớ** trước khi chạy; ô "=..." ở sheet có sẵn được Sheets ẩn dấu ' (vẫn là chữ) nên kiểm "không thành #CONG_THUC".

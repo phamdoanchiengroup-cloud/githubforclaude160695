@@ -8,7 +8,7 @@ Chủ dự án hỏi 29/11: "trên web còn gắn được tiện ích nào cho 
 Nguồn: máy chủ `kpi-app/tests/tien-ich/tien-ich.gs` (nối cuối Code.gs bởi `va-code.py`), web `tests/tien-ich/tien-ich-web.html` (chèn trước `</body>` cuối Index.html – mục vá 57 `va-tien-ich-web.py`).
 1. **Tìm & đi nhanh** – Ctrl+K, phím `/`, nút 🔍 nổi (điện thoại): trang, lệnh, nhân viên (mở hồ sơ / khen), mã đơn (`tiMoDon` lọc bảng đơn), gõ không dấu được. `tiPal`, `tiPalDs`.
 2. **Ghim** 📌 (đã có sẵn "Việc hôm nay" nên chỉ thêm ghim): tối đa 12 trang / mã đơn mỗi tài khoản, lưu Script Properties `TI_GHIM_<tk>` (`tiGhim`), chip ở đầu Việc hôm nay / Tổng quan.
-3. **Vuốt để chọn khi duyệt sản lượng** (điện thoại: vuốt phải chọn người, trái bỏ) + **5 giây Hoàn tác** trước khi gửi duyệt (bọc `duyetDaChonSL`; không có hoàn tác SAU khi duyệt vì quy tắc "duyệt xong không sửa").
+3. **Duyệt hàng loạt có 5 giây Hoàn tác** – web ĐÃ CÓ vuốt từng người (phải = duyệt, trái = từ chối, 4 giây hoàn tác – mục `tt-keo`), nên chỉ thêm hoàn tác cho nút "Duyệt các dòng đã chọn" (bọc `duyetDaChonSL`). Phần vuốt tự viết đã gỡ vì trùng.
 4. **Ghi chú giao ca** – sheet `GiaoCa` (TP ghi xưởng mình, ban điều hành chọn xưởng), 3 dòng: vấn đề / việc dở / cần ca sau; hiện ở Tổng quan + TV. `tiGhiGiaoCa`.
 5. **📤 Gửi Zalo** – chụp khung đang xem bằng html2canvas (tải từ cdnjs khi bấm) → chia sẻ (điện thoại) hoặc tải ảnh. `tiChupGui`.
 6. **🎤 Nói** – ở ô tìm nhanh và các ô giao ca / khen (Web Speech vi-VN). *Chưa đo* trong khung Apps Script (có thể bị chặn micro → báo gõ tay).
@@ -23,3 +23,7 @@ Nguồn: máy chủ `kpi-app/tests/tien-ich/tien-ich.gs` (nối cuối Code.gs b
 
 ## Kiểm thử
 `tests/tien-ich-web.js` (F=bản xem thử dựng với DATA + DH): chủ sở hữu (máy tính), TP Đóng gói (điện thoại 390px), CN c191.
+- Kết quả 29/11: chủ sở hữu 23 mục (ô tìm, ghim, hỏi "Kho còn thiếu…" → "Kho: còn thiếu 7.056 sp ở 21 đơn", giao ca, khen, chặn công thức, tổng kết tuần, TV, xem như TP chặn lưu, email báo việc bật / tắt) · TP Đóng gói (điện thoại) 7 · công nhân c040 4 – **đạt hết**. Chạy nhanh phần TP + CN: `BO_CHU=1`. Máy chủ giả mới cho mỗi trang (ghi ở trang này không thấy ở trang khác).
+- Chuyên gia `code-reviewer` (2 lượt): đã sửa – TV chỉ cho quản lý (`tv = !!tv && ql`), CN chỉ thấy lời khen của mình, TP hỏi sản lượng xưởng khác bị chặn, đọc ngày từ Sheet kiểu Date, kiểm mã xưởng khi ghi giao ca, thoát chữ ngày giờ.
+- Chưa đo: micro (🎤) và chia sẻ ảnh (📤) trong khung Apps Script thật; email báo việc gửi thật.
+

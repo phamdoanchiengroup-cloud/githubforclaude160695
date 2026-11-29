@@ -4,6 +4,7 @@ Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[KPI Tổng quan và cách dựng]] · [[00 Mục lục]]
 
 ## Web KPI – đã dán (theo sheet thật đọc ngày 21/10)
+- **29/11 (2) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html – 14 tiện ích TP / PP / chủ sở hữu (tìm nhanh Ctrl+K, ghim, giao ca, khen, chuỗi ngày đạt, TV, gửi Zalo, xem như TP…). Web tự tạo sheet GiaoCa, LoiKhen lần ghi đầu. – [[KPI Tiện ích TP, PP và chủ sở hữu (29-11)]]
 - **29/11 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html – email báo cáo buổi sáng 7h30 (T2–T7) kèm báo cáo đầy đủ bản GĐSX (PDF + HTML). Sau khi cập nhật: Đơn hàng › ⚙ Công suất › **Gửi thử ngay** (đồng thời chuyển lịch 8h cũ sang 7h30). – [[KPI Báo cáo tháng]]
 - **21–22/11 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`** (gộp mọi bản từ 18/11): Code.gs, Index.html, QuyTrinh.html, DonBan.html – KPI mới từ T9 + chốt KPI quản lý, sửa Bán hàng hết phiên, Lẻ/POD đã xong, Công suất theo kênh / ngày, hạn riêng từng mã, Đơn hàng mỗi đơn 1 thẻ, Order-Flow (thẻ đơn, thông báo đổi deadline, cột trả khách / tồn kho, tìm theo mã SP, kính nhẹ). Sau cập nhật: KPI → Chốt tháng T9 rồi T10. – [[Nhật ký thay đổi]]
 - **17/11 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, DonBan.html – ngày dự kiến xong cho Bán hàng, bảng đơn nhà máy, đang xem, hoàn tác 10 giây, khóa cột Sheet đơn. – [[KPI Thiết kế trang Đơn hàng và chuyển từ Sheet sang web (16-11)]]

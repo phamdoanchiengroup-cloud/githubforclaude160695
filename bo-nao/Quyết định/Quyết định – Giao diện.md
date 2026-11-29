@@ -36,3 +36,6 @@ Phần "Giao diện" tách từ [[Quyết định của chủ dự án]] ngày 2
 - 16/11: **Bỏ hẳn hologram.** Chủ sở hữu dùng **giao diện kính Premium Glass** (yêu cầu "Realistic Premium Glassmorphism": vật liệu kính thật, viền gradient, phản xạ, không đổi bố cục / chức năng), **tự đổi 3 tông** xanh / đỏ / tím nhạt, **giữ Đài quan sát** (tĩnh), có nút **Đầy đủ / Nhẹ / Tắt**. Các vai trò khác giữ nguyên. – [[KPI Hologram chủ sở hữu]]
 - 16/11 (tối): **Thống kê**: bỏ mục Tổng quan (6 ô lên đầu Sản xuất & đơn hàng), **bỏ bảng SQDCP** trên web, biểu đồ web kiểu **Phòng điều khiển 4.0**, PDF lãnh đạo giữ kiểu sáng; Thống kê vẫn chỉ chủ sở hữu. – [[Bàn giao phiên]]
 - 16/11 (tối): giao diện kính chủ sở hữu **chỉ giữ 2 tông: Xanh rừng sương (ảnh Pexels) + Tiên cảnh (ảnh chủ dự án gửi)**; bỏ Sương sáng / Đỏ / Tím. Tiên cảnh: thẻ trong suốt hẳn, chữ có viền tối để nổi. – [[KPI Hologram chủ sở hữu]]
+
+## Tiện ích TP / PP / chủ sở hữu (chốt 29/11)
+- Chủ dự án chọn làm **cả 14 tiện ích** Claude đề xuất (tìm nhanh, ghim, giao ca, khen tại chỗ không cộng điểm, chuỗi ngày đạt theo XƯỞNG không theo người, TV họp đầu ca, gửi Zalo bằng ảnh, xem như TP chỉ xem, email báo việc mặc định tắt…). – [[KPI Tiện ích TP, PP và chủ sở hữu (29-11)]]

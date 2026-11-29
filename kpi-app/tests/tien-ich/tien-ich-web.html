@@ -52,15 +52,13 @@
 @keyframes tiTVvao{from{opacity:0;transform:translateY(1.5vh)}to{opacity:1;transform:none}}
 .ti-hoan{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:9200;background:#1d2327;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .ti-hoan button{background:#fff;color:#1d2327;border:0;border-radius:8px;padding:5px 12px;font-weight:700;cursor:pointer}
-tr.ti-vuot{transition:background .25s;background:rgba(31,138,91,.18)!important}
-tr.ti-vuot-bo{transition:background .25s;background:rgba(192,48,43,.12)!important}
 #tiKhen{border:1px solid rgba(var(--acc-rgb),.35);background:rgba(var(--acc-rgb),.07);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px}
 @media (max-width:640px){#tiTV .tv-bar{grid-template-columns:30% 1fr 22%}.ti-pal-nen{padding-top:6vh}}
 </style>
 <script>
 /* ===== 57. TIỆN ÍCH (29/11 – chủ dự án chọn làm cả 14 mục) =====
    Tìm & đi nhanh (Ctrl+K, phím /, nút 🔍) · hỏi bằng câu tự nhiên · 🎤 nói · Ghim · Giao ca · 👏 Khen · chuỗi ngày đạt + kỷ lục + pháo giấy ·
-   Tổng kết tuần · Hôm qua nhà máy (đọc to) · 📺 TV họp đầu ca · 📤 Gửi Zalo (ảnh) · vuốt để chọn + 5 giây hoàn tác khi duyệt ·
+   Tổng kết tuần · Hôm qua nhà máy (đọc to) · 📺 TV họp đầu ca · 📤 Gửi Zalo (ảnh) · 5 giây hoàn tác khi duyệt hàng loạt ·
    👁 Xem như TP (chủ sở hữu, chỉ xem) · 🔔 email báo việc cần quyết. Máy chủ: tests/tien-ich/tien-ich.gs. */
 var TI={d:null,tai:false,luc:0,cho:[]};
 function tiQL(){return !!(ME&&(ME.vaiTro==='ADMIN'||ME.vaiTro==='TP'))}
@@ -149,7 +147,7 @@ function tiDoiGhim(l,k,t){
 /* ---------- Tìm & đi nhanh + hỏi ---------- */
 var TIP={mo:false,ds:[],on:0,tl:null};
 function tiPal(q){
-  if(!ME)return; if(TIP.mo){var i0=$('tiPalO');if(i0)i0.focus();return}
+  if(!ME)return; if(TIP.mo){var i0=$('tiPalO');if(i0){if(q!=null){i0.value=q;TIP.tl=null;tiPalVe()}i0.focus()}return}
   TIP.mo=true; TIP.tl=null; tiTai(function(){tiPalVe()});
   var n=document.createElement('div'); n.className='ti-pal-nen'; n.id='tiPalNen';
   n.onclick=function(e){if(e.target===n)tiPalDong()};
@@ -318,17 +316,7 @@ function tiXemNhuTat(){ if(!window.__tiME0)return; ME=window.__tiME0; window.__t
 /* ---------- 🔔 email báo việc ---------- */
 function tiBaoViec(bat){ if(bat&&!confirm('Bật email báo việc cần quyết?\nCó việc MỚI (đơn Bán hàng chờ duyệt, đề nghị ưu tiên, đơn vừa thành trễ hạn) thì web gửi email cho bạn trong vòng 1 giờ, chỉ 7h–21h.'))return;
   call('tiBatBaoViec',[!!bat],function(r){toast((r&&r.msg)||'Lỗi',r&&r.ok);if(r&&r.ok&&TI.d){TI.d.baoViec=r.bat;var k=$('tiKhoi');if(k)k.innerHTML=tiVeKhoi()}}) }
-/* ---------- Duyệt sản lượng: vuốt phải = chọn người, vuốt trái = bỏ chọn; bấm duyệt có 5 giây hoàn tác ---------- */
-(function(){
-  var x0=0,y0=0,tr=null;
-  document.addEventListener('touchstart',function(e){ if(window.tabHienTai!=='duyetsl')return; tr=e.target.closest&&e.target.closest('#main tr'); if(!tr||e.target.closest('input,button,select'))return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
-  document.addEventListener('touchend',function(e){ if(!tr||window.tabHienTai!=='duyetsl')return; var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0, t=tr; tr=null;
-    if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;
-    var ck=t.querySelector('.sl-tick'); if(!ck&&t.querySelector('input[id^="slr_"]')){var r=t.nextElementSibling;for(var i=0;i<40&&r&&!ck;i++){ck=r.querySelector('.sl-tick');if(!ck&&!r.querySelector('input[id^="slr_"]'))break;r=r.nextElementSibling}}   /* chỉ dòng sản lượng → ô chọn của chính người đó */
-    if(!ck)return; ck.checked=dx>0; try{slTick()}catch(x){}
-    t.classList.add(dx>0?'ti-vuot':'ti-vuot-bo'); setTimeout(function(){t.classList.remove('ti-vuot','ti-vuot-bo')},500);
-    if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){} },{passive:true});
-})();
+/* ---------- Duyệt sản lượng: web đã có vuốt từng người (duyệt / từ chối, 4 giây hoàn tác – mục tt-keo); thêm 5 giây hoàn tác cho nút "Duyệt các dòng đã chọn" ---------- */
 (function(){
   if(typeof duyetDaChonSL!=='function')return;
   var goc=duyetDaChonSL;
@@ -348,7 +336,7 @@ document.addEventListener('keydown',function(e){
   if(!ME)return; var tg=e.target, go_=tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable);
   if((e.ctrlKey||e.metaKey)&&(e.key==='k'||e.key==='K')){e.preventDefault();tiPal();return}
   if(e.key==='/'&&!go_&&!TIP.mo){e.preventDefault();tiPal();return}
-  if(e.key==='Escape'){if($('tiTV'))tiTVTat();else if($('tiHop'))tiHopDong()}
+  if(e.key==='Escape'){if($('tiTV'))tiTVTat();else if($('tiHop'))tiHopDong();else if(TIP.mo)tiPalDong()}
 });
 (function(){
   var goc=call;
