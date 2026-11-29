@@ -1,16 +1,14 @@
 # Bàn giao phiên
 
-Nhóm: Bắt đầu · Cập nhật 28/11/2026
+Nhóm: Bắt đầu · Cập nhật 29/11/2026
 Liên quan: [[00 Mục lục]] · [[Tài nguyên và công cụ]] · [[Việc chờ chủ dự án]] · [[Lần dán lên Apps Script]] · [[Quyết định của chủ dự án]]
 
 Phiên mới đọc ghi chú này ngay sau `CLAUDE.md`, rồi [[Tài nguyên và công cụ]] (liên kết, repo, công cụ) và [[00 Mục lục]]. Mỗi lần chủ dự án yêu cầu "nén phiên / chuyển phiên mới", viết đè mục "Trạng thái hiện tại" bên dưới.
 
-## Tạm dừng 28/11/2026 (tối) – việc dở: VIẾT LẠI TOÀN BỘ VĂN "HAI MẶT"
-- Chủ dự án tạm dừng 28/11 ~21h30, hẹn **13h45 (giờ VN) 29/11 làm tiếp**.
-- Nhánh chính `claude/happy-brown-lttkz3`: web bản `2026.11.23.1` (chưa có văn mới). Quy tắc văn: CLAUDE.md + `nghien-cuu/van-phong/quy-tac-van-hai-mat.md` (có bổ sung 24/11: sức khỏe nêu thẳng bệnh + nhắc bác sĩ; bỏ chữ tiền kiếp/nghiệp lực).
-- **Toàn bộ văn mới ở nhánh dự phòng** `claude/happy-brown-lttkz3-du-phong` (commit eeae28a) – nếu thư mục làm việc mất thay đổi: `git checkout origin/claude/happy-brown-lttkz3-du-phong -- tuvi-app nghien-cuu`.
-- ĐÃ XONG: viết lại cả 7 nhóm + sức khỏe nêu thẳng bệnh (HoiTu/TongHop/TuViHeThong/Bát Tự/Thần số/Chiêm tinh/HD/Phi Tinh) + bỏ chữ tiền kiếp/nghiệp lực + bộ lọc `th6LuuY_`/`tlLuuY` nhận câu "Mặt xấu:" + mã giao diện `2026.11.28.1` + `tao-ds-file.py` + **toàn bộ test đạt** (36 file .gs đúng cú pháp).
-- CÒN LẠI: (1) đọc soát văn trên lá số mẫu (reality-checker bị dừng giữa chừng vì giới hạn – làm lại; file nháp có thể ở scratchpad/doc-soat/); (2) gửi chủ dự án 4–6 đoạn trước/sau; (3) chạy lại test nếu sửa thêm, commit lên nhánh chính, cập nhật bộ não (Lần dán, TCC Văn dễ hiểu…), đăng lại bản đồ, báo bấm 2-CAP-NHAT.bat; (4) sau đó làm "Gieo và gặt" – [[TCC Gieo và gặt]]. Chưa gắn tên bệnh cho từng thần sát Bát Tự (BatTuThanSat.gs).
+## Trạng thái 29/11/2026
+- Đã đẩy lên nhánh chính bản văn hai mặt `2026.11.28.1` (toàn bộ test đạt; reality-checker rà 6 lá số mẫu, ~24.000 chuỗi, sửa 22 lỗi). Nhánh dự phòng `-du-phong` không còn cần.
+- Còn yếu (cần sửa cách ghép trong mã): Tử Vi 12 cung đoạn "Thực tế…" có thể ngược đoạn mô tả theo nhóm sao; ghép "Cụ thể:" + facts lặp/lạc đề; sao hạn lặp câu "Mặt tốt… Gợi ý chia nhỏ bước đi"; vài ý Phi Tinh một mặt; Thái Ất mệnh vài cung thiếu mặt xấu; Tổng hợp gợi ý trùng ý giữa hai hệ; thần sát Bát Tự chưa gắn tên bệnh.
+- Việc kế tiếp đã duyệt: "Gieo và gặt" – [[TCC Gieo và gặt]].
 
 ## Trạng thái hiện tại (25/10/2026)
 - Nhánh `claude/happy-brown-lttkz3`, mã giao diện **`2026.11.16.2`** (16/11 Đợt 3 giá phương án A + Đợt 4 giao diện mới đã đẩy, code-reviewer đang rà trước khi báo chủ dự án cập nhật; còn Đợt 5 khung bài 3 tầng + văn – xem [[TCC Rà soát toàn bộ 11-2026]]; 16/11 Đợt 2: gỡ chỗ gây khó chịu; 16/11: rà soát toàn bộ bằng 6 chuyên gia + đợt 1 bảo mật đã đẩy – xem [[TCC Rà soát toàn bộ 11-2026]]; 2 chuyên gia ux/logic chờ chạy tiếp; 1/11 phiên mới: tab ✶ Phi Tinh dựng lại theo mục lục cohoc – `ptBai_` trong `nghien-cuu/phi-tinh/gen/bai.js`, vận tháng theo Đẩu quân, xem [[TCC Tứ Hóa Phi Tinh]]; 1/11: quan hệ gia đình luận đúng vai + 3–4 người `giaDinhQuanHe`; tab 👪 Gia đình – `GiaDinh.gs`, file .gs thứ 32 – xem [[TCC Tab Gia đình]]; Phi Tinh: kho luận giải tổng hợp + bộ sinh đã ở `nghien-cuu/phi-tinh/` – phiên mới dựng lại tab theo mục lục cohoc, đọc `nghien-cuu/phi-tinh/README.md`; Agent Reach (đọc phụ đề video) tạm dừng theo chủ dự án – lệnh cài bị hệ thống chặn, muốn dùng thì thêm vào Setup script môi trường) (31/10: tab ✶ Phi Tinh – Tứ Hóa Phi Tinh Bắc phái, file .gs thứ 31 `TuViPhiTinh.gs`, chỉ chủ sở hữu – xem [[TCC Tứ Hóa Phi Tinh]]; 31/10: thần sát Bát Tự 156 sao, file .gs thứ 30 `BatTuThanSat.gs`, Bát Tự 15 bước – xem [[TCC Thần sát Bát Tự]]; cập nhật chỉ cần bấm 2-CAP-NHAT.bat vì clasp tự sao lưu + triển khai; 26/10: PDF dựng chạy nền, thẻ tiến trình nhỏ + Hủy – xem [[TCC PDF]]; 25/10 khuya: PDF bản gọn + bản tóm tắt; 25/10 khuya: ảnh ngũ hành – con giáp, PDF theo web; 25/10 đêm: dòng lưu ý xuống chân trang; 25/10 đêm: 26 bước thành bài luận chính; 25/10 khuya: tab Tham khảo 3 mục + card dễ đọc; 25/10 tối: thêm tab "👑 Lá số chủ sở hữu", file .gs thứ 29 `TuViChuyenSau.gs` – xem [[TCC Tử Vi đối chiếu các phái]]; trước đó `2026.10.25.1`) (3 chỗ: `tcc-ban` Index, `--tcc-ban` Styles, `BAN_GIAO_DIEN` Script). Mọi thay đổi đã push; chủ dự án chỉ cần bấm `2-CAP-NHAT.bat` + Ctrl+F5.

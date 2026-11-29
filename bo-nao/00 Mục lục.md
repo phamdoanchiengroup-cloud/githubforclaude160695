@@ -16,6 +16,7 @@ Bộ não thứ hai của **Thiên Cơ Các** (nhánh `claude/happy-brown-lttkz3
 - [[TCC Kỳ Môn Độn Giáp]] – hệ thứ 7: lập bàn, "Hỏi một việc" 9 xu (21/11)
 - [[TCC Thái Ất Thần Kinh]] – hệ thứ 8: mục ☯ Thái Ất, mệnh pháp, hỏi việc, combo 2 môn, thời cuộc (22/11)
 - [[TCC Gieo và gặt]] – Tử Vi / Phi Tinh theo nhân quả: nghiên cứu xong, chờ làm (24/11)
+- [[TCC Văn hai mặt]] – viết lại toàn bộ văn theo quy tắc hai mặt (29/11)
 - Giao diện: [[TCC Giao diện]] · [[TCC Lá số 3D]] · [[TCC PDF]]
 - Kinh doanh: [[TCC Bán hàng]] · [[TCC Tiện ích bán lẻ]] · [[TCC Báo cáo ngày]] · [[TCC Luận giải hằng ngày qua email]]
 
