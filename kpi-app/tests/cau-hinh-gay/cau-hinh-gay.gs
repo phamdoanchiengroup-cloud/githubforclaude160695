@@ -12,7 +12,7 @@ var CG_COT = ['Id', 'MaDong', 'PhienBan', 'TrangThai', 'DuLieu', 'NguoiLuu', 'Th
 var CG_QUYEN = { C056: 'duyet', C019: 'duyet', C077: 'sua', C067: 'sua' };   // 09/11 (chủ dự án): cả 4 sửa được; C019 + C056 duyệt (được tự duyệt bản mình lưu)
 var CG_MAX_JSON = 40000;
 /* Trường được lưu (đường dẫn -> 'n' số | 's' chữ) – khớp CG_TRUONG ở CauHinhGay.html (va-cau-hinh-gay-web.py kiểm khớp khi dựng) */
-var CG_KHOA = {"ngon.tip.d": "n", "ngon.tip.h": "n", "ngon.tip.vl": "s", "ngon.pad.h": "n", "ngon.pad.vl": "s", "ngon.ferrule.h": "n", "ngon.ferrule.vl": "s", "ngon.ferrule.tenonD": "n", "ngon.ferrule.tenonL": "n", "ngon.ong.vl": "s", "ngon.ong.loi": "s", "ngon.ong.day": "n", "ngon.ong.dai": "n", "ngon.ong.dDau": "n", "ngon.ong.proDai": "n", "ngon.ong.dPro": "n", "ngon.ong.dJoint": "n", "ngon.ong.nutTruoc": "n", "ngon.ong.nutSau": "n", "ngon.ong.nutVl": "s", "ngon.collar.d": "n", "ngon.collar.h": "n", "ngon.collar.vl": "s", "ngon.insert.d": "n", "ngon.insert.l": "n", "ngon.insert.vl": "s", "ngon.insert.ren": "s", "chuoi.collar.d": "n", "chuoi.collar.h": "n", "chuoi.collar.vl": "s", "chuoi.pin.ren": "s", "chuoi.pin.d": "n", "chuoi.pin.tho": "n", "chuoi.pin.chon": "n", "chuoi.pin.buoc": "n", "chuoi.pin.kieu": "s", "chuoi.pin.vl": "s", "chuoi.kieu": "s", "chuoi.soKhuc": "n", "chuoi.forearm.dai": "n", "chuoi.forearm.dDau": "n", "chuoi.forearm.dCuoi": "n", "chuoi.forearm.vl": "s", "chuoi.vo.day": "n", "chuoi.wrap.dai": "n", "chuoi.wrap.dDau": "n", "chuoi.wrap.dCuoi": "n", "chuoi.wrap.vl": "s", "chuoi.sleeve.dai": "n", "chuoi.sleeve.dDau": "n", "chuoi.sleeve.dCuoi": "n", "chuoi.sleeve.vl": "s", "chuoi.veneer.h": "n", "chuoi.veneer.vl": "s", "chuoi.khoiPin.d": "n", "chuoi.khoiPin.l": "n", "chuoi.khoiPin.vl": "s", "chuoi.loi.tren": "s", "chuoi.loi.duoi": "s", "chuoi.thanhNoi.d": "n", "chuoi.thanhNoi.l": "n", "chuoi.thanhNoi.vl": "s", "chuoi.vien.h": "n", "chuoi.vien.vl": "s", "chuoi.khoiCan.dai": "n", "chuoi.khoiCan.vt": "n", "chuoi.khoiCan.vl": "s", "chuoi.noi.dai": "n", "chuoi.noi.ren": "s", "chuoi.noi.pinD": "n", "chuoi.noi.tho": "n", "chuoi.noi.chon": "n", "chuoi.noi.insD": "n", "chuoi.noi.vl": "s", "chuoi.cap.h": "n", "chuoi.cap.d": "n", "chuoi.cap.vl": "s", "chuoi.bumper.h": "n", "chuoi.bumper.d": "n", "chuoi.bumper.vl": "s", "chuoi.ongCan.d": "n", "chuoi.ongCan.dai": "n", "chuoi.ongCan.vl": "s", "chuoi.ongCan.ren": "s", "chuoi.qua.so": "n", "chuoi.qua.d": "n", "chuoi.qua.dai": "n", "chuoi.qua.vl": "s", "chuoi.bumper.renL": "n", "chuoi.forearm.tenonD": "n", "chuoi.forearm.tenonL": "n", "chuoi.khoang.d": "n", "chuoi.khoang.sau": "n", "chuoi.bolt.ren": "s", "chuoi.bolt.dai": "n", "chuoi.bolt.dauD": "n", "chung.khoiMin": "n", "chung.khoiMax": "n", "chung.khoiNgon": "n", "chung.canBang": "n", "chung.ghiChu": "s", "mot.tip.d": "n", "mot.tip.h": "n", "mot.tip.vl": "s", "mot.pad.h": "n", "mot.pad.vl": "s", "mot.ferrule.h": "n", "mot.ferrule.vl": "s", "mot.ong.vl": "s", "mot.ong.loi": "s", "mot.ong.day": "n", "mot.ong.dai": "n", "mot.ong.dDau": "n", "mot.ong.proDai": "n", "mot.ong.dPro": "n", "mot.ong.dGiua": "n", "mot.ong.dCuoi": "n", "mot.wrap.dai": "n", "mot.wrap.cach": "n", "mot.wrap.vl": "s", "mot.bumper.h": "n", "mot.bumper.d": "n", "mot.bumper.vl": "s"};
+var CG_KHOA = {"ngon.tip.d": "n", "ngon.tip.h": "n", "ngon.tip.vl": "s", "ngon.pad.h": "n", "ngon.pad.vl": "s", "ngon.ferrule.h": "n", "ngon.ferrule.vl": "s", "ngon.ferrule.tenonD": "n", "ngon.ferrule.tenonL": "n", "ngon.ong.vl": "s", "ngon.ong.loi": "s", "ngon.ong.day": "n", "ngon.ong.dai": "n", "ngon.ong.dDau": "n", "ngon.ong.proDai": "n", "ngon.ong.dPro": "n", "ngon.ong.dJoint": "n", "ngon.ong.nutTruoc": "n", "ngon.ong.nutSau": "n", "ngon.ong.nutVl": "s", "ngon.collar.d": "n", "ngon.collar.h": "n", "ngon.collar.vl": "s", "ngon.insert.d": "n", "ngon.insert.l": "n", "ngon.insert.vl": "s", "ngon.insert.ren": "s", "chuoi.collar.d": "n", "chuoi.collar.h": "n", "chuoi.collar.vl": "s", "chuoi.pin.ren": "s", "chuoi.pin.d": "n", "chuoi.pin.tho": "n", "chuoi.pin.chon": "n", "chuoi.pin.buoc": "n", "chuoi.pin.kieu": "s", "chuoi.pin.vl": "s", "chuoi.kieu": "s", "chuoi.soKhuc": "n", "chuoi.forearm.dai": "n", "chuoi.forearm.dDau": "n", "chuoi.forearm.dCuoi": "n", "chuoi.forearm.vl": "s", "chuoi.vo.day": "n", "chuoi.wrap.dai": "n", "chuoi.wrap.dDau": "n", "chuoi.wrap.dCuoi": "n", "chuoi.wrap.vl": "s", "chuoi.sleeve.dai": "n", "chuoi.sleeve.dDau": "n", "chuoi.sleeve.dCuoi": "n", "chuoi.sleeve.vl": "s", "chuoi.veneer.h": "n", "chuoi.veneer.vl": "s", "chuoi.khoiPin.d": "n", "chuoi.khoiPin.l": "n", "chuoi.khoiPin.vl": "s", "chuoi.loi.tren": "s", "chuoi.loi.duoi": "s", "chuoi.thanhNoi.d": "n", "chuoi.thanhNoi.l": "n", "chuoi.thanhNoi.vl": "s", "chuoi.vien.h": "n", "chuoi.vien.vl": "s", "chuoi.khoiCan.dai": "n", "chuoi.khoiCan.vt": "n", "chuoi.khoiCan.vl": "s", "chuoi.noi.dai": "n", "chuoi.noi.ren": "s", "chuoi.noi.pinD": "n", "chuoi.noi.tho": "n", "chuoi.noi.chon": "n", "chuoi.noi.insD": "n", "chuoi.noi.vl": "s", "chuoi.cap.h": "n", "chuoi.cap.d": "n", "chuoi.cap.vl": "s", "chuoi.bumper.h": "n", "chuoi.bumper.d": "n", "chuoi.bumper.vl": "s", "chuoi.ongCan.d": "n", "chuoi.ongCan.dai": "n", "chuoi.ongCan.vl": "s", "chuoi.ongCan.ren": "s", "chuoi.qua.so": "n", "chuoi.qua.d": "n", "chuoi.qua.dai": "n", "chuoi.qua.vl": "s", "chuoi.bumper.renL": "n", "chuoi.forearm.tenonD": "n", "chuoi.forearm.tenonL": "n", "chuoi.khoang.d": "n", "chuoi.khoang.sau": "n", "chuoi.bolt.ren": "s", "chuoi.bolt.dai": "n", "chuoi.bolt.dauD": "n", "chung.khoiMin": "n", "chung.khoiMax": "n", "chung.khoiNgon": "n", "chung.canBang": "n", "chung.ghiChu": "s", "mot.tip.d": "n", "mot.tip.h": "n", "mot.tip.vl": "s", "mot.pad.h": "n", "mot.pad.vl": "s", "mot.ferrule.h": "n", "mot.ferrule.vl": "s", "mot.ong.vl": "s", "mot.ong.loi": "s", "mot.ong.day": "n", "mot.ong.dai": "n", "mot.ong.dDau": "n", "mot.ong.proDai": "n", "mot.ong.dPro": "n", "mot.ong.dGiua": "n", "mot.ong.dCuoi": "n", "mot.wrap.dai": "n", "mot.wrap.cach": "n", "mot.wrap.vl": "s", "mot.bumper.h": "n", "mot.bumper.d": "n", "mot.bumper.vl": "s", "muc.chuoi": "s", "muc.ngon": "s", "muc.ren": "s", "muc.phip": "s", "muc.tip": "s", "muc.can": "s", "muc.co": "s", "ngon.co.vl": "s", "ngon.co.l": "n", "ngon.insert.kieu": "s", "ngon.can.vt": "n", "ngon.can.dai": "n", "ngon.can.d": "n", "ngon.can.vl": "s"};
 
 /* Quyền của 1 phiên: '' | 'xem' | 'sua' | 'duyet'. Chủ sở hữu luôn xem được (kể cả khi mã NV trên tài khoản để trống). */
 function cgQuyenCua_(me) {
@@ -56,16 +56,17 @@ function layDsCauHinhGay(token) {
   var rows = cgDoc_(), tt = {};
   rows.forEach(function(r) {
     var m = String(r.MaDong), o = tt[m] = tt[m] || { pb: 0, cho: false, luc: '' };
-    if (r.TrangThai === 'Hiệu lực') { o.pb = Number(r.PhienBan) || 0; o.luc = String(r.ThoiDiemDuyet || ''); }
+    if (r.TrangThai === 'Hiệu lực') { o.pb = Number(r.PhienBan) || 0; o.luc = String(r.ThoiDiemDuyet || ''); o.m5 = cgDem5_(r.DuLieu); }
     if (r.TrangThai === 'Chờ duyệt' && Q.q !== 'xem') o.cho = true;
   });
   var ds = PL_DONG.filter(function(d) { return !(PL_AN.DONG && PL_AN.DONG[d[0]]); }).map(function(d) {
-    var o = plKieu_({ loai: d[2], chuoi: d[4], ngon: d[5] }), t = tt[d[0]] || { pb: 0, cho: false, luc: '' };
+    var o = plKieu_({ loai: d[2], chuoi: d[4], ngon: d[5] }), t = tt[d[0]] || { pb: 0, cho: false, luc: '', m5: 0 };
     return { ma: d[0], ten: d[1], loai: d[2], goi: (d[3] || []).slice(0, 15), kieu: o.kieu, vlC: o.vlC, vlN: o.vlN, chuoi: d[4], ngon: d[5], tip: d[6], ren: d[7],
       tenChuoi: PL_CHUOI[d[4]] || d[4] || '', tenNgon: PL_NGON[d[5]] || d[5] || '', tenTip: PL_TIP[d[6]] || d[6] || '', tenRen: PL_REN[d[7]] || d[7] || '',
-      pb: t.pb, cho: t.cho, luc: t.luc };
+      pb: t.pb, cho: t.cho, luc: t.luc, m5: t.m5 || 0 };
   });
-  return sach_({ ok: true, quyen: Q.q, ds: ds, ten: (Q.me.hoTen || Q.me.ten || Q.me.tk), tk: Q.me.tk, maNV: Q.me.maNV || '' });
+  return sach_({ ok: true, quyen: Q.q, ds: ds, ten: (Q.me.hoTen || Q.me.ten || Q.me.tk), tk: Q.me.tk, maNV: Q.me.maNV || '',
+    dm: cgDmDs_(), dmTip: Object.keys(PL_TIP).map(function(k) { return PL_TIP[k]; }).filter(function(v) { return v && v !== '—'; }) });
 }
 
 /* Bản vẽ của 1 dòng gậy: bản hiệu lực + bản chờ duyệt + lịch sử (không kèm dữ liệu các bản cũ) */
@@ -158,9 +159,67 @@ function ghiTaiPdfCauHinhGay(token, ma, phienBan) {
   return sach_({ ok: true, nguoi: String(Q.me.hoTen || Q.me.ten || Q.me.tk), tk: Q.me.tk, maNV: Q.me.maNV || '', luc: luc });
 }
 
-/* Việc hôm nay của Giám đốc SX: số bản chờ duyệt */
+/* Việc hôm nay của Giám đốc SX: số bản chờ duyệt (+ mục danh mục bán thành phẩm chờ duyệt – 29/11) */
 function demCauHinhGayCho(token) {
   var Q = cgQuyen_(token); if (Q.loi) return Q.loi;
   var ds = cgDoc_().filter(function(r) { return r.TrangThai === 'Chờ duyệt'; }).map(function(r) { return { ma: r.MaDong, pb: r.PhienBan, nguoi: r.NguoiLuu, luc: r.ThoiDiemLuu }; });
+  cgDmDs_().filter(function(r) { return r.tt === 'Chờ duyệt'; }).forEach(function(r) { ds.push({ ma: 'Danh mục ' + (CG_DM_LOAI[r.loai] || r.loai) + ': ' + String(r.ma).slice(0, 40), pb: r.hd, nguoi: r.nguoi, luc: r.luc }); });
   return sach_({ ok: true, quyen: Q.q, n: ds.length, ds: ds.slice(0, 10) });
+}
+
+/* ===== 29/11 (chủ dự án): DANH MỤC BÁN THÀNH PHẨM cho 5 mục chính – loại chuôi · ngọn · ren · phíp · tip.
+   Mặc định nằm ở web (btp.json, bảng ren, PL_TIP); sheet ẩn DanhMucCauHinh chỉ ghi THÊM / ẨN. 4 tài khoản sửa được;
+   C077 / C067 ghi -> "Chờ duyệt", C019 / C056 ghi -> "Dùng" ngay và duyệt / từ chối mục chờ. Mục mới nhất đã duyệt của (loại, mã) quyết định hiện / ẩn. */
+var CG_DM_SHEET = 'DanhMucCauHinh';
+var CG_DM_COT = ['Id', 'Loai', 'Ma', 'GhiChu', 'HanhDong', 'TrangThai', 'NguoiLuu', 'ThoiDiem', 'NguoiDuyet', 'ThoiDiemDuyet'];
+var CG_DM_LOAI = { chuoi: 'chuôi', ngon: 'ngọn', ren: 'ren', phip: 'phíp', tip: 'tip' };
+function cgDem5_(js) { try { var m = (JSON.parse(js || '{}') || {}).muc || {}; return ['chuoi', 'ngon', 'ren', 'phip', 'tip'].filter(function(k) { return m[k]; }).length; } catch (e) { return 0; } }
+function cgDmSheet_() {
+  var sh = ss_().getSheetByName(CG_DM_SHEET);
+  if (!sh) {
+    sh = ss_().insertSheet(CG_DM_SHEET);
+    sh.getRange(1, 1, 1, CG_DM_COT.length).setValues([CG_DM_COT]).setFontWeight('bold'); sh.setFrozenRows(1);
+    sh.getRange(2, 1, sh.getMaxRows() - 1, CG_DM_COT.length).setNumberFormat('@');
+    try { sh.hideSheet(); } catch (e) {}
+  }
+  return sh;
+}
+function cgDmDs_() {
+  if (!ss_().getSheetByName(CG_DM_SHEET)) return [];
+  return doc_(CG_DM_SHEET).filter(function(r) { return CG_DM_LOAI[r.Loai] && r.Ma; }).map(function(r) {
+    return { id: String(r.Id), loai: String(r.Loai), ma: String(r.Ma), ghi: String(r.GhiChu || ''), hd: String(r.HanhDong || 'Thêm'), tt: String(r.TrangThai || ''),
+      nguoi: String(r.NguoiLuu || ''), luc: String(r.ThoiDiem || ''), duyet: String(r.NguoiDuyet || ''), lucDuyet: String(r.ThoiDiemDuyet || '') };
+  }).sort(function(a, b) { return String(a.lucDuyet || a.luc).localeCompare(String(b.lucDuyet || b.luc)) || a.id.localeCompare(b.id); });
+}
+/* Thêm hoặc ẩn 1 mục danh mục */
+function luuDanhMucCauHinh(token, loai, ma, ghi, an) {
+  var Q = cgQuyen_(token, 'sua'); if (Q.loi) return Q.loi;
+  loai = String(loai || ''); if (!CG_DM_LOAI[loai]) return sach_({ ok: false, msg: 'Loại danh mục không hợp lệ.' });
+  ma = String(ma || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  ghi = String(ghi || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (ma.length < 2) return sach_({ ok: false, msg: 'Ghi mã / tên loại (ít nhất 2 ký tự).' });
+  if (/^[=+\-@]/.test(ma)) return sach_({ ok: false, msg: 'Mã không được bắt đầu bằng = + - @.' });
+  var hd = an ? 'Ẩn' : 'Thêm';
+  khoa_(); cgDmSheet_(); xoaCache_(CG_DM_SHEET);
+  if (cgDmDs_().some(function(r) { return r.loai === loai && r.ma === ma && r.hd === hd && r.tt === 'Chờ duyệt'; })) return sach_({ ok: false, msg: 'Mục này đang chờ duyệt rồi.', dm: cgDmDs_() });
+  var tt = Q.q === 'duyet' ? 'Dùng' : 'Chờ duyệt', luc = cgLuc_();
+  them_(CG_DM_SHEET, { Id: 'DM' + new Date().getTime() + '-' + Utilities.getUuid().slice(0, 6), Loai: loai, Ma: chuAnToan_(ma), GhiChu: chuAnToan_(ghi), HanhDong: hd, TrangThai: tt,
+    NguoiLuu: Q.me.tk, ThoiDiem: luc, NguoiDuyet: tt === 'Dùng' ? Q.me.tk : '', ThoiDiemDuyet: tt === 'Dùng' ? luc : '' });
+  xoaCache_(CG_DM_SHEET);
+  ghiLog_(Q.me, (an ? 'Ẩn' : 'Thêm') + ' danh mục cấu hình gậy (' + tt + ')', loai, '', ma.slice(0, 100));
+  return sach_({ ok: true, msg: tt === 'Dùng' ? (an ? 'Đã ẩn ' : 'Đã thêm ') + ma + '.' : 'Đã gửi – chờ C019 hoặc C056 duyệt.', dm: cgDmDs_() });
+}
+function duyetDanhMucCauHinh(token, id, dongY) {
+  var Q = cgQuyen_(token, 'duyet'); if (Q.loi) return Q.loi;
+  id = String(id || '').slice(0, 40);
+  khoa_(); xoaCache_(CG_DM_SHEET);
+  if (!ss_().getSheetByName(CG_DM_SHEET)) return sach_({ ok: false, msg: 'Không thấy mục.' });
+  var r = doc_(CG_DM_SHEET).filter(function(x) { return String(x.Id) === id; })[0];
+  if (!r || r.TrangThai !== 'Chờ duyệt') return sach_({ ok: false, msg: 'Mục này không còn chờ duyệt.', dm: cgDmDs_() });
+  var sh = ss_().getSheetByName(CG_DM_SHEET), c = CG_DM_COT.indexOf('TrangThai') + 1, luc = cgLuc_();
+  sh.getRange(r._row, c).setValue(dongY ? 'Dùng' : 'Từ chối');
+  sh.getRange(r._row, CG_DM_COT.indexOf('NguoiDuyet') + 1, 1, 2).setValues([[Q.me.tk, luc]]);
+  xoaCache_(CG_DM_SHEET);
+  ghiLog_(Q.me, (dongY ? 'Duyệt' : 'Từ chối') + ' danh mục cấu hình gậy', r.Loai, '', String(r.HanhDong) + ' ' + String(r.Ma).slice(0, 100) + ' của ' + r.NguoiLuu);
+  return sach_({ ok: true, msg: dongY ? 'Đã duyệt.' : 'Đã từ chối.', dm: cgDmDs_() });
 }

@@ -7,14 +7,10 @@ Chỉ giữ khoảng 2 tuần gần nhất (từ 16/11). Phần cũ hơn (15/11 
 
 
 
-## 29/11 khuya – BÀN GIAO SANG PHIÊN MỚI: LÀM LẠI TAB CẤU HÌNH GẬY THEO 5 MỤC (chủ dự án đã chốt hết, KHÔNG hỏi lại)
-Trạng thái: mọi việc đã push (commit cuối xem `git log`). Chủ dự án CHƯA chạy 2-CAP-NHAT.bat cho: email 7h30 + báo cáo GĐSX, 14 tiện ích, hỏi đơn cụ thể. Nhân viên đang điền `Cau-hinh-dong-san-pham-can-dien.xlsx` (gửi lại 30/11 – 01/12; bản trong scratchpad sẽ mất – file nằm ở máy chủ dự án).
-Đọc trước: [[Quyết định – KPI và sản xuất]] mục "Cấu hình gậy theo 5 mục", [[Từ điển nhà máy]] mục "Mã bán thành phẩm chuôi / ngọn", [[KPI Cấu hình gậy – bản vẽ kỹ thuật (08-11)]].
-Việc phiên mới (tính năng lớn – hỏi chuyên gia, kiểm thử `cau-hinh-gay.js` + `cau-hinh-gay-web.js`):
-1. **Danh mục bán thành phẩm** (sheet mới, 4 tài khoản sửa, C019 / C056 duyệt): Chuôi (18 mã từ file `thông số chuôi.xlsx` – tách Vật liệu / Ø đáy / Ø đầu / dài / oz phôi / ghi chú bọc da–tay trơn–nhảy–phá nhảy–1480/2–nối), Ngọn (41 mã – Vật liệu / kiểu côn CYCO–COCO–SJR1–SJR2–G–1480-2–1450-2 / Ø tip / Ø cổ / dài / cục nặng / cổ POM–Bakelite), Phíp (gom từ file nhân viên), Tip (PL_TIP + tên tip trong SKU), Ren (CG_REN / PL_REN). Danh sách 18 chuôi + 41 ngọn đã lưu ở `kpi-app/tests/cau-hinh-gay/btp/btp.json` (ghi chú chuôi chỉ ở dòng đầu mỗi nhóm – các dòng sau cùng nhóm).
-2. **Form mỗi dòng sản phẩm**: 5 ô chọn ▼ lên đầu (chuôi · ngọn · ren · phíp · tip) + cục nặng ngọn (17 cm / gắn POM cổ 45–50 mm / không – foam tỷ trọng cao) + cổ ngọn POM / Bakelite; ~100 ô đo cũ thu vào "Chi tiết kỹ thuật (không bắt buộc)". Chọn chuôi / ngọn → **tự điền số đo mẫu** cho bản vẽ (Ø đáy / đầu / dài chuôi, Ø tip / cổ / dài ngọn, kiểu côn). Lưu / duyệt / phiên bản như cũ.
-3. **Bản vẽ**: giữ bản vẽ ngọn nhà máy; thêm cục nặng đúng vị trí (170 mm từ cổ, hoặc trong khối POM cổ 45–50 mm, hoặc lõi foam tỷ trọng cao tô đậm), kiểu côn đoạn trên (COCO côn / CYCO trụ protaper), vật liệu cổ ngọn; ô thông tin 5 mục trên bản vẽ + PDF.
-4. **SKU → dòng**: "747" trong mô tả SKU gậy = **dài ngọn** (sửa `doc-sku.py` / `cgApSku` / kiểm tra chéo – hiện coi là dài chuôi); RHI* dùng chuôi Ø đáy 30.8. Khi nhận file nhân viên: nạp 5 mục cho 53 dòng + tạo dòng mới cho 11 nhóm SKU chưa có dòng.
+## 29/11 khuya – ĐÃ LÀM LẠI TAB CẤU HÌNH GẬY THEO 5 MỤC (làm ngay trong phiên, chủ dự án không muốn chuyển phiên)
+- Xong mục 1–3 + phần "747 = dài ngọn" của mục 4 (chi tiết, tên hàm, kiểm thử: [[KPI Cấu hình gậy – bản vẽ kỹ thuật (08-11)]] mục 29/11). Thêm theo yêu cầu mới: 21 loại joint pin theo ảnh chủ dự án gửi, vẽ **ren cái kim loại** ở cổ ngọn cho loại pin cần.
+- Đã push nhánh `claude/beautiful-ptolemy-f2j7za`. Chủ dự án CHƯA chạy 2-CAP-NHAT.bat (Code.gs, Index.html, QuyTrinh.html, CauHinhGay.html) cho: email 7h30, 14 tiện ích, hỏi đơn cụ thể, cấu hình gậy 5 mục.
+- Còn chờ: file nhân viên điền `Cau-hinh-dong-san-pham-can-dien.xlsx` (30/11 – 01/12) → nạp 5 mục cho 53 dòng (lưu bản chờ duyệt bằng `luuCauHinhGay` hoặc hướng dẫn nhân viên chọn trên web) + tạo dòng cho 11 nhóm SKU chưa có dòng (Cấu hình sản phẩm) + gom phíp thành danh mục. EVO4: chủ dự án kiểm lại sau.
 
 ## 29/11 – VIỆC 4 XONG: EMAIL 7h30 KÈM BÁO CÁO GĐSX (đã push, chờ 2-CAP-NHAT.bat)
 - Làm ngay trong phiên (chủ dự án không muốn chuyển phiên). Chi tiết + tên hàm: [[KPI Báo cáo tháng]] mục "Email buổi sáng 7h30". Quyết định: [[Quyết định – Đơn hàng]].

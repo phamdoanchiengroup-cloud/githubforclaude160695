@@ -31,14 +31,14 @@ for ws in wb.worksheets:
         k1 = re.search(r'1 khúc[^()]*\((\d{3})\s*mm\)', mt + ' ' + gc)   # "(390mm)" = chuôi 1 khúc
         mm = [so(x) for x in re.findall(r'(\d{1,3}(?:[.,]\d+)?)\s*mm', txt)]
         tipD = next((v for v in mm if 10.5 <= v <= 14.5), None)
-        chuoiDai = next((v for v in mm if 690 <= v <= 760), None)
+        ngonDai = next((v for v in mm if 690 <= v <= 760), None)   # 29/11: "747" = dài ngọn (chủ dự án)
         co = next((v for v in mm if 20.5 <= v <= 23), None)
         vach = re.search(r'vách\s*(\d(?:[.,]\d+)?)', txt, re.I); vach = so(vach.group(1)) if vach else None
         dChuoi = re.search(r'chuôi\s*(\d{2}(?:[.,]\d+)?)\s*(?:mm)?\s*vách', txt, re.I); dChuoi = so(dChuoi.group(1)) if dChuoi else None
         f = g('KÍCH THƯỚC FILE'); fm = re.match(r'\s*(\d+(?:[.,]\d+)?)\s*x\s*(\d+(?:[.,]\d+)?)', f.replace('X', 'x'))
         fw, fl = (so(fm.group(1)), so(fm.group(2))) if fm else (None, None)
         out.append({'sh': ws.title.strip(), 'nhom': nhom, 'sku': s(r[1]), 'mt': mt, 'gc': gc, 'nut': g('NÚT BỊT REN'), 'chuoi': g('CHUÔI'), 'ngon': g('NGỌN'),
-                    'tip': g('TIP'), 'file': f, 'ren': ren, 'tipD': tipD, 'chuoiDai': chuoiDai, 'co': co, 'vach': vach, 'dChuoi': dChuoi,
+                    'tip': g('TIP'), 'file': f, 'ren': ren, 'tipD': tipD, 'ngonDai': ngonDai, 'co': co, 'vach': vach, 'dChuoi': dChuoi,
                     'dFile': round(fw / math.pi, 2) if fw else None, 'dFileL': fl,
                     'khuc': [int(kh.group(1)), int(kh.group(2))] if kh else ([int(k1.group(1))] if k1 else None)})
 io.open(os.path.join(D, 'sku.json'), 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))

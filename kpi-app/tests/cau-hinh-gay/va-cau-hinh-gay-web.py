@@ -12,7 +12,7 @@ for _x in range(_lg.size[0]):
 _lg = _lg.resize((260, 59), _Img42.LANCZOS); _bf = _io42.BytesIO(); _lg.save(_bf, 'PNG', optimize=True)
 import re as _re42
 _h42 = io.open(os.path.join(D, 'cau-hinh-gay', 'cau-hinh-gay-web.html'), encoding='utf-8').read()
-_k42w = set(k for k, _x in _re42.findall(r"\['((?:ngon|chuoi|chung|mot)\.[A-Za-z.]+)','[^']*','[^']*'(,'s')?\]", _h42[_h42.index('var CG_TRUONG = ['):_h42.index('function cgLay(')]))
+_k42w = set(k for k, _x in _re42.findall(r"\['((?:ngon|chuoi|chung|mot|muc)\.[A-Za-z.]+)','[^']*','[^']*'(,'s')?\]", _h42[_h42.index('var CG_TRUONG = ['):_h42.index('function cgLay(')]))
 _k42s = set(_json.loads(_re42.search(r'var CG_KHOA = (\{.*?\});', io.open(os.path.join(D, 'cau-hinh-gay', 'cau-hinh-gay.gs'), encoding='utf-8').read()).group(1)).keys())
 assert _k42w == _k42s, ('mục 42: trường CG_TRUONG (web) khác CG_KHOA (máy chủ)', _k42w ^ _k42s)
 _cg_src = io.open(os.path.join(D, 'cau-hinh-gay', 'cau-hinh-gay-web.html'), encoding='utf-8').read().replace('{{LOGO_XAM}}', _b64_42.b64encode(_bf.getvalue()).decode())
@@ -26,9 +26,14 @@ assert _cg_src.count('/*PIN*/{}/*PIN*/') == 1, 'mục 42: thiếu chỗ chèn �
 _cg_src = _cg_src.replace('/*PIN*/{}/*PIN*/', _json.dumps(_pd42, separators=(',', ':')))
 # 09/11: file SKU (tests/cau-hinh-gay/sku/sku.json, sinh bởi sku/doc-sku.py) – chỉ giữ trường web dùng
 _sk42 = _json.load(io.open(os.path.join(D, 'cau-hinh-gay', 'sku', 'sku.json'), encoding='utf-8'))
-_sk42 = [{k: v for k, v in o.items() if k in ('nhom', 'sku', 'mt', 'chuoi', 'ngon', 'tip', 'file', 'ren', 'tipD', 'chuoiDai', 'co', 'vach', 'dChuoi', 'dFile', 'dFileL', 'khuc') and v not in (None, '')} for o in _sk42]
+# 29/11 (chủ dự án): số 690–760 mm trong mô tả SKU ("747") là DÀI NGỌN – doc-sku.py vẫn ghi khóa cũ 'chuoiDai', đổi tên ở đây
+_sk42 = [{('ngonDai' if k == 'chuoiDai' else k): v for k, v in o.items() if k in ('nhom', 'sku', 'mt', 'chuoi', 'ngon', 'tip', 'file', 'ren', 'tipD', 'chuoiDai', 'ngonDai', 'co', 'vach', 'dChuoi', 'dFile', 'dFileL', 'khuc') and v not in (None, '')} for o in _sk42]
 assert _cg_src.count('/*SKU*/[]/*SKU*/') == 1, 'mục 42: thiếu chỗ chèn file SKU'
 _cg_src = _cg_src.replace('/*SKU*/[]/*SKU*/', _json.dumps(_sk42, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+# 29/11: danh mục bán thành phẩm mặc định (2 file thông số chuôi / ngọn chủ dự án gửi 29/11)
+_bt42 = _json.load(io.open(os.path.join(D, 'cau-hinh-gay', 'btp', 'btp.json'), encoding='utf-8'))
+assert _cg_src.count('/*BTP*/{}/*BTP*/') == 1, 'mục 42: thiếu chỗ chèn danh mục BTP'
+_cg_src = _cg_src.replace('/*BTP*/{}/*BTP*/', _json.dumps({'chuoi': _bt42['chuoi'], 'ngon': _bt42['ngon']}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
 io.open(os.path.join(D, '..', 'CauHinhGay.html'), 'w', encoding='utf-8').write(_cg_src)
 _dsf = os.path.join(D, '..', 'danh-sach-file.txt'); _dsl = io.open(_dsf, encoding='utf-8').read().split()
 if 'CauHinhGay' not in _dsl: io.open(_dsf, 'w', encoding='utf-8').write('\n'.join(_dsl + ['CauHinhGay']) + '\n')

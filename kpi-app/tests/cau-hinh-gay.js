@@ -91,6 +91,25 @@ r = c.__goi('luuCauHinhGay', T77, 'NEBULA', JSON.parse('{"__proto__":{"x":1},"la
 const row = c.doc_('CauHinhGay').find(x => x.MaDong === 'NEBULA'), J = row && JSON.parse(row.DuLieu);
 ok(r.ok && J && J.ngon.tip.d === 12.3 && !('la' in J) && !('zz' in J.ngon.tip) && !Object.prototype.hasOwnProperty.call(J, '__proto__') && JSON.stringify(J.daDo) === '{"ngon__tip__d":1}', 'chỉ lưu trường đã biết (bỏ khóa lạ, __proto__, ô đã đo không có thật)', J);
 ok(!String(row.GhiChu).startsWith('#CONG_THUC') && String(row.DuLieu).charAt(0) === '{', 'ghi chú "=..." vô hiệu (giữ dạng chữ); thông số lưu nguyên JSON (ô bắt đầu bằng "{")', row && row.GhiChu);   // 15/11: sheet có sẵn thì Sheets ẩn dấu ' – vẫn là chữ
+console.log('\n5b. 29/11: 5 mục chính + danh mục bán thành phẩm');
+r = c.__goi('luuCauHinhGay', T77, 'EVO4', { muc: { chuoi: 'Mix carbon/30.8/20.9/736/14.0-14.2', ngon: 'Full Carbon/COCO/12.5/21.5/747/đạn 17/POM', ren: 'Uniloc', phip: 'Mika 5 ly', tip: 'Time 3 (Crystal)', can: '17', co: 'POM' },
+  ngon: { co: { vl: 'POM', l: 56 }, can: { vt: 170, dai: 30, d: 16.3, vl: 'Đạn kim loại' }, insert: { kieu: 'Ren cái kim loại', l: 53 } }, daDo: { muc__ren: 1 } }, '5 mục');
+let J5 = JSON.parse(c.doc_('CauHinhGay').find(x => x.MaDong === 'EVO4').DuLieu);
+ok(r.ok && J5.muc.ngon === 'Full Carbon/COCO/12.5/21.5/747/đạn 17/POM' && J5.ngon.can.vt === 170 && J5.ngon.co.l === 56 && J5.ngon.insert.kieu === 'Ren cái kim loại' && J5.daDo.muc__ren === 1, 'lưu 5 mục + cục nặng + cổ ngọn + kiểu ren cái', J5);
+b2 = c.__goi('layCauHinhGay', Tgd, 'EVO4'); c.__goi('duyetCauHinhGay', Tgd, b2.choDuyet.tt.id, true, '');
+ok(c.__goi('layDsCauHinhGay', T67).ds.find(d => d.ma === 'EVO4').m5 === 5 && c.__goi('layDsCauHinhGay', T67).ds.find(d => d.ma === MA).m5 === 0, 'danh sách: EVO4 đủ 5 mục (m5 = 5), Retro bản cũ 0 mục');
+ok(Array.isArray(ds.dmTip) && ds.dmTip.includes('Time 3 (Crystal)') && Array.isArray(ds.dm) && !ds.dm.length, 'danh sách trả tip mặc định (PL_TIP) + danh mục trống');
+ok(!c.__goi('luuDanhMucCauHinh', Ttp, 'phip', 'Mika 9 ly', '', false).ok, 'TP không sửa được danh mục');
+ok(!c.__goi('luuDanhMucCauHinh', T77, 'loaila', 'X', '', false).ok && !c.__goi('luuDanhMucCauHinh', T77, 'phip', '=1+1', '', false).ok && !c.__goi('luuDanhMucCauHinh', T77, 'phip', 'a', '', false).ok, 'chặn loại lạ / mã bắt đầu "=" / mã quá ngắn');
+r = c.__goi('luuDanhMucCauHinh', T77, 'phip', 'Mika 9 ly', 'thử', false); ok(r.ok && r.dm.length === 1 && r.dm[0].tt === 'Chờ duyệt', 'C077 thêm phíp → chờ duyệt', r.dm);
+ok(!c.__goi('luuDanhMucCauHinh', T67, 'phip', 'Mika 9 ly', '', false).ok, 'gửi trùng mục đang chờ: báo đã chờ');
+ok(c.__goi('demCauHinhGayCho', Tgd).ds.some(x => /Danh mục phíp: Mika 9 ly/.test(x.ma)), 'Việc hôm nay: mục danh mục chờ duyệt');
+ok(!c.__goi('duyetDanhMucCauHinh', T77, r.dm[0].id, true).ok, 'C077 không duyệt được danh mục');
+r = c.__goi('duyetDanhMucCauHinh', Towner, r.dm[0].id, true); ok(r.ok && r.dm[0].tt === 'Dùng' && r.dm[0].duyet === owner.TenDangNhap, 'C056 duyệt → Dùng');
+r = c.__goi('luuDanhMucCauHinh', Tgd, 'tip', 'Kamui', '', true); ok(r.ok && r.dm.some(x => x.loai === 'tip' && x.ma === 'Kamui' && x.hd === 'Ẩn' && x.tt === 'Dùng'), 'C019 ẩn tip Kamui → có hiệu lực ngay');
+r = c.__goi('luuDanhMucCauHinh', T67, 'ngon', 'Full Carbon/CYCO/12.3/21.5/747', '', false); ok(r.ok && c.__goi('duyetDanhMucCauHinh', Tgd, r.dm.find(x => x.tt === 'Chờ duyệt').id, false).ok, 'C019 từ chối mục C067 gửi');
+c.xoaCache_('NhatKyThaoTac'); ok(c.doc_('NhatKyThaoTac').some(x => /danh mục cấu hình gậy/.test(x.HanhDong)), 'nhật ký ghi thêm / ẩn / duyệt danh mục');
+
 console.log('\n6. Mã NV trùng');
 const hT = c.__sheets.TaiKhoan.rows[0], dongGia = hT.map(k => k === 'TenDangNhap' ? 'giamao' : k === 'MaNV' ? 'C019' : k === 'TrangThai' ? 'Đang dùng' : k === 'VaiTro' ? 'CN' : k === 'DoiMatKhauLanDau' ? 'Không' : k === 'PhienBan' ? 0 : '');
 c.__sheets.TaiKhoan.rows.push(dongGia); c.xoaCache_('TaiKhoan');
