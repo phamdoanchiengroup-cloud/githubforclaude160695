@@ -882,5 +882,7 @@ exec(io.open(os.path.join(D, 'mau-raven', 'va-mau-raven-web.py'), encoding='utf-
 exec(io.open(os.path.join(D, 'menu-rail', 'va-menu-rail-web.py'), encoding='utf-8').read())
 # ---------------------------------------------------------------- 56. Đánh giá bố cục 28/11: Nề nếp 1 xưởng, form quản trị thu gọn, Tổng quan, lớp phủ
 exec(io.open(os.path.join(D, 'bo-cuc', 'va-bo-cuc-web.py'), encoding='utf-8').read())
+# ---------------------------------------------------------------- 57. Tiện ích TP / PP / chủ sở hữu (29/11): tìm nhanh, ghim, giao ca, khen, chuỗi ngày đạt, TV, gửi Zalo…
+exec(io.open(os.path.join(D, 'tien-ich', 'va-tien-ich-web.py'), encoding='utf-8').read())
 io.open(os.path.join(D, '..', 'Index.html'), 'w', encoding='utf-8').write(s)
 print('OK Index.html')
