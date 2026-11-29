@@ -66,6 +66,13 @@ Một chỗ gom mọi đường dẫn, mã file, kết nối và công cụ phi�
 - Vai chuyên gia `.claude/agents/` (Agency Agents): `bao-mat-ma-ai`, `bao-mat-ung-dung`, `quan-ly-van-hanh`, `kiem-tra-de-dung`, `dong-vai-nguoi-dung`, `soat-giao-dien-cuoi`, `nhac-nho-dong-vien`, `thiet-ke-dao-tao`, `hoi-nhap-nhan-su`. Ví dụ: ngày 22/10 dùng `hoi-nhap-nhan-su` + `thiet-ke-dao-tao` cho [[KPI Kỹ năng]].
 - Plugin khai báo trong `.claude/settings.json`: ponytail, claude-mem, task-observer, claude-code-setup. Trên phiên đám mây thường không tải được.
 - Skill có sẵn của Claude hay dùng: `artifact-design` (trước khi viết trang Artifact).
+- (29/11 bổ sung) Skill có sẵn khác đã / hay dùng: `anthropic-skills:xlsx` (file Excel SKU còn thiếu, báo cáo), `anthropic-skills:pptx` (PPT), `anthropic-skills:pdf` (đọc / tạo PDF – xem [[Đọc PDF ít tốn token]]), `dataviz` (khi vẽ biểu đồ), `code-review`, `simplify`, `security-review`.
+- Repo / công cụ ngoài đã dùng hoặc đã xem:
+  - **Agent-Reach** (repo thu thập dữ liệu mạng xã hội, chủ dự án gợi ý 28/11): cần đăng nhập Instagram → KHÔNG dùng (không dùng tài khoản của chủ dự án); thay bằng **yt-dlp** (`pip install yt-dlp`, tải reel công khai không cần đăng nhập) + ffmpeg cắt khung hình.
+  - **Agency Agents** (nguồn 9 vai chuyên gia `.claude/agents/`, giấy phép `.claude/LICENSE-agency-agents`, nguồn ghi ở `.claude/AGENTS-NGUON.md`).
+  - Repo nhánh khác của chủ dự án: Thiên Cơ Các (`claude/happy-brown-lttkz3`), Trợ lý KPI qua Zalo (`claude/awesome-heisenberg-iulbd6`) – cùng repo `githubforclaude160695`.
+- Kết nối có trong tài khoản nhưng CHƯA dùng cho web KPI: Gmail, Google Calendar, Canva, Figma, Adobe, Lovable, Make, HubSpot, Bitly… – chỉ dùng khi chủ dự án yêu cầu.
+- Giới hạn đã gặp 28/11: phiên tạo từ phiên khác quá nhiều đời (lineage 8) thì KHÔNG đặt lịch hẹn / tạo phiên con được – chủ dự án phải tự mở phiên mới.
 
 ## Công cụ trong máy ảo (phiên đám mây)
 - Playwright + Chromium có sẵn: `require('/opt/node22/lib/node_modules/playwright')`. Không chạy `playwright install`.
