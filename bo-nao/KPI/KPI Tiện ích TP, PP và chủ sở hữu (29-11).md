@@ -21,6 +21,9 @@ Nguồn: máy chủ `kpi-app/tests/tien-ich/tien-ich.gs` (nối cuối Code.gs b
 13. **💬 Hỏi bằng câu tự nhiên** (ADMIN + TP, không tốn AI): còn thiếu / trễ / sắp hạn theo kênh, một mã đơn, sản lượng / kỷ lục một xưởng. `layTraLoi`.
 14. **👁 Xem như TP xưởng X** (chủ sở hữu): đổi menu + giao diện sang vai TP, chặn mọi lệnh ghi (bọc `call`); số máy chủ vẫn theo quyền chủ sở hữu.
 
+## Thêm 29/11 khuya – TV thêm 6 màn từ Thống kê
+- `tiTVTK_` (tien-ich.gs, gọi khi `layTienIch(token, true)`): 👥 đi làm hôm qua (người đang làm − công vắng ngày làm gần nhất), 📅 vắng tháng tới hôm qua, ⚙️ hiệu suất xưởng tháng + hôm qua, ⭐ điểm KPI 4 phần tháng chốt + xu hướng (▲▼ so tháng trước), 🏅 xếp loại + 📈 tiến bộ ≥ 2 bậc (tên người – chỉ tin tốt), ⚠️ vi phạm theo loại (chỉ đếm) + 🍚 cơm hôm nay. Cùng số trang Thống kê (`tkTinh_`).
+
 ## Kiểm thử
 `tests/tien-ich-web.js` (F=bản xem thử dựng với DATA + DH): chủ sở hữu (máy tính), TP Đóng gói (điện thoại 390px), CN c191.
 - Kết quả 29/11: chủ sở hữu 23 mục (ô tìm, ghim, hỏi "Kho còn thiếu…" → "Kho: còn thiếu 7.056 sp ở 21 đơn", giao ca, khen, chặn công thức, tổng kết tuần, TV, xem như TP chặn lưu, email báo việc bật / tắt) · TP Đóng gói (điện thoại) 7 · công nhân c040 4 – **đạt hết**. Chạy nhanh phần TP + CN: `BO_CHU=1`. Máy chủ giả mới cho mỗi trang (ghi ở trang này không thấy ở trang khác).

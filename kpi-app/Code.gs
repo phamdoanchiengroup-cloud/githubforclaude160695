@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '29/11/2026 14:00';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '29/11/2026 19:43';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -14925,6 +14925,7 @@ function layTienIch(token, tv) {
   if (ql || tv) o.giaoCa = docAnToan_('GiaoCa').filter(function(r) { return tiNgay_(r.Ngay).slice(0, 10) >= tu7 && (me.vaiTro === 'ADMIN' || String(r.MaXuong) === xm); }).map(function(r) { return { luc: tiNgay_(r.Luc), x: String(r.MaXuong), tx: tenXuong_(r.MaXuong), ai: r.NguoiGhi, vd: r.VanDe, vdo: r.ViecDo, can: r.CanCaSau }; }).reverse().slice(0, 40);
   if (ql || tv) { try { var C = tiChuoi_(); o.chuoi = { den: C.den, x: Object.keys(C.x).filter(function(X) { return me.vaiTro === 'ADMIN' || tv || X === xm; }).map(function(X) { var z = C.x[X]; z.ma = X; return z; }) }; } catch (e) { o.chuoi = { loi: String(e && e.message || e) }; } }
   if (me.vaiTro === 'ADMIN' || tv) { try { o.homQua = tiHomQua_(o.chuoi); } catch (e2) { o.homQua = null; } }
+  if (tv) { try { o.tk = tiTVTK_(); } catch (e3) { o.tk = null; } }   // 29/11: màn TV lấy từ Thống kê
   return sach_(o);
 }
 /* "Hôm qua nhà máy" – vài câu cho chủ sở hữu / ban điều hành (đọc to bằng giọng trình duyệt) */
@@ -14979,7 +14980,7 @@ function layTraLoi(token, cau) {
   }
   /* theo kênh */
   var kn = null; Object.keys(DH_NHAN_TAB).forEach(function(t) { var a = tiBoDau_(DH_NHAN_TAB[t]), b = tiBoDau_(t); if (!kn && ((a && c.indexOf(a) >= 0) || (b && c.indexOf(b) >= 0))) kn = dhTabK_(t); });
-  if (!kn && tu.length) return sach_({ ok: true, tl: ['Không thấy đơn nào có mã / khách "' + tu.join(' ') + '". Thử gõ đúng 1 phần mã đơn (vd. SEYBERT, KHO-26/09) hoặc tên kênh.'] });
+  if (!kn && tu.length && /\b(don|thieu|con|tre|han|ma|khach|hang)\b/.test(c)) return sach_({ ok: true, tl: ['Không thấy đơn nào có mã / khách "' + tu.join(' ') + '". Thử gõ đúng 1 phần mã đơn (vd. SEYBERT, KHO-26/09) hoặc tên kênh.'] });
   var loc = d.don.filter(function(o) { return !o.dung && (!kn || dhTabK_(o.tab) === kn); }), ten = kn ? (DH_NHAN_TAB[kn] || kn) : 'toàn nhà máy';
   var nhom = {}; loc.forEach(function(o) { var k = o.maDon + '|' + o.tab, g = nhom[k] || (nhom[k] = { ma: o.maDon, thieu: 0, dl: '' }); g.thieu += o.thieu; if (o.thieu > 0 && o.dl && (!g.dl || o.dl < g.dl)) g.dl = o.dl; });
   var gs = Object.keys(nhom).map(function(k) { return nhom[k]; }), thieu = gs.reduce(function(a, g) { return a + g.thieu; }, 0);
@@ -15028,6 +15029,25 @@ function TI_BAO_VIEC_GIO(e) {
     MailApp.sendEmail({ to: to, subject: 'Cần bạn quyết: ' + moi.length + ' việc mới', name: 'Hệ thống KPI sản xuất',
       htmlBody: '<div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1d2327"><p><b>' + moi.length + ' việc mới cần bạn quyết</b> (gom trong 1 giờ qua):</p><ul>' + moi.slice(0, 20).map(function(v) { return '<li>' + e2(v.t) + '</li>'; }).join('') + '</ul>' + (url ? '<p><a href="' + e2(url) + '">Mở web KPI</a></p>' : '') + '<p style="color:#5b6670;font-size:12px">Chỉ gửi khi có việc mới, 7h–21h. Tắt ở Tổng quan › ⚙ Tiện ích.</p></div>' });
   } catch (x2) { try { ghiLog_({ tk: 'HE_THONG', ten: 'Hệ thống' }, 'Email báo việc lỗi', String(x2 && x2.message || x2).slice(0, 200), '', ''); } catch (x3) {} }
+}
+
+/* 29/11 (chủ dự án): thêm màn TV họp đầu ca lấy từ Thống kê (tkTinh_ – cùng số trang Thống kê, nhớ tạm 10 phút).
+   Chỉ nêu tên người ở tin tốt (lên bậc KPI); vắng / vi phạm chỉ đếm theo xưởng / theo loại. */
+function tiTVTK_() {
+  var K = tkTinh_(kyVN_()), hn = homNayVN_(), nl = (K.ngayLam || []).filter(function(d) { return d < hn; }), hq = nl.length ? nl[nl.length - 1] : '';
+  var ten = {}; (K.xuong || []).forEach(function(x) { ten[x[0]] = String(x[1]).replace(/^Xưởng\s+/i, ''); });
+  var dd = K.dd || { x: {}, ngay: {} }, cd = K.cd || { x: {}, hsNgay: {} }, r1 = function(v) { return v == null ? null : Math.round(v * 10) / 10; };
+  var x = (K.xuong || []).map(function(z) { var m = z[0], o = dd.x[m] || {}, c = cd.x[m] || {}, vh = ((dd.ngay || {})[hq] || {})[m] || 0;
+    return { ma: m, ten: ten[m], nguoi: o.nguoi || 0, coMat: o.nguoi ? r1(Math.max(0, o.nguoi - vh)) : null, vang: o.cong ? r1(o.vang / o.cong * 100) : null, nkl: r1(o.nkl || 0), tb: o.tbDiLam,
+      hs: c.hs == null ? null : r1(c.hs), hsHq: ((cd.hsNgay || {})[m] || {})[hq] == null ? null : r1(cd.hsNgay[m][hq]) }; }).filter(function(z) { return z.nguoi || z.hs != null; });
+  var kp = K.kpi || {}, kx = (kp.theoKy || {})[kp.ky] || {}, loai = {};
+  var kpi = (K.xuong || []).map(function(z) { var m = z[0], o = kx[m]; if (!o || !o.n) return null; Object.keys(o.loai).forEach(function(l) { loai[l] = (loai[l] || 0) + o.loai[l]; });
+    return { ma: m, ten: ten[m], n: o.n, hs: r1(o.hs / o.n), cl: r1(o.cl / o.n), tt: r1(o.tt / o.n), at: r1(o.at / o.n), tong: r1(o.tong / o.n),
+      xu: (kp.dsKy || []).map(function(k) { var q = ((kp.theoKy || {})[k] || {})[m]; return q && q.n ? r1(q.tong / q.n) : null; }) }; }).filter(Boolean);
+  var com = ((K.com || {}).ngay || {})[hn] || null;
+  return { hq: hq, thang: K.thang, x: x, kpi: { ky: kp.ky || '', dsKy: kp.dsKy || [], x: kpi, loai: loai,
+      len: (kp.len || []).slice(0, 10).map(function(p) { return { ten: p.ten, tx: ten[p.mx] || p.mx, tu: p.tu, den: p.den }; }) },
+    vp: (kp.viPham || []).slice(0, 6).map(function(v) { return { ten: v.ten, n: v.n }; }), com: com ? { an: com.an || 0, khong: com.khong || 0, chua: com.chua || 0 } : null };
 }
 
 /* ================== TÍNH SẴN PHÂN TÍCH ĐỊNH MỨC (29/11, chủ dự án) ==================

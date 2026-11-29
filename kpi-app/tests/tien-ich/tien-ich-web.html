@@ -45,6 +45,13 @@
 #tiTV .tv-bar{display:grid;grid-template-columns:22% 1fr 18%;gap:1.4vw;align-items:center;font-size:2.8vh;margin:.9vh 0}
 #tiTV .tv-bar i{display:block;height:2.6vh;border-radius:1vh;background:linear-gradient(90deg,#1f8a5b,#7ee0c3)}
 #tiTV .tv-bar i.t{background:linear-gradient(90deg,#b87500,#f0b44c)}
+#tiTV .tv-bang{width:100%;border-collapse:collapse;font-size:2.9vh}
+#tiTV .tv-bang th{font-size:2vh;font-weight:600;color:#9fbfb5;text-align:right;padding:.6vh 1vw;border-bottom:1px solid #2c3e38}
+#tiTV .tv-bang th:first-child,#tiTV .tv-bang td:first-child{text-align:left}
+#tiTV .tv-bang td{text-align:right;padding:.7vh 1vw;border-bottom:1px solid #1c2c27}
+#tiTV .tv-bang .xau{color:#ff9b7a!important;font-weight:700} #tiTV .tv-bang .tot{color:#7ee0c3!important;font-weight:700} #tiTV .tv-ghi{font-size:2vh;color:#9fbfb5;margin-top:1.4vh}
+#tiTV .tv-o{display:flex;flex-wrap:wrap;gap:1.6vw;margin-top:1vh} #tiTV .tv-o div{flex:1;min-width:12vw;background:#15241f;border-radius:1.4vh;padding:1.6vh 1.4vw;text-align:center}
+#tiTV .tv-o b{display:block;font-size:6vh;color:#7ee0c3} #tiTV .tv-o span{font-size:2.2vh;color:#9fbfb5}
 #tiTV .tv-cham{display:flex;gap:1vw;justify-content:center;margin-top:1vh}
 #tiTV .tv-cham span{width:1.2vh;height:1.2vh;border-radius:50%;background:#2c3e38}
 #tiTV .tv-cham span.on{background:#7ee0c3}
@@ -266,6 +273,25 @@ function tiTVVe(){
   if(xs.length){var mx=Math.max.apply(null,xs.map(function(z){return Math.max(z.hq,z.tb30)}))||1;
     s.push('<h2>Sản lượng '+tiNg(xs[0].hqN)+' so với trung bình 30 ngày</h2>'+xs.map(function(z){return '<div class="tv-bar"><span>'+tiE(z.ten.replace(/^Xưởng /,''))+'</span><span><i class="'+(z.hq<z.tb30?'t':'')+'" style="width:'+Math.max(2,z.hq/mx*100).toFixed(1)+'%"></i></span><span>'+tiSo(z.hq)+' / '+tiSo(z.tb30)+'</span></div>'}).join(''));
     s.push('<h2>🔥 Chuỗi ngày đạt · 🏆 Kỷ lục</h2>'+xs.slice().sort(function(a,b){return b.chuoi-a.chuoi}).map(function(z){return '<div class="tv-cau">'+tiE(z.ten.replace(/^Xưởng /,''))+': <span style="color:#ffb26b">🔥 '+z.chuoi+' ngày</span> · 🏆 '+tiSo(z.kl)+' ('+tiNg(z.klN)+')'+(z.phaKL?' 🎉':'')+'</div>'}).join(''));}
+  /* 29/11 (chủ dự án): thêm màn lấy từ Thống kê */
+  var T=d.tk; if(T){ var X=T.x||[], hqN=T.hq?tiNg(T.hq):'';
+    if(X.some(function(z){return z.coMat!=null})) s.push('<h2>👥 Đi làm '+hqN+' theo xưởng</h2>'+X.filter(function(z){return z.nguoi}).map(function(z){var p=z.coMat/z.nguoi*100;return '<div class="tv-bar"><span>'+tiE(z.ten)+'</span><span><i class="'+(p<92?'t':'')+'" style="width:'+Math.max(2,Math.min(100,p)).toFixed(1)+'%"></i></span><span>'+tiSo(z.coMat)+' / '+z.nguoi+' người</span></div>'}).join('')+'<div class="tv-ghi">Có mặt = số người đang làm − công vắng ngày '+hqN+' (nửa ngày tính 0,5). Thanh cam: dưới 92%.</div>');
+    var V=X.filter(function(z){return z.vang!=null}).sort(function(a,b){return b.vang-a.vang});
+    if(V.length) s.push('<h2>📅 Vắng tháng '+String(T.thang).slice(5)+' – tới hôm qua</h2><table class="tv-bang"><tr><th>Xưởng</th><th>% vắng</th><th>Không lương / không phép (công)</th><th>TB đi làm / ngày</th></tr>'+V.map(function(z){return '<tr><td>'+tiE(z.ten)+'</td><td class="'+(z.vang>=8?'xau':z.vang<5?'tot':'')+'">'+tiSo1(z.vang)+'%</td><td class="'+(z.nkl>=3?'xau':'')+'">'+tiSo1(z.nkl)+'</td><td>'+(z.tb==null?'–':tiSo1(z.tb))+'</td></tr>'}).join('')+'</table><div class="tv-ghi">Dưới 5% là tốt (xanh), từ 8% đỏ. Không lương / không phép là vắng đột xuất làm thiếu người.</div>');
+    var H=X.filter(function(z){return z.hs!=null}).sort(function(a,b){return b.hs-a.hs});
+    if(H.length) s.push('<h2>⚙️ Hiệu suất xưởng tháng '+String(T.thang).slice(5)+'</h2><table class="tv-bang"><tr><th>Xưởng</th><th>Cả tháng</th><th>Ngày '+hqN+'</th></tr>'+H.map(function(z){return '<tr><td>'+tiE(z.ten)+'</td><td class="'+(z.hs>=90?'tot':z.hs<75?'xau':'')+'">'+tiSo1(z.hs)+'%</td><td class="'+(z.hsHq==null?'':z.hsHq>=90?'tot':z.hsHq<75?'xau':'')+'">'+(z.hsHq==null?'–':tiSo1(z.hsHq)+'%')+'</td></tr>'}).join('')+'</table><div class="tv-ghi">Hiệu suất = giờ chuẩn (sản lượng ÷ định mức) ÷ giờ làm khai. Từ 90% xanh, dưới 75% đỏ.</div>');
+    var K=T.kpi||{}; if((K.x||[]).length){ var kyN=String(K.ky).slice(5)+'/'+String(K.ky).slice(0,4);
+      s.push('<h2>⭐ Điểm KPI trung bình 4 phần – tháng '+kyN+'</h2><table class="tv-bang"><tr><th>Xưởng</th><th>Sản lượng</th><th>Chất lượng</th><th>Tuân thủ</th><th>An toàn</th><th>Tổng</th><th>Xu hướng</th></tr>'+K.x.slice().sort(function(a,b){return b.tong-a.tong}).map(function(z){var c4=[z.hs,z.cl,z.tt,z.at],mn=Math.min.apply(null,c4),xu=z.xu.filter(function(v){return v!=null}),l=xu.length>1?xu[xu.length-1]-xu[xu.length-2]:0;
+        return '<tr><td>'+tiE(z.ten)+'</td>'+c4.map(function(v){return '<td class="'+(v===mn&&v<95?'xau':'')+'">'+tiSo1(v)+'</td>'}).join('')+'<td><b>'+tiSo1(z.tong)+'</b></td><td class="'+(l>=2?'tot':l<=-2?'xau':'')+'">'+(l>=2?'▲ ':l<=-2?'▼ ':'• ')+tiSo1(Math.abs(l))+'</td></tr>'}).join('')+'</table><div class="tv-ghi">Ô đỏ = phần thấp nhất của xưởng (dưới 95) – chỗ cần cải thiện trước. Xu hướng: so với tháng trước nữa.</div>');
+      var LS=['A+','A','B','C','D'].filter(function(l){return K.loai[l]}), tong=Object.keys(K.loai).reduce(function(a,l){return a+K.loai[l]},0)||1;
+      if(LS.length) s.push('<h2>🏅 Xếp loại KPI tháng '+kyN+'</h2><div class="tv-o">'+LS.map(function(l){return '<div><b>'+K.loai[l]+'</b><span>Loại '+l+' · '+Math.round(K.loai[l]/tong*100)+'%</span></div>'}).join('')+'</div>'+
+        ((K.len||[]).length?'<h2 style="margin-top:3vh">📈 Tiến bộ vượt bậc (lên từ 2 bậc)</h2>'+K.len.slice(0,6).map(function(p){return '<div class="tv-cau"><b>'+tiE(p.ten)+'</b> ('+tiE(p.tx)+'): '+tiE(p.tu)+' → <span style="color:#7ee0c3">'+tiE(p.den)+'</span></div>'}).join(''):''));
+    }
+    if((T.vp||[]).length||T.com){ var h2='';
+      if((T.vp||[]).length) h2+='<h2>⚠️ Vi phạm tháng '+String(T.thang).slice(5)+' theo loại</h2>'+T.vp.map(function(v){return '<div class="tv-cau">'+tiE(v.ten)+': <b style="color:#ffb26b">'+v.n+' lượt</b></div>'}).join('');
+      if(T.com) h2+='<h2 style="margin-top:3vh">🍚 Cơm trưa hôm nay</h2><div class="tv-o"><div><b>'+T.com.an+'</b><span>suất ăn</span></div><div><b>'+T.com.khong+'</b><span>người báo không ăn</span></div><div><b style="color:'+(T.com.chua?'#ffb26b':'#7ee0c3')+'">'+T.com.chua+'</b><span>chưa đăng ký</span></div></div>';
+      s.push(h2); }
+  }
   if((d.khen||[]).length) s.push('<h2>👏 Lời khen</h2>'+d.khen.slice(0,5).map(function(k){return '<div class="tv-cau"><b>'+tiE(k.ten)+'</b> ('+tiE(k.tx.replace(/^Xưởng /,''))+'): '+tiE(k.ly)+'</div>'}).join(''));
   var gc=(d.giaoCa||[]).filter(function(r){return String(r.luc).slice(0,10)>=congNgayFE(d.hn,-1)});
   if(gc.length) s.push('<h2>📝 Giao ca</h2>'+gc.slice(0,5).map(function(r){return '<div class="tv-cau"><b>'+tiE(r.tx.replace(/^Xưởng /,''))+'</b>: '+tiE([r.vd,r.vdo,r.can].filter(Boolean).join(' · '))+'</div>'}).join(''));
@@ -273,6 +299,7 @@ function tiTVVe(){
   var i=TV.i%s.length; th.innerHTML=s[i]; th.style.animation='none'; void th.offsetWidth; th.style.animation='';
   $('tvCham').innerHTML=s.map(function(_,j){return '<span class="'+(j===i?'on':'')+'"></span>'}).join('');
 }
+function tiSo1(v){ return v==null?'–':String(Math.round(Number(v)*10)/10).replace('.',','); }
 function congNgayFE(x,n){var d=new Date(x+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 /* ---------- 📤 Gửi Zalo: chụp ảnh khung đang xem → chia sẻ (điện thoại) hoặc tải ảnh ---------- */
 function tiNapH2C(cb){ if(window.html2canvas){cb();return} var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.onload=cb; s.onerror=function(){toast('Không tải được công cụ chụp ảnh.')}; document.head.appendChild(s) }

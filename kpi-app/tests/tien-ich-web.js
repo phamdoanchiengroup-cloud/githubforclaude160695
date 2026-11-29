@@ -51,7 +51,7 @@ const choKhoi = p => p.waitForFunction(() => { const k = document.getElementById
   const cn = await p.evaluate(() => { const tk = window.__MAY_CHU.doc_('TaiKhoan').find(r => String(r.TenDangNhap).toLowerCase() === 'c191'); return tk ? String(tk.MaNV) : ''; });
   await p.evaluate(ma => tiKhenHop(ma), cn); await p.fill('#tiKhLy', 'Làm thêm 30 cây giúp kịp đơn'); await p.click('.ti-hop button:has-text("Gửi lời khen")'); await p.waitForTimeout(1500);
   ok(await p.evaluate(ma => (TI.d.khen || []).some(k => k.ma === ma), cn), 'khen tại chỗ (chủ sở hữu khen ' + cn + ')');
-  s = await goi(p, 'tiKhen', [ME.maNV, 'tự khen thử']);
+  s = await goi(p, 'tiKhen', [await p.evaluate(() => ME.maNV), 'tự khen thử']);
   ok(!s.ok, 'không tự khen mình', s.msg);
   s = await goi(p, 'tiGhiGiaoCa', [{ xuong: 'SON', vanDe: '=HYPERLINK("x")' }]);
   ok(s.ok && (await p.evaluate(() => window.__MAY_CHU.doc_('GiaoCa').some(r => String(r.VanDe).indexOf("'=") === 0))), 'ghi Sheet chặn công thức (thêm dấu \')');
@@ -66,6 +66,9 @@ const choKhoi = p => p.waitForFunction(() => { const k = document.getElementById
   await p.evaluate(() => tiTV()); await p.waitForFunction(() => document.querySelector('#tvThan h2'), null, { timeout: 30000 });
   s = await p.evaluate(() => { const a = document.querySelector('#tvThan h2').textContent; TV.i++; tiTVVe(); return [a, document.querySelector('#tvThan h2').textContent, document.querySelectorAll('#tvCham span').length]; });
   ok(s[2] >= 4 && s[0] !== s[1], '📺 TV: ≥ 4 trang tự xoay', s);
+  await p.waitForFunction(() => TV.d && TV.d.tk, null, { timeout: 30000 });
+  s = await p.evaluate(() => { clearInterval(TV.t); const n = document.querySelectorAll('#tvCham span').length, t = []; for (let i = 0; i < n; i++) { TV.i = i; tiTVVe(); t.push([...document.querySelectorAll('#tvThan h2')].map(h => h.textContent).join(' | ')); } return t; });
+  ok(['Đi làm', 'Vắng tháng', 'Hiệu suất xưởng', 'Điểm KPI trung bình 4 phần', 'Xếp loại KPI', 'Vi phạm tháng'].every(k => s.some(t => t.includes(k))), '📺 TV (29/11): thêm màn từ Thống kê – đi làm hôm qua, vắng tháng, hiệu suất, điểm KPI 4 phần, xếp loại + tiến bộ, vi phạm', s);
   if (CHUP) await p.screenshot({ path: CHUP + '/tv.png' });
   await p.keyboard.press('Escape'); ok(await p.evaluate(() => !document.getElementById('tiTV')), 'Esc thoát TV');
   // xem như TP
