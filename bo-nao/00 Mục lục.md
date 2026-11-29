@@ -3,11 +3,11 @@
 Bộ não thứ hai của **web KPI sản xuất** (nhánh `claude/beautiful-ptolemy-f2j7za`). Thiên Cơ Các có bộ não riêng trên nhánh `claude/happy-brown-lttkz3`. Mỗi ghi chú một chủ đề, nối với nhau bằng `[[liên kết]]`. Mở thư mục `bo-nao/` bằng Obsidian để xem dạng đồ thị, hoặc mở trang bản đồ https://claude.ai/artifact/PXgStqzHKBtykmfvDch6GE (bản trong repo: `bo-nao/ban-do.html`).
 
 ## Bắt đầu từ đây
-- [[Bàn giao phiên]]: trạng thái mới nhất và việc dở dang – phiên mới đọc trước.
+- [[Bàn giao phiên]]: trạng thái mới nhất và việc dở dang – phiên mới đọc trước. Phần cũ: [[Bàn giao phiên – lưu trữ đến 15-11]] (thư mục `Lưu trữ/`, chỉ giữ ~2 tuần ở file chính).
 - [[Liên kết và công cụ]]: repo, nhánh, link Google Drive (Sheet CSDL KPI, ảnh web), artifact, kết nối MCP, skill, plugin, công cụ máy ảo.
 - [[Việc chờ chủ dự án]]: demo chờ góp ý, câu hỏi chờ trả lời, dữ liệu cần sửa tay.
 - [[Lần dán lên Apps Script]]: bản nào đã dán, bản nào chưa, dán kèm file gì.
-- [[Quyết định của chủ dự án]]: những gì đã chốt hoặc đã nói "không cần" – đừng đề xuất lại.
+- [[Quyết định của chủ dự án]]: cách làm việc + mục lục quyết định; theo mảng (29/11): [[Quyết định – Đơn hàng]] · [[Quyết định – KPI và sản xuất]] · [[Quyết định – Giao diện]] · [[Quyết định – Chung]] – đã chốt hoặc đã nói "không cần", đừng đề xuất lại.
 - [[Nhật ký thay đổi]]: mỗi lần sửa gì, VÌ SAO, file / commit; việc lớn (18/11).
 - [[Bài học của Claude]]: những lần Claude sai và cách tránh (18/11).
 - [[Số liệu đơn hàng theo tuần]]: mỗi lần tải số thật ghi 1 dòng tồn theo kênh – xem xu hướng (18/11).
