@@ -4,6 +4,16 @@ Nhóm: Chung · Cập nhật 22/11/2026
 Liên quan: [[00 Mục lục]] · [[Liên kết và công cụ]] · [[Việc chờ chủ dự án]] · [[Lần dán lên Apps Script]] · [[Quyết định của chủ dự án]] · [[KPI Kiểm thử]]
 
 
+
+## 29/11 – BÀN GIAO SANG PHIÊN MỚI (phiên cũ quá dài: bị tóm tắt ≥ 8 lần, chạm giới hạn không đặt lịch / tạo phiên được)
+Trạng thái: mọi việc web đã commit + push (af5d0eb: ưu tiên gộp kênh Kho + cột SKU ▾ tên; trước đó 2ddbec4: ẩn cột xưởng, bỏ Kỹ năng). Chủ dự án CHƯA báo đã chạy 2-CAP-NHAT.bat cho 2 lần dán 28/11 (7) và (8).
+Việc phiên mới làm (chủ dự án đồng ý "làm đề xuất" 29/11, xem [[Cách dùng AI hiệu quả – kinh nghiệm cộng đồng]]):
+1. Từ nay phiên dài thì Claude chủ động ghi bàn giao + báo mở phiên mới TRƯỚC khi bị tóm tắt.
+2. Nới quy tắc "luôn hỏi trước" trong CLAUDE.md: việc có đường lùi (sửa code, giao diện, tài liệu) thì làm luôn rồi báo gọn; chỉ hỏi khi đổi dữ liệu thật / gửi ra ngoài / đụng quyền – lương – điểm / yêu cầu có 2 nghĩa (hỏi gộp 1 lần). Ghi vào Quyết định + Nhật ký.
+3. Gọn bộ não: Nhật ký (54 KB) và Bàn giao (34 KB) chỉ giữ ~2 tuần gần nhất, phần cũ chuyển sang file lưu trữ (vd. "Nhật ký thay đổi – lưu trữ đến 15-11"); Quyết định (48 KB) chia theo mảng (Đơn hàng / KPI / Giao diện / Chung) – giữ nguyên nội dung, sửa liên kết, chạy tao-ban-do.py không còn liên kết hỏng, đăng lại bản đồ.
+4. Sau đó đề xuất: tin báo buổi sáng về đơn hàng (lịch hẹn đọc Sheet "Tóm tắt đơn hàng cho trợ lý", báo đơn trễ / sắp hạn / tình hình làn) – hỏi chủ dự án giờ gửi + nơi nhận trước khi tạo.
+Còn chờ chủ dự án: chọn phương án màu (H/I/J…), cột I file SKU còn thiếu (97 tên), báo tổ Đóng gói / Kho về tab ĐƠN ƯU TIÊN.
+
 ## 28/11 tối – ĐÃ XONG (cùng phiên): 2 việc dưới đây đã làm, commit cùng ngày
 VIỆC 1 – Tính đơn tab ĐƠN ƯU TIÊN vào KÊNH KHO trong MỌI số liệu / hiển thị (không là kênh riêng). GIỮ nút lọc "★ Đơn ưu tiên" (chủ dự án chọn). Giữ o.tab='ĐƠN ƯU TIÊN' để ghi đúng tab, chỉ gộp khi thống kê:
 - Máy chủ: module tests/uu-kho/va-uu-kho.py, exec cuối tests/va-code.py (sau le-ngay). DH_NHAN_TAB['ĐƠN ƯU TIÊN']='Kho'; dhTabK_(t); kenhDs bỏ ĐƠN ƯU TIÊN; bảng email theo DH_TABS bỏ ĐƠN ƯU TIÊN; tabNhan / vòng dhDocHoanThien_ không để 'Kho' trỏ sang ĐƠN ƯU TIÊN; theo[o.tab]/theo[g.tab] (thống kê theo kênh, dbt, Sheet tóm tắt) dùng dhTabK_; DH_DON_KHOA v19.
