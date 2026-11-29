@@ -1544,13 +1544,13 @@ function layDonHoanThien(token, lamMoi) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;   // 14/11: tab Hoàn thiện nằm trong Đơn hàng -> mở cùng quyền
   /* 08/11 tăng tốc: gửi gọn dạng bảng, chỉ các cột web dùng (1,7 MB → ~0,3 MB). Trình duyệt mở lại bằng dhHTMo. */
   /* 15/11 chiều: thêm ngayDat + loại / chất liệu chuôi, ngọn (pl) cho Dự báo đơn tháng tới (web dbDuLieu) */
-  var H = dhHTTrucTiep_(lamMoi), cot = ['maDon', 'kenh', 'tab', 'nguoiDat', 'dl', 'hanMoi', 'thang', 'sl', 'thieu', 'ngayDat', 'loai', 'vlC', 'vlN'], o = {};
+  var H = dhHTTrucTiep_(lamMoi), cot = ['maDon', 'kenh', 'tab', 'nguoiDat', 'dl', 'hanMoi', 'thang', 'sl', 'thieu', 'ngayDat', 'loai', 'vlC', 'vlN', 'dong', 'kieu', 'chuoi', 'ngon', 'tip', 'ren', 'hong'], o = {};   // 29/11: + dòng / kiểu / mã chuôi, ngọn, tip, ren + hỏng làm bù ("PHOI:2;SON:1") cho tab Kế hoạch vật tư
   Object.keys(H).forEach(function(k) { if (k !== 'don') o[k] = H[k]; });
-  if (H.don) { o.donC = cot; o.donH = H.don.map(function(d) { return cot.map(function(c) { var v = (c === 'loai' || c === 'vlC' || c === 'vlN') ? (d.pl || {})[c] : d[c]; return v === undefined || v === null ? '' : v; }); }); }
+  if (H.don) { o.donC = cot; o.donH = H.don.map(function(d) { return cot.map(function(c) { var v = /^(loai|vlC|vlN|dong|kieu|chuoi|ngon|tip|ren)$/.test(c) ? (d.pl || {})[c] : c === 'hong' ? Object.keys(d.hong || {}).filter(function(k) { return d.hong[k] > 0; }).map(function(k) { return k + ':' + d.hong[k]; }).join(';') : d[c]; return v === undefined || v === null ? '' : v; }); }); }
   return sach_(o);
 }
 function dhHTTrucTiep_(lamMoi) {
-  var K = 'DH_HT_v2', kq = lamMoi ? null : dhCacheLay_(K);
+  var K = 'DH_HT_v3', kq = lamMoi ? null : dhCacheLay_(K);
   if (kq) return kq;
   var ss, nam = Number(Utilities.formatDate(new Date(), TZ_VN, 'yyyy')), rows = [], tabs = [];
   try { ss = SpreadsheetApp.openById(DH_SHEET_ID); } catch (e) { return { ok: false, msg: 'Không mở được Sheet đơn hàng: ' + (e && e.message || e) }; }
@@ -1586,7 +1586,7 @@ function dhHTTrucTiep_(lamMoi) {
     var tc = plChuan_(o.ten), p = pc[tc] || (pc[tc] = plPhanLoai_(o.ten, o.ghiChu, sua['K:' + tc]));
     return { maDon: o.maDon, ten: o.ten, tab: tab || 'KHONG_RO', kenh: tab ? (DH_NHAN_TAB[tab] || tab) : 'Chưa xác định', nguoiDat: o.nguoiDat || '', ngayDat: o.ngayDat || '',
       dl: o.dl || '', hanMoi: o.hanMoi || '', thang: String(o.hanMoi || o.dl || '').slice(0, 7), sl: o.sl, thieu: o.thieu, daTra: o.daTra || 0, htTab: o.tab,
-      pl: { loai: p.loai, kieu: p.kieu, vlC: p.vlC, vlN: p.vlN, tin: p.tin } };
+      pl: { loai: p.loai, kieu: p.kieu, vlC: p.vlC, vlN: p.vlN, tin: p.tin, dong: p.dong, chuoi: p.chuoi, ngon: p.ngon, tip: p.tip, ren: p.ren }, hong: o.hong || {} };   // 29/11: + mã chuôi / ngọn / tip / ren + hỏng (Kế hoạch vật tư)
   });
   kq = { ok: true, luc: Utilities.formatDate(new Date(), TZ_VN, 'yyyy-MM-dd HH:mm'), tabs: tabs, don: don, nguon: nguon };
   dhCacheGhi_(K, kq, 600);

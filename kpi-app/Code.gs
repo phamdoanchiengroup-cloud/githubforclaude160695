@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '29/11/2026 19:43';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '29/11/2026 22:58';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -10195,13 +10195,13 @@ function layDonHoanThien(token, lamMoi) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;   // 14/11: tab Hoàn thiện nằm trong Đơn hàng -> mở cùng quyền
   /* 08/11 tăng tốc: gửi gọn dạng bảng, chỉ các cột web dùng (1,7 MB → ~0,3 MB). Trình duyệt mở lại bằng dhHTMo. */
   /* 15/11 chiều: thêm ngayDat + loại / chất liệu chuôi, ngọn (pl) cho Dự báo đơn tháng tới (web dbDuLieu) */
-  var H = dhHTTrucTiep_(lamMoi), cot = ['maDon', 'kenh', 'tab', 'nguoiDat', 'dl', 'hanMoi', 'thang', 'sl', 'thieu', 'ngayDat', 'loai', 'vlC', 'vlN'], o = {};
+  var H = dhHTTrucTiep_(lamMoi), cot = ['maDon', 'kenh', 'tab', 'nguoiDat', 'dl', 'hanMoi', 'thang', 'sl', 'thieu', 'ngayDat', 'loai', 'vlC', 'vlN', 'dong', 'kieu', 'chuoi', 'ngon', 'tip', 'ren', 'hong'], o = {};   // 29/11: + dòng / kiểu / mã chuôi, ngọn, tip, ren + hỏng làm bù ("PHOI:2;SON:1") cho tab Kế hoạch vật tư
   Object.keys(H).forEach(function(k) { if (k !== 'don') o[k] = H[k]; });
-  if (H.don) { o.donC = cot; o.donH = H.don.map(function(d) { return cot.map(function(c) { var v = (c === 'loai' || c === 'vlC' || c === 'vlN') ? (d.pl || {})[c] : d[c]; return v === undefined || v === null ? '' : v; }); }); }
+  if (H.don) { o.donC = cot; o.donH = H.don.map(function(d) { return cot.map(function(c) { var v = /^(loai|vlC|vlN|dong|kieu|chuoi|ngon|tip|ren)$/.test(c) ? (d.pl || {})[c] : c === 'hong' ? Object.keys(d.hong || {}).filter(function(k) { return d.hong[k] > 0; }).map(function(k) { return k + ':' + d.hong[k]; }).join(';') : d[c]; return v === undefined || v === null ? '' : v; }); }); }
   return sach_(o);
 }
 function dhHTTrucTiep_(lamMoi) {
-  var K = 'DH_HT_v2', kq = lamMoi ? null : dhCacheLay_(K);
+  var K = 'DH_HT_v3', kq = lamMoi ? null : dhCacheLay_(K);
   if (kq) return kq;
   var ss, nam = Number(Utilities.formatDate(new Date(), TZ_VN, 'yyyy')), rows = [], tabs = [];
   try { ss = SpreadsheetApp.openById(DH_SHEET_ID); } catch (e) { return { ok: false, msg: 'Không mở được Sheet đơn hàng: ' + (e && e.message || e) }; }
@@ -10237,7 +10237,7 @@ function dhHTTrucTiep_(lamMoi) {
     var tc = plChuan_(o.ten), p = pc[tc] || (pc[tc] = plPhanLoai_(o.ten, o.ghiChu, sua['K:' + tc]));
     return { maDon: o.maDon, ten: o.ten, tab: tab || 'KHONG_RO', kenh: tab ? (DH_NHAN_TAB[tab] || tab) : 'Chưa xác định', nguoiDat: o.nguoiDat || '', ngayDat: o.ngayDat || '',
       dl: o.dl || '', hanMoi: o.hanMoi || '', thang: String(o.hanMoi || o.dl || '').slice(0, 7), sl: o.sl, thieu: o.thieu, daTra: o.daTra || 0, htTab: o.tab,
-      pl: { loai: p.loai, kieu: p.kieu, vlC: p.vlC, vlN: p.vlN, tin: p.tin } };
+      pl: { loai: p.loai, kieu: p.kieu, vlC: p.vlC, vlN: p.vlN, tin: p.tin, dong: p.dong, chuoi: p.chuoi, ngon: p.ngon, tip: p.tip, ren: p.ren }, hong: o.hong || {} };   // 29/11: + mã chuôi / ngọn / tip / ren + hỏng (Kế hoạch vật tư)
   });
   kq = { ok: true, luc: Utilities.formatDate(new Date(), TZ_VN, 'yyyy-MM-dd HH:mm'), tabs: tabs, don: don, nguon: nguon };
   dhCacheGhi_(K, kq, 600);
@@ -15145,4 +15145,24 @@ function xuatTocDoSheet(token) {
   if (rows.length) sh.getRange(2, 1, rows.length, dau.length).setValues(rows);
   ghiLog_(me, 'Xuất số đo tốc độ web ra Sheet', TDX_SHEET, '', rows.length + ' dòng');
   return sach_({ ok: true, msg: 'Đã ghi ' + rows.length + ' dòng vào sheet "' + TDX_SHEET + '" (14 ngày gần nhất).', dong: rows.length });
+}
+
+/* ===== KẾ HOẠCH VẬT TƯ (29/11, chủ dự án) =====
+   Tab riêng cho chủ sở hữu, ban điều hành (GĐSX) và trưởng phòng các xưởng: số chuôi / ngọn / ren / phíp / tip cần làm,
+   việc từng bộ phận, theo tháng (đơn mới vào, đơn hoàn tất, trung bình) và hao hụt (hỏng làm bù).
+   Số đơn tính ở trình duyệt từ cùng dữ liệu tab Đơn hàng (layDonHangXuong + layDonHoanThien). Máy chủ chỉ cấp thêm 5 mục chính
+   (chuôi · ngọn · ren · phíp · tip) của bản cấu hình ĐÃ DUYỆT (hiệu lực) mỗi dòng gậy – không kèm số đo (tài liệu mật vẫn chỉ 4 mã NV). */
+function layMucDongGay(token) {
+  var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  var muc = {}, ds = [];
+  try { ds = ss_().getSheetByName(CG_SHEET) ? doc_(CG_SHEET) : []; } catch (e) { ds = []; }
+  ds.forEach(function(r) {
+    if (r.TrangThai !== 'Hiệu lực') return;
+    var m = {};
+    try { m = (JSON.parse(r.DuLieu || '{}') || {}).muc || {}; } catch (e) { m = {}; }
+    var o = {};
+    ['chuoi', 'ngon', 'ren', 'phip', 'tip'].forEach(function(k) { var v = String(m[k] == null ? '' : m[k]).trim(); if (v) o[k] = v.slice(0, 80); });
+    if (Object.keys(o).length) { o.pb = Number(r.PhienBan) || 0; muc[String(r.MaDong)] = o; }
+  });
+  return sach_({ ok: true, muc: muc, luc: Utilities.formatDate(new Date(), TZ_VN, 'HH:mm dd/MM') });
 }

@@ -60,10 +60,10 @@ const ra = async p => { await p.waitForTimeout(300); };   // không gọi logout
     ok(s.m5.length === 7 && s.m5.includes('ren=Radial (3/8-8)') && s.m5.includes('co=POM') && s.m5.includes('chuoi=') && s.dong, '29/11: 5 mục chính + cục nặng + cổ ngọn lên đầu (điền sẵn ren / cổ theo Cấu hình sản phẩm), ô đo chi tiết thu gọn', s.m5);
     // 29/11: chọn 5 mục → tự điền số đo + bản vẽ cổ ngọn / ren cái / cục nặng
     const chon = (k, v) => p.evaluate(([k, v]) => { const x = document.querySelector('select[data-m="' + k + '"]'); x.value = v; cgChonMuc(x); return document.querySelector('select[data-m="' + k + '"]').value; }, [k, v]);
-    await chon('ngon', 'Full Carbon/COCO/12.5/21.5/747/đạn 17/POM'); await chon('ren', 'Uniloc'); await chon('chuoi', 'Mix carbon/30.8/20.9/736/14.0-14.2'); await chon('phip', 'Mika 5 ly'); await chon('tip', 'Time 3 (Crystal)');
+    await chon('ngon', 'Full Carbon/COCO/12.5/21.5/747/đạn 17/POM'); await chon('ren', 'Uniloc'); await chon('chuoi', 'Mix carbon/30.8/20.9/736/14.0-14.2'); await chon('phip', 'Mika 5/7'); await chon('tip', 'Time 3 (Crystal)');
     s = await p.evaluate(() => { const t = CG.sua, x = document.querySelector('#cgCt').textContent; return { tip: t.ngon.tip.d, dai: t.ngon.ong.dai, pro: t.ngon.ong.proDai, can: [t.muc.can, t.ngon.can.vt], kim: t.ngon.insert.kieu, ins: t.ngon.insert.l, co: t.ngon.co.l, sl: t.chuoi.sleeve.dCuoi, pin: [t.chuoi.pin.ren, t.chuoi.pin.d], fer: t.ngon.ferrule.vl,
       hinh: ['Ren cái Đồng thau', 'Khối cổ POM', 'Bulong lục giác chìm', 'đạn cách cổ 170', 'Đoạn trên: côn đều (COCO)', 'Lỗ bậc đầu chuôi', 'Vai pin chìm 25'].filter(k => !x.includes(k)), thieu: /Chưa chọn đủ 5 mục/.test(x) }; });
-    ok(s.tip === 12.5 && s.dai === 739 && s.pro === 370 && s.can[0] === '17' && s.can[1] === 170 && s.kim === 'Ren cái kim loại' && s.co >= s.ins && s.sl === 30.8 && s.pin[0] === 'Uniloc' && s.fer === 'Mika 5 ly' && !s.hinh.length && !s.thieu,
+    ok(s.tip === 12.5 && s.dai === 739 && s.pro === 370 && s.can[0] === '17' && s.can[1] === 170 && s.kim === 'Ren cái kim loại' && s.co >= s.ins && s.sl === 30.8 && s.pin[0] === 'Uniloc' && s.fer === 'Mika 5/7' && !s.hinh.length && !s.thieu,
       'chọn ngọn COCO đạn 17 + ren Uniloc + chuôi 30.8: tự điền Ø tip 12,5 · ống 739 · côn đều · đạn ở 170 mm · ren cái kim loại trong cổ POM · Ø đáy 30,8; bản vẽ có đủ chi tiết', s);
     await chon('ren', '3/8-10'); await chon('can', 'pom'); await chon('co', 'Bakelite');
     s = await p.evaluate(() => { const t = CG.sua, x = document.querySelector('#cgCt').textContent; return { kim: t.ngon.insert.kieu, can: t.ngon.can.vt, coL: t.ngon.co.l, co: t.ngon.co.vl, tarô: /Ren tarô thẳng vào Bakelite 3\/8-10/.test(x), kt: [...document.querySelectorAll('#cgCt .cg-bao li')].map(l => l.textContent).filter(t => /ren cái|Cục nặng/i.test(t)) }; });
@@ -85,7 +85,7 @@ const ra = async p => { await p.waitForTimeout(300); };   // không gọi logout
     await p.evaluate(() => { document.getElementById('cgGhiChu').value = 'đo 3 cây mẫu'; cgLuu(); });
     await p.waitForFunction(() => CG.bv && CG.bv.choDuyet, null, { timeout: 20000 });
     s = await p.evaluate(() => ({ cho: CG.bv.choDuyet.tt.pb, chip: (document.querySelector('#cgDs .cg-it.on .cg-chip') || {}).textContent, xem: /Bản chờ duyệt v1/.test(document.querySelector('#cgCt').textContent), daDo: Object.keys(CG.bv.choDuyet.dl.daDo || {}).length, muc: CG.bv.choDuyet.dl.muc, can: CG.bv.choDuyet.dl.ngon.can }));
-    ok(s.cho === 1 && s.chip === 'Chờ duyệt' && s.xem && s.daDo >= 3 && s.muc && s.muc.ren === 'Radial (3/8-8)' && s.muc.can === 'khong' && s.muc.phip === 'Mika 5 ly' && s.can.vt === 0, 'lưu → bản chờ duyệt v1 (máy chủ giữ 5 mục + cục nặng), danh sách hiện "Chờ duyệt"', s);
+    ok(s.cho === 1 && s.chip === 'Chờ duyệt' && s.xem && s.daDo >= 3 && s.muc && s.muc.ren === 'Radial (3/8-8)' && s.muc.can === 'khong' && s.muc.phip === 'Mika 5/7' && s.can.vt === 0, 'lưu → bản chờ duyệt v1 (máy chủ giữ 5 mục + cục nặng), danh sách hiện "Chờ duyệt"', s);
     await ra(p);
     // C019 (giamdoc): duyệt
     await vao(p, 'giamdoc');
@@ -103,12 +103,12 @@ const ra = async p => { await p.waitForTimeout(300); };   // không gọi logout
     // 29/11: danh mục bán thành phẩm – C019 thêm phíp mới (có hiệu lực ngay), ẩn 1 loại tip
     await p.evaluate(() => cgMoDm('phip')); await p.waitForSelector('#cgDmMa');
     s = await p.evaluate(() => ({ tab: [...document.querySelectorAll('.cg-dm-tab button')].map(b => b.textContent), n: document.querySelectorAll('.cg-dm tbody tr').length }));
-    ok(s.tab.length === 5 && /Chuôi · 18/.test(s.tab[0]) && /Ngọn · 41/.test(s.tab[1]) && s.n === 5, 'trang Danh mục bán thành phẩm: 5 nhóm (chuôi 18 · ngọn 41 từ 2 file thông số), phíp mặc định 5 (Mika 5 / 7 ly + 3 loại bakelite)', s);
+    ok(s.tab.length === 5 && /Chuôi · 18/.test(s.tab[0]) && /Ngọn · 41/.test(s.tab[1]) && s.n === 4, 'trang Danh mục bán thành phẩm: 5 nhóm (chuôi 18 · ngọn 41 từ 2 file thông số), phíp mặc định 4 (Mika 5/7 + 3 loại bakelite)', s);
     await p.evaluate(() => { $('cgDmMa').value = 'Phíp thử 6 ly'; $('cgDmGhi').value = 'kiểm thử'; cgLuuDm($('cgDmMa').value, $('cgDmGhi').value, 0); });
     await p.waitForFunction(() => cgDm('phip').some(x => x.ma === 'Phíp thử 6 ly'), null, { timeout: 20000 });
-    await p.evaluate(() => { CG.dmLoai = 'phip'; cgLuuDm('Mika 7 ly', '', 1); });
-    await p.waitForFunction(() => !cgDm('phip').some(x => x.ma === 'Mika 7 ly'), null, { timeout: 20000 });
-    ok(await p.evaluate(() => cgDm('phip').length === 5 && cgDm('phip', 1).some(x => x.ma === 'Mika 7 ly' && x.an)), 'C019 thêm "Phíp thử 6 ly" (có ngay) + ẩn "Mika 7 ly" (vẫn xem được ở mục đã ẩn)');
+    await p.evaluate(() => { CG.dmLoai = 'phip'; cgLuuDm('Bakelite nâu', '', 1); });
+    await p.waitForFunction(() => !cgDm('phip').some(x => x.ma === 'Bakelite nâu'), null, { timeout: 20000 });
+    ok(await p.evaluate(() => cgDm('phip').length === 4 && cgDm('phip', 1).some(x => x.ma === 'Bakelite nâu' && x.an)), 'C019 thêm "Phíp thử 6 ly" (có ngay) + ẩn "Bakelite nâu" (vẫn xem được ở mục đã ẩn)');
     await p.evaluate(() => { CG.dmLoai = 0; cgMo('RETRO'); }); await p.waitForSelector('#cgCt svg.cg-dung', { timeout: 20000 });
     // PDF
     if (LIB) {

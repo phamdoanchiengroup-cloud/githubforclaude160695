@@ -92,7 +92,7 @@ const row = c.doc_('CauHinhGay').find(x => x.MaDong === 'NEBULA'), J = row && JS
 ok(r.ok && J && J.ngon.tip.d === 12.3 && !('la' in J) && !('zz' in J.ngon.tip) && !Object.prototype.hasOwnProperty.call(J, '__proto__') && JSON.stringify(J.daDo) === '{"ngon__tip__d":1}', 'chỉ lưu trường đã biết (bỏ khóa lạ, __proto__, ô đã đo không có thật)', J);
 ok(!String(row.GhiChu).startsWith('#CONG_THUC') && String(row.DuLieu).charAt(0) === '{', 'ghi chú "=..." vô hiệu (giữ dạng chữ); thông số lưu nguyên JSON (ô bắt đầu bằng "{")', row && row.GhiChu);   // 15/11: sheet có sẵn thì Sheets ẩn dấu ' – vẫn là chữ
 console.log('\n5b. 29/11: 5 mục chính + danh mục bán thành phẩm');
-r = c.__goi('luuCauHinhGay', T77, 'EVO4', { muc: { chuoi: 'Mix carbon/30.8/20.9/736/14.0-14.2', ngon: 'Full Carbon/COCO/12.5/21.5/747/đạn 17/POM', ren: 'Uniloc', phip: 'Mika 5 ly', tip: 'Time 3 (Crystal)', can: '17', co: 'POM' },
+r = c.__goi('luuCauHinhGay', T77, 'EVO4', { muc: { chuoi: 'Mix carbon/30.8/20.9/736/14.0-14.2', ngon: 'Full Carbon/COCO/12.5/21.5/747/đạn 17/POM', ren: 'Uniloc', phip: 'Mika 5/7', tip: 'Time 3 (Crystal)', can: '17', co: 'POM' },
   ngon: { co: { vl: 'POM', l: 56 }, can: { vt: 170, dai: 30, d: 16.3, vl: 'Đạn kim loại' }, insert: { kieu: 'Ren cái kim loại', l: 53 } }, daDo: { muc__ren: 1 } }, '5 mục');
 let J5 = JSON.parse(c.doc_('CauHinhGay').find(x => x.MaDong === 'EVO4').DuLieu);
 ok(r.ok && J5.muc.ngon === 'Full Carbon/COCO/12.5/21.5/747/đạn 17/POM' && J5.ngon.can.vt === 170 && J5.ngon.co.l === 56 && J5.ngon.insert.kieu === 'Ren cái kim loại' && J5.daDo.muc__ren === 1, 'lưu 5 mục + cục nặng + cổ ngọn + kiểu ren cái', J5);

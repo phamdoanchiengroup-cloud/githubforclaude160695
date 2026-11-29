@@ -231,7 +231,7 @@ console.log('\n4h. Đơn hoàn thiện đọc trực tiếp tab HT + Đóng gói
   c.__ngoai = { [c.DH_SHEET_ID]: { ten: 'x', sheets: { OEM: [H.slice(0, 6), ['OEM-03/09', E, '', 1, 1, '28/09']], ['HT-' + nam]: ht } } }; c.dhDocDon_(true);
   let r = c.__goi('layDonHoanThien', Tadm, true); ok(r.ok, 'ban điều hành xem được Hoàn thiện (14/11)');
   r = c.__goi('layDonHoanThien', Town, true);
-  ok(r.ok && !r.don && r.donC.length === 13 && r.donH.every(d => d.length === 13), '08/11: gửi gọn dạng bảng 9 cột (web mở lại bằng dhHTMo)', r.donC);
+  ok(r.ok && !r.don && r.donC.length === 20 && r.donH.every(d => d.length === 20), '08/11: gửi gọn dạng bảng 9 cột (web mở lại bằng dhHTMo)', r.donC);
   r.don = r.donH.map(d => Object.fromEntries(r.donC.map((k, j) => [k, d[j]])));
   const g = m => r.don.find(o => o.maDon === m) || {};
   ok(r.ok && r.tabs.join() === 'HT-' + nam && r.don.length === 4 && g('DEA-01/09').tab === 'DEALER' && g('KHO-02/09').tab === 'KHO' && g('OEM-03/09').tab === 'OEM' && g('OEM-03/09').kenh === 'OEM',

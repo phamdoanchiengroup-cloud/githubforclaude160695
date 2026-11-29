@@ -3,6 +3,10 @@
 Giao diện nằm ở mảnh tải sau QuyTrinh.html (chép từ tests/quy-trinh/quy-trinh-web.html) – Index chỉ thêm tab + hàm tải.
 Chạy bằng exec() trong tests/va-index.py (trước mục 27 chia đôi). Kiểm thử: tests/quy-trinh-web.js"""
 _qt_src = io.open(os.path.join(D, 'quy-trinh', 'quy-trinh-web.html'), encoding='utf-8').read()
+# 29/11: tab Kế hoạch vật tư (tests/ke-hoach-vat-tu/khvt-web.js) nằm chung mảnh QuyTrinh.html – dùng chung dữ liệu đơn
+_khvt = io.open(os.path.join(D, 'ke-hoach-vat-tu', 'khvt-web.js'), encoding='utf-8').read()
+assert _qt_src.count('window.__qtDaNap=true;\n</script>') == 1, 'mục 36: thiếu chỗ chèn Kế hoạch vật tư'
+_qt_src = _qt_src.replace('window.__qtDaNap=true;\n</script>', _khvt.rstrip('\n') + '\nwindow.__qtDaNap=true;\n</script>')
 io.open(os.path.join(D, '..', 'QuyTrinh.html'), 'w', encoding='utf-8').write(_qt_src)
 
 def _t36(cu, moi, dem=1):
