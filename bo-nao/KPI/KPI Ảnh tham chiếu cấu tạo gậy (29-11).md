@@ -62,3 +62,14 @@ Chủ dự án gửi 29/11 khuya (14 ảnh, lưu ở `kpi-app/anh/tham-chieu-gay
 - Vách ngọn **1 mm**; vách chuôi **2–2,5 mm** (mặc định 2,2). Khối giữ pin epoxy tự lấy Ø = lòng vỏ đầu chuôi (`cgOngKhit`).
 - **Bỏ vòng inlay be** trên chuôi (nhà máy không có) – `chuoi.vien.h` mặc định 0.
 - Sửa lỗi bắt được khi kiểm thử: gậy 3 khúc không vẽ được (nhãn rỗng trong danh sách nhãn khi dời khúc) – lọc nhãn rỗng.
+
+## Mô hình 3D tương tác (29/11, demo – chưa lên web)
+- Chủ dự án gửi file 3D của AI khác (Qwen, three.js, số đo đoán) → nhờ "dùng công cụ tốt nhất làm lại bản chuẩn và đẹp theo thông số của chúng ta".
+- Làm: three.js 0.160 (unpkg, importmap) + OrbitControls + CSS2DRenderer + RoomEnvironment; mọi chi tiết dựng bằng **LatheGeometry** (hình xoay) từ đúng số đo `cgDoan` / `cgMau` của tab Cấu hình gậy (dòng Rhino Retro, ngọn 755,2 + chuôi 736 = 1491,2 mm, tỉ lệ 1:1 mm).
+- 2 bản: **Radial** (tarô thẳng POM, đạn bulong cách cổ 170) và **Uniloc** (ren cái đồng 12,7 × 33, pin chìm 25 trong lỗ bậc 10).
+- Chế độ: mặt cắt 1/4 (lathe phiStart π/2, phiLength 1,5π + 2 mặt cắt ShapeGeometry, phần cắt quay về người xem) · hình ngoài · tách ngọn–chuôi. Góc nhìn: cả cây (phóng bề ngang ×4, tắt được) · đầu ngọn · cổ ngọn · joint · cục nặng chuôi · đuôi (cận cảnh luôn 1:1). Nhãn CSS2D chỉ hiện trong cửa sổ đang xem (`o.visible`, vì CSS2DRenderer tự đặt display). Bảng chi tiết tự sinh từ số đo.
+- Vật liệu: carbon twill (canvas), foam chấm theo màu ảnh marketing (ngọn kem, chuôi xanh nhạt / xanh đậm), POM xám, epoxy đen bóng, thép / sắt / đồng PBR, cao su.
+- Nguồn trong repo `kpi-app/tests/cau-hinh-gay/mo-hinh-3d/`: `xuat-3d.js` (đăng nhập bản xem thử, chọn 5 mục, xuất `so-do-3d.json`), `gay-3d.tpl.html` (khuôn), `dung-3d.js` (ghép JSON → `mo-hinh-3d.html` + chụp kiểm tra; Chromium cần `--use-angle=swiftshader`). Chạy: `S=<thư mục có xt.html> node xuat-3d.js` rồi `node dung-3d.js` (`CHI_DUNG=1` chỉ ghép).
+- Hạn chế: góc "cả cây" vài nhãn còn sát nhau / lấn bảng phải; cần mạng để tải three.js.
+- Bước sau (nếu chủ dự án duyệt): nút "Xem 3D" trong tab Cấu hình gậy cho mọi dòng (dùng `cgMau` + bản đã duyệt), thêm gậy phá / nhảy / phá nhảy (3 khúc, khớp giữa).
+

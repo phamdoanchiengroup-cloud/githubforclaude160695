@@ -85,3 +85,12 @@ Phần "KPI và sản xuất" tách từ [[Quyết định của chủ dự án]
 - Mọi dòng Rhino có ký hiệu **RHI** trong SKU dùng chuôi **Ø đáy 30.8**; dòng khác tùy chọn. Số "747" trong mô tả SKU gậy = **dài ngọn**. EVO 4: chủ dự án kiểm lại sau.
 - (29/11, trả lời tiếp) Form: **5 mục lên đầu, ô đo chi tiết thu gọn** vào "Chi tiết kỹ thuật (không bắt buộc)" – không bỏ. Danh mục loại chuôi / ngọn / phíp / tip: **4 tài khoản sửa như cấu hình gậy (C019, C056, C077, C067), C019 hoặc C056 duyệt**. Bản vẽ ngọn **giữ như bản vẽ nhà máy đã gửi**; thêm **cục nặng ngọn 3 kiểu**: ở 170 mm tính từ cổ Ø21.5 · gắn vào cục POM cổ ngọn (cách cổ 45–50 mm) · không có (foam tỷ trọng cao). Phíp: lấy danh sách từ file nhân viên điền (đang gõ tay).
 
+## Kế hoạch vật tư + phíp Mika 5/7 (chốt 29/11)
+- **Phíp mika = 1 khối nguyên (ferrule + tenon)**: phần trên 5 ly, tenon dưới 7 ly → gọi **"Mika 5/7"**, không gọi "Mika 5 ly" / "Mika 7 ly"; **bỏ "Mika 7 ly"**. Danh mục phíp mặc định: Mika 5/7 + Bakelite trắng ngà / nâu / dark navy. Gậy phá, nhảy, phá nhảy: tip + phíp bakelite (mặc định phíp dark navy, tip trắng ngà).
+- Chủ dự án quan tâm thống kê **số lượng từng loại chuôi / ngọn / ren / tip / phíp, việc từng xưởng, số dòng gậy cần làm, trung bình tháng, hao hụt** (hơn là trọng lượng / điểm cân bằng / giá vốn).
+- Tab riêng **"Kế hoạch vật tư"**; xem: chủ sở hữu, ban điều hành (GĐSX), trưởng phòng các xưởng (không công nhân).
+- Nguồn số: cả đơn đang mở (còn thiếu), đơn đã hoàn tất (tab HT), đơn mới vào theo tháng.
+- Chia bộ phận: Phôi → chuôi + ngọn · Taro → ren · Làm đầu / Tip → tip + phíp · Sơn, In UV, Hoàn thiện, Đóng gói → số cây theo dòng gậy.
+- Hao hụt: làm trước theo **hỏng cần làm bù** (cột Sheet đơn); **vật tư xuất kho so định mức làm sau** (khi có định mức vật tư + số xuất kho tháng).
+- Tên loại theo đúng danh mục Cấu hình gậy (bản đã duyệt); chưa có thì theo phân loại SKU. – [[KPI Kế hoạch vật tư (29-11)]]
+

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rhino Retro 3D</title>
+<style>
+:root{--nen:#0e1317;--the:rgba(12,17,22,.9);--vien:#263541;--chu:#e6edf2;--phu:#93a7b6;--nhan:#63d7ff;--vang:#ffd479}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--nen);font-family:'Segoe UI',system-ui,Arial,sans-serif;color:var(--chu)}
+canvas{display:block}
+.the{position:absolute;background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:12px 14px;backdrop-filter:blur(6px)}
+#trai{top:14px;left:14px;width:262px;max-height:calc(100vh - 28px);overflow:auto}
+#phai{top:14px;right:14px;width:360px;max-height:calc(100vh - 150px);overflow:auto}
+#khung{bottom:14px;right:14px;font-size:11px;line-height:1.55;border:2px solid #3b4c5a;border-radius:4px;padding:7px 12px}
+h1{font-size:15px;margin:0 0 4px;color:var(--nhan);letter-spacing:.4px}
+h2{font-size:11px;margin:12px 0 5px;color:var(--phu);text-transform:uppercase;letter-spacing:.06em}
+.so{font-size:12.5px;color:var(--vang);line-height:1.5}
+.nut{display:flex;flex-wrap:wrap;gap:5px}
+button{background:#1a2731;color:#cfe8f5;border:1px solid #33495b;border-radius:7px;padding:6px 9px;font-size:12px;cursor:pointer;font-family:inherit}
+button:hover{background:#243846} button.on{background:#0e5c7a;border-color:var(--nhan);color:#fff}
+label{display:flex;gap:7px;align-items:center;font-size:12.5px;margin:5px 0;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+td,th{border-bottom:1px solid #1f2c36;padding:5px 4px;text-align:left;vertical-align:top}
+th{color:#8fd4f2;font-weight:600;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+td.s{white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.nh td{color:var(--nhan);font-weight:700;padding-top:9px;border-bottom:1px solid #2f4352}
+.o{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid #0006}
+.lbl{font-size:11.5px;color:#fff;background:rgba(10,16,22,.86);border:1px solid #47606f;border-radius:5px;padding:2px 7px;white-space:nowrap;pointer-events:none;transform:translateY(-14px)}
+.lbl.duoi{transform:translateY(16px)}
+.lbl b{color:var(--vang);font-weight:600}
+#goi{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--phu);background:rgba(10,14,18,.7);padding:6px 14px;border-radius:20px;white-space:nowrap}
+#tai{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--phu)}
+.canh{font-size:12px;color:#ffb26b;margin-top:6px}
+@media (max-width:900px){#phai{display:none}#trai{width:210px}#khung{display:none}#goi{display:none}}
+</style>
+</head>
+<body>
+<div id="tai">Đang tải mô hình 3D…</div>
+<div id="goi">🖱 Kéo trái: xoay · Lăn: phóng to · Kéo phải: dời · Bấm chi tiết trong bảng để xem cận cảnh</div>
+<div id="trai" class="the">
+  <h1 id="tieuDe">RHINO RETRO</h1>
+  <div class="so" id="tomTat"></div>
+  <h2>Bản</h2>
+  <div class="nut" id="nutBan"></div>
+  <h2>Chế độ xem</h2>
+  <div class="nut" id="nutCheDo">
+    <button data-m="cat" class="on">Mặt cắt 1/4</button><button data-m="ngoai">Hình ngoài</button><button data-m="tach">Tách ngọn – chuôi</button>
+  </div>
+  <h2>Xem cận cảnh</h2>
+  <div class="nut" id="nutXem">
+    <button data-v="all" class="on">Cả cây</button><button data-v="A">A · Đầu ngọn</button><button data-v="N">Cổ ngọn</button><button data-v="C">C · Joint</button><button data-v="G">Cục nặng chuôi</button><button data-v="D">D · Đuôi</button>
+  </div>
+  <h2>Tùy chọn</h2>
+  <label><input type="checkbox" id="tgNhan" checked> Hiện nhãn chi tiết</label>
+  <label><input type="checkbox" id="tgXoay"> Tự xoay</label>
+  <label><input type="checkbox" id="tgLuoi" checked> Lưới nền 100 mm</label>
+  <label><input type="checkbox" id="tgDay" checked> Khi xem cả cây: phóng bề ngang ×4 cho dễ nhìn (cận cảnh luôn đúng tỉ lệ 1:1)</label>
+  <div class="canh" id="canh"></div>
+</div>
+<div id="phai" class="the"><h1>BẢNG CHI TIẾT</h1><table id="bang"></table></div>
+<div id="khung" class="the"></div>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+/* Số đo lấy nguyên từ bộ thông số tab Cấu hình gậy (cgMau / cgApMuc / cgDoan) – mm, trục v: 0 = mặt tip → tong = đáy bumper */
+const DATA=/*DATA*/{}/*DATA*/;
+const f1=v=>String(Math.round(v*10)/10).replace('.',',');
+
+/* ---------- cảnh ---------- */
+const scene=new THREE.Scene(); scene.background=canvasTex0(2,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3a4a57');g.addColorStop(.55,'#1b242c');g.addColorStop(1,'#0c1014');x.fillStyle=g;x.fillRect(0,0,w,h);});
+const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,1,30000);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.35; renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const lab=new CSS2DRenderer(); lab.setSize(innerWidth,innerHeight); lab.domElement.style.cssText='position:absolute;top:0;pointer-events:none'; document.body.appendChild(lab.domElement);
+const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const d3=new THREE.DirectionalLight(0xffffff,1.2); d3.position.set(0,300,1200); scene.add(d3);
+scene.add(new THREE.HemisphereLight(0xdfefff,0x1a2028,.6));
+const d1=new THREE.DirectionalLight(0xffffff,2.6); d1.position.set(-400,900,900); scene.add(d1);
+const d2=new THREE.DirectionalLight(0x9fd0ff,.8); d2.position.set(700,-200,-600); scene.add(d2);
+const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.07;
+const grid=new THREE.GridHelper(4000,40,0x2b3a46,0x172129); grid.position.y=-60; scene.add(grid);
+
+/* ---------- vật liệu (màu theo ảnh mặt cắt marketing nhà máy) ---------- */
+function canvasTex0(w,h,ve){ const c=document.createElement('canvas'); c.width=w; c.height=h; ve(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t; }
+function canvasTex(w,h,ve){ const c=document.createElement('canvas'); c.width=w; c.height=h; ve(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; }
+function carbonTex(){ return canvasTex(128,128,(x)=>{ const s=16; for(let j=0;j<128;j+=s)for(let i=0;i<128;i+=s){ const a=((i+j)/s)%2; const g=x.createLinearGradient(i,j,a?i+s:i,a?j:j+s); g.addColorStop(0,'#0d0f11'); g.addColorStop(.5,'#3a4048'); g.addColorStop(1,'#0d0f11'); x.fillStyle=g; x.fillRect(i,j,s,s); } }); }
+function dom(nen,a,b,n){ return canvasTex(256,256,(x,w,h)=>{ x.fillStyle=nen; x.fillRect(0,0,w,h); for(let i=0;i<n;i++){ x.fillStyle=Math.random()<.75?a:b; const r=Math.random()*1.6+.4; x.beginPath(); x.arc(Math.random()*w,Math.random()*h,r,0,7); x.fill(); } }); }
+const tCb=carbonTex(); tCb.repeat.set(14,160);
+const M={
+  tip:new THREE.MeshStandardMaterial({color:0x2f6db5,roughness:.75}),
+  pad:new THREE.MeshStandardMaterial({color:0x111214,roughness:.8}),
+  ferrule:new THREE.MeshPhysicalMaterial({color:0xf3f1ea,roughness:.25,clearcoat:.6}),
+  carbon:new THREE.MeshPhysicalMaterial({map:tCb,color:0xffffff,roughness:.35,metalness:.15,clearcoat:1,clearcoatRoughness:.06}),
+  foamNgon:new THREE.MeshStandardMaterial({map:dom('#d9cfb3','#9b8f6d','#ffffff',1400),roughness:.95}),
+  foamNang:new THREE.MeshStandardMaterial({map:dom('#c9b27a','#7d6a3a','#efe2bd',1400),roughness:.95}),
+  foamNhat:new THREE.MeshStandardMaterial({map:dom('#5fa8b8','#1e4f5c','#c9eef3',1600),roughness:.95}),
+  foamDam:new THREE.MeshStandardMaterial({map:dom('#1d5c86','#0c2c42','#7fb2d3',1600),roughness:.95}),
+  pom:new THREE.MeshStandardMaterial({color:0x5a5f66,roughness:.5}),
+  epoxy:new THREE.MeshPhysicalMaterial({color:0x15171a,roughness:.28,clearcoat:.7}),
+  thep:new THREE.MeshStandardMaterial({color:0xe8edf1,metalness:.85,roughness:.22}),
+  sat:new THREE.MeshStandardMaterial({color:0xb4bcc4,metalness:.8,roughness:.35}),
+  dong:new THREE.MeshStandardMaterial({color:0xd9a93f,metalness:1,roughness:.22}),
+  caosu:new THREE.MeshStandardMaterial({color:0x26292d,roughness:.9}),
+  lo:new THREE.MeshStandardMaterial({color:0x0b0c0d,roughness:.9}),
+};
+Object.values(M).forEach(m=>{ m.side=THREE.DoubleSide; m.envMapIntensity=1.6; });
+const MAU={tip:'#2f6db5',pad:'#111214',ferrule:'#f3f1ea',carbon:'#2c3137',foamNgon:'#d9cfb3',foamNang:'#c9b27a',foamNhat:'#5fa8b8',foamDam:'#1d5c86',pom:'#4a4e54',epoxy:'#15171a',thep:'#d5dbe0',sat:'#9aa2aa',dong:'#d9a93f',caosu:'#26292d'};
+
+/* ---------- dựng hình xoay: profile = [[r,v],...] khép kín (v = mm dọc trục) ---------- */
+let G=null, nhom={ngon:null,chuoi:null}, labels=[], CUR=null, mode='cat';
+function lathePart(prof,mat,nhomTen,ten){
+  const pts=prof.map(p=>new THREE.Vector2(Math.max(0,p[0]),-p[1]));
+  const grp=new THREE.Group(); grp.userData.ten=ten;
+  const full=new THREE.Mesh(new THREE.LatheGeometry(pts,128),mat); full.userData.k='full';
+  const cut=new THREE.Group(); cut.userData.k='cut';
+  cut.add(new THREE.Mesh(new THREE.LatheGeometry(pts,96,Math.PI/2,Math.PI*1.5),mat));
+  const sh=new THREE.Shape(pts); const cA=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat); const cB=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat); cB.rotation.y=-Math.PI/2;
+  /* mặt cắt hơi tối hơn (như vết cắt chữ V) */
+  const mt=mat.clone(); if(mt.color) mt.color.multiplyScalar(.8); cA.material=mt; cB.material=mt;
+  cut.add(cA,cB); grp.add(full,cut); nhom[nhomTen].add(grp); return grp;
+}
+/* ống: rOut(v), rIn(v) từ v0 → v1, n đoạn */
+function ong(v0,v1,rO,rI,n){ n=n||40; const a=[],b=[]; for(let i=0;i<=n;i++){ const v=v0+(v1-v0)*i/n; a.push([rO(v),v]); b.push([rI(v),v]); } return a.concat(b.reverse()); }
+function dac(v0,v1,r,n){ n=n||40; const a=[[0,v0]]; for(let i=0;i<=n;i++){ const v=v0+(v1-v0)*i/n; a.push([r(v),v]); } a.push([0,v1]); return a; }
+const hang=v=>()=>v;
+
+function dung(D){
+  if(G) scene.remove(G); labels.forEach(o=>o.parent&&o.parent.remove(o)); labels=[];
+  G=new THREE.Group(); nhom.ngon=new THREE.Group(); nhom.chuoi=new THREE.Group(); G.add(nhom.ngon,nhom.chuoi); G.rotation.z=Math.PI/2; scene.add(G);
+  const t=D.t, n=t.ngon, c=t.chuoi, ds=D.ds, xj=D.xJoint, xo=D.xOng, tong=D.tong;
+  const seg=k=>ds.find(s=>s.k===k);
+  const Dv=v=>{ for(const s of ds){ if(v>=s.x0-1e-6&&v<=s.x1+1e-6&&s.x1>s.x0) return s.d0+(s.d1-s.d0)*(v-s.x0)/(s.x1-s.x0); } return 0; };
+  const rO=v=>Dv(v)/2;
+  /* ===== NGỌN ===== */
+  const sT=seg('tip'), sP=seg('pad'), sF=seg('ferrule'), rT=n.tip.d/2, R=Math.max(9,rT+.01), sag=Math.min(R-Math.sqrt(R*R-rT*rT),n.tip.h*.6);
+  const vom=[[0,0]]; for(let i=0;i<=16;i++){ const x=rT*i/16; vom.push([x,R-Math.sqrt(R*R-x*x)]); } vom.push([rT,n.tip.h],[0,n.tip.h]);
+  lathePart(vom,M.tip,'ngon','Tip '+n.tip.vl);
+  lathePart(dac(sP.x0,sP.x1,hang(rT),2),M.pad,'ngon','Pad');
+  const tl=xo+n.ferrule.tenonL;
+  lathePart([[0,sF.x0],[sF.d0/2,sF.x0],[sF.d0/2,sF.x1],[n.ferrule.tenonD/2,sF.x1],[n.ferrule.tenonD/2,tl],[0,tl]],M.ferrule,'ngon','Phíp + tenon (1 khối) '+n.ferrule.vl);
+  const xe2=xj-n.collar.h, w=n.ong.day, rIn=v=>Math.max(rO(v)-w,.5);
+  lathePart(ong(xo,xe2,rO,rIn,160),M.carbon,'ngon','Ống ngọn '+n.ong.vl+' · thành '+f1(w));
+  const coL=n.co.l, xc0=xj-coL, sau=D.renSau, kim=D.kim, rpin=c.pin.d/2*.92, rIns=(n.insert.d||12.7)/2, rLo=kim?rIns:rpin;
+  /* lõi foam (chừa chỗ cục nặng) */
+  const fm=/tỷ trọng cao/i.test(n.ong.loi)?M.foamNang:M.foamNgon, vt=n.can?n.can.vt||0:0, cd=n.can?n.can.dai||0:0;
+  const c0=xj-vt-cd, c1=xj-vt;
+  if(vt>0){ lathePart(dac(tl,c0,rIn,60),fm,'ngon','Lõi '+n.ong.loi); lathePart(dac(c1,xc0,rIn,20),fm,'ngon','Lõi '+n.ong.loi);
+    const rb=Math.min(n.can.d/2,rIn((c0+c1)/2)); lathePart([[rb*.45,c0+Math.min(cd*.3,rb)],[rb*.45,c0],[rb,c0],[rb,c1],[0,c1],[0,c0+Math.min(cd*.3,rb)]],M.sat,'ngon',(n.can.vl||'Cục nặng')+' Ø'+f1(n.can.d)+' × '+f1(cd));
+  } else lathePart(dac(tl,xc0,rIn,60),fm,'ngon','Lõi '+n.ong.loi);
+  /* khối cổ POM / Bakelite (chôn + collar lộ) với lỗ ren */
+  const xr=xj-sau, prC=[[0,xc0],[rIn(xc0),xc0],[rIn(xe2),xe2],[n.collar.d/2,xe2],[n.collar.d/2,xj],[rLo,xj],[rLo,Math.max(xr,xc0+1)],[0,Math.max(xr,xc0+1)]];
+  lathePart(prC,M.pom,'ngon','Khối cổ '+n.co.vl+' chôn '+f1(coL)+' · lộ '+f1(n.collar.h)+(kim?'':' · tarô thẳng '+D.tenRen));
+  if(kim){ const pl=D.pilot; const rp2=c.pin.d/2*.86; const pr=[[rp2,xj-n.insert.l],[rIns,xj-n.insert.l],[rIns,xj+pl],[rp2,xj+pl]];
+    lathePart(pr,M.dong,'ngon','Ren cái đồng Ø'+f1(n.insert.d)+' × '+f1(n.insert.l)+(pl?' · pilot '+f1(pl):'')); }
+  /* ===== CHUÔI ===== */
+  const vd=c.vo.day, sCap=seg('cap'), sB=seg('bumper'), xe=sCap.x1, rIC=v=>Math.max(rO(v)-vd,.5);
+  lathePart(ong(xj,xe,rO,rIC,200),M.carbon,'chuoi','Vỏ chuôi '+c.forearm.vl+' · thành '+f1(vd));
+  const kl=c.khoiPin.l, lb=D.loBac, ch=D.chim, rpC=c.pin.d/2, rLb=(c.loBac&&c.loBac.d?c.loBac.d:13.7)/2;
+  const pinDay=xj+ch+c.pin.chon;
+  const prE=[[rIC(xj),xj],[rIC(xj+kl),xj+kl],[0,xj+kl],[0,Math.min(pinDay,xj+kl)],[rpC,Math.min(pinDay,xj+kl)],[rpC,xj+ch]];
+  if(ch>lb) prE.push([rpC+.2,xj+ch],[rpC+.2,xj+lb]);
+  if(lb>0) prE.push([rLb,xj+lb],[rLb,xj]); else prE.push([rpC,xj]);
+  lathePart(prE,M.epoxy,'chuoi','Khối giữ pin Epoxy AB đen × '+f1(kl)+(lb?' · lỗ bậc '+f1(lb):''));
+  /* pin */
+  const vai=xj+ch, top=vai-c.pin.tho, bu=Math.max(1,c.pin.buoc||3.2), hinh=D.hinhPin, rP=c.pin.d/2, pp=[];
+  if(/uniloc/i.test(D.tenRen)){ /* Uniloc: pilot trơn + ren ở 22–27 mm trên vai, vai bích, ren M8 chôn */
+    pp.push([0,top],[rP*.55,top+.3],[rP*.82,top+2.5]);
+    const z0=vai-27.2, z1=vai-22.2; pp.push([rP*.82,z0]); for(let v=z0;v<=z1;v+=.25) pp.push([rP*(.86+.14*Math.abs(Math.sin(Math.PI*(v-z0)/bu))),v]);
+    pp.push([rP*.82,z1],[rP*.82,vai-1.2],[rP*1.15,vai-1.2],[rP*1.15,vai],[4.1,vai]);
+    for(let v=vai;v<=vai+c.pin.chon-1;v+=.2) pp.push([3.6+.5*Math.abs(Math.sin(Math.PI*(v-vai)/1.25)),v]);
+    pp.push([3.4,vai+c.pin.chon],[0,vai+c.pin.chon]);
+  } else { /* Radial: mũi vát + đoạn trơn ngắn + ren tròn bước 3,2 tới vai, đoạn xẻ rãnh, ren chôn */
+    pp.push([0,top],[rP*.55,top+.4],[rP*.78,top+2.2],[rP*.78,top+4.5]);
+    for(let v=top+4.5;v<=vai;v+=.25) pp.push([rP*(.78+.22*Math.abs(Math.sin(Math.PI*(v-top-4.5)/bu))),v]);
+    const sl=Math.min(14.1*(c.pin.chon/49.35),c.pin.chon*.3); pp.push([rP*.9,vai],[rP*.9,vai+sl]);
+    for(let v=vai+sl;v<=vai+c.pin.chon-1;v+=.2) pp.push([rP*(.8+.12*Math.abs(Math.sin(Math.PI*(v-vai-sl)/1.6))),v]);
+    pp.push([rP*.75,vai+c.pin.chon],[0,vai+c.pin.chon]); }
+  lathePart(pp,M.thep,'chuoi','Joint pin '+D.tenRen+' Ø'+f1(c.pin.d)+' · thò '+f1(c.pin.tho)+' + chôn '+f1(c.pin.chon));
+  /* lõi foam 2 lớp + cục nặng sắt */
+  const sFo=seg('forearm'), xn=sFo.x1, oc=c.ongCan, xoC=xe-oc.dai, kc=c.khoiCan||{}, kL=kc.dai||0, kx=tong-(kc.vt||0), k0=kx-kL/2, k1=kx+kL/2, rk=(kc.d||12)/2;
+  const lo=v=>(kL>0&&v>=k0&&v<=k1)?rk:0;
+  const foam=(a,b,m,ten)=>{ if(b<=a) return; const sub=[]; let s0=a; [k0,k1].forEach(x=>{ if(kL>0&&x>a&&x<b){ sub.push([s0,x]); s0=x; } }); sub.push([s0,b]);
+    sub.forEach(([u0,u1])=>{ const mid=(u0+u1)/2; lathePart(lo(mid)?ong(u0,u1,rIC,hang(rk),20):dac(u0,u1,rIC,30),m,'chuoi',ten); }); };
+  foam(xj+kl,xn,M.foamNhat,'Lõi '+c.loi.tren); foam(xn,xoC,M.foamDam,'Lõi '+c.loi.duoi);
+  if(kL>0) lathePart(dac(k0,k1,hang(rk),2),M.sat,'chuoi','Cục nặng '+(kc.vl||'sắt')+' Ø'+f1(kc.d)+' × '+f1(kL));
+  /* ống cân POM khít lòng vỏ, quả cân đồng, bumper */
+  const rq=c.qua.d/2, bl=c.bumper.renL||12;
+  lathePart(ong(xoC,xe,rIC,hang(rq),20).concat([]),M.pom,'chuoi','Ống cân POM ren '+oc.ren+' × '+f1(oc.dai));
+  lathePart([[0,xoC],[rIC(xoC),xoC],[rIC(xoC),xoC+2.5],[0,xoC+2.5]],M.pom,'chuoi','Đáy ống cân');
+  const so=Math.max(0,Math.round(c.qua.so||0)), qd=c.qua.dai, q1=xe-bl;
+  for(let i=0;i<so;i++){ const a=q1-(i+1)*qd+.4, b=q1-i*qd-.4; if(a<xoC+3) break; const pr=[[0,a],[rq*.55,a],[rq*.55,a+2],[rq*.97,a+2.4]]; for(let v=a+2.4;v<=b;v+=.25) pr.push([rq*(.93+.07*Math.abs(Math.sin(Math.PI*(v-a)/1.41))),v]); pr.push([0,b]); lathePart(pr,M.dong,'chuoi','Quả cân đồng Ø'+f1(c.qua.d)+' × '+f1(qd)); }
+  lathePart(dac(q1,xe,hang(rq*.95),2),M.caosu,'chuoi','Ren cắm bumper '+f1(bl));
+  const rb2=c.bumper.d/2; lathePart([[0,sB.x0],[rb2,sB.x0],[rb2,sB.x1-1.2],[rb2-1.2,sB.x1],[0,sB.x1]],M.caosu,'chuoi','Bumper cao su Ø'+f1(c.bumper.d)+' × '+f1(c.bumper.h));
+  /* ===== nhãn ===== */
+  let le=0; const nhan=(txt,v,r,chinh)=>{ const e=document.createElement('div'); e.className='lbl'+((le++)%2?' duoi':''); e.innerHTML=txt; const o=new CSS2DObject(e); o.userData={v:v,chinh:!!chinh}; o.position.set(r,-v,0); (v<xj?nhom.ngon:nhom.chuoi).add(o); labels.push(o); };
+  nhan('<b>Tip</b> '+n.tip.vl+' Ø'+f1(n.tip.d)+' × '+f1(n.tip.h),n.tip.h/2,rT+2,1);
+  nhan('<b>Phíp + tenon</b> '+n.ferrule.vl,sF.x0+n.ferrule.h/2,rT+2);
+  nhan('<b>Ống ngọn</b> carbon · thành '+f1(w),xo+200,rO(xo+200)+2);
+  nhan('<b>Lõi</b> '+n.ong.loi,xo+(vt>0?100:380),rO(xo+380)+2);
+  if(vt>0) nhan('<b>Cục nặng</b> '+n.can.vl+' · cách cổ '+f1(vt),(c0+c1)/2,rO((c0+c1)/2)+2,1);
+  nhan('<b>Khối cổ</b> '+n.co.vl+' chôn '+f1(coL),xc0+coL/2,rO(xc0)+2,1);
+  if(kim) nhan('<b>Ren cái đồng</b> '+f1(n.insert.d)+' × '+f1(n.insert.l),xj-n.insert.l/2,rO(xj)+2);
+  nhan('<b>Pin</b> '+D.tenRen+' Ø'+f1(c.pin.d),xj+ch-c.pin.tho/2,rP+3,1);
+  nhan('<b>Epoxy AB</b> giữ pin × '+f1(kl),xj+kl/2,rO(xj+kl/2)+2);
+  nhan('<b>Lõi foam xanh nhạt</b>',(xj+kl+xn)/2,rO((xj+kl+xn)/2)+2);
+  if(kL>0) nhan('<b>Cục nặng sắt</b> Ø'+f1(kc.d)+' × '+f1(kL),kx,rO(kx)+2,1);
+  nhan('<b>Lõi foam xanh đậm</b>',(xn+xoC)/2,rO((xn+xoC)/2)+2);
+  nhan('<b>Ống cân POM</b> ren '+oc.ren+' + '+so+' quả đồng',xoC+oc.dai/2,rO(xoC+oc.dai/2)+2,1);
+  nhan('<b>Bumper</b> cao su × '+f1(c.bumper.h),tong-1,rb2+2);
+  applyMode();
+  /* thông tin */
+  document.getElementById('tieuDe').textContent=D.ten.toUpperCase();
+  document.getElementById('tomTat').innerHTML='NGỌN '+f1(D.L.ngon)+' · CHUÔI '+f1(D.L.chuoi)+' mm<br>CẢ CÂY '+f1(D.L.tong)+' mm ('+f1(D.L.tong/25.4)+' in)<br>Ren '+D.tenRen+(kim?' · ren cái đồng':' · tarô thẳng POM');
+  document.getElementById('canh').textContent=D.kt.length?('⚠ '+D.kt.join(' · ')):'';
+  const m=t.muc||{}, r=(a,b,cc,mau)=>'<tr><td>'+(mau?'<span class="o" style="background:'+MAU[mau]+'"></span>':'')+a+'</td><td>'+b+'</td><td class="s">'+cc+'</td></tr>', nh=x=>'<tr class="nh"><td colspan="3">'+x+'</td></tr>';
+  document.getElementById('bang').innerHTML='<tr><th>Chi tiết</th><th>Vật liệu</th><th>mm</th></tr>'+nh('5 MỤC CHÍNH')+
+    r('Chuôi',m.chuoi||'–','')+r('Ngọn',m.ngon||'–','')+r('Ren',m.ren||D.tenRen,'')+r('Phíp',m.phip||'–','')+r('Tip',m.tip||'–','')+nh('NGỌN · '+f1(D.L.ngon))+
+    r('Tip',n.tip.vl,'Ø'+f1(n.tip.d)+' × '+f1(n.tip.h),'tip')+r('Pad',n.pad.vl,f1(n.pad.h),'pad')+r('Phíp + tenon',n.ferrule.vl,f1(n.ferrule.h)+' · tenon Ø'+f1(n.ferrule.tenonD)+' × '+f1(n.ferrule.tenonL),'ferrule')+
+    r('Ống ngọn',n.ong.vl,f1(n.ong.dai)+' · Ø'+f1(n.ong.dDau)+' → '+f1(n.ong.dJoint)+' · thành '+f1(w),'carbon')+r('Lõi',n.ong.loi,'','foamNgon')+
+    (vt>0?r('Cục nặng',n.can.vl,'Ø'+f1(n.can.d)+' × '+f1(cd)+' · cách cổ '+f1(vt),'sat'):'')+r('Khối cổ',n.co.vl,'chôn '+f1(coL)+' · lộ '+f1(n.collar.h),'pom')+
+    (kim?r('Ren cái',n.insert.vl,'Ø'+f1(n.insert.d)+' × '+f1(n.insert.l)+(D.pilot?' · pilot '+f1(D.pilot):''),'dong'):r('Ren trong','tarô thẳng vào '+n.co.vl,'sâu '+f1(sau),'pom'))+nh('CHUÔI · '+f1(D.L.chuoi))+
+    r('Joint pin',D.tenRen,'Ø'+f1(c.pin.d)+' · thò '+f1(c.pin.tho)+' · chôn '+f1(c.pin.chon),'thep')+(lb?r('Lỗ bậc đầu chuôi','','Ø'+f1(rLb*2)+' sâu '+f1(lb)+' · vai pin chìm '+f1(ch)):'')+
+    r('Khối giữ pin','Epoxy AB đen','dài '+f1(kl),'epoxy')+r('Vỏ chuôi',c.forearm.vl,'thành '+f1(vd)+' · Ø'+f1(Dv(xj))+' → '+f1(Dv(xe-0.01)),'carbon')+
+    r('Lõi trên',c.loi.tren,'','foamNhat')+r('Lõi dưới',c.loi.duoi,'','foamDam')+(kL>0?r('Cục nặng',kc.vl||'Sắt','Ø'+f1(kc.d)+' × '+f1(kL)+' · tâm cách đuôi '+f1(kc.vt),'sat'):'')+
+    r('Ống cân',oc.vl+' · ren '+oc.ren,'khít lòng vỏ × '+f1(oc.dai),'pom')+(so?r('Quả cân',c.qua.vl,so+' × Ø'+f1(c.qua.d)+' × '+f1(qd),'dong'):'')+r('Bumper',c.bumper.vl,'Ø'+f1(c.bumper.d)+' × '+f1(c.bumper.h),'caosu');
+  document.getElementById('khung').innerHTML='<b>'+D.ten+'</b> · '+(D.kim?'Uniloc – ren cái đồng':'Radial – tarô thẳng POM')+'<br>Mô hình 3D tỉ lệ thật 1:1 (mm) · số đo theo tab Cấu hình gậy (bản mẫu)<br>CARBON BILLIARDS · RHINO · TÀI LIỆU MẬT';
+  CUR=D; setView(viewCur||'all');
+}
+/* ---------- chế độ / khung nhìn ---------- */
+function applyMode(){ G.traverse(o=>{ if(o.userData.k==='full') o.visible=(mode!=='cat'); if(o.userData.k==='cut') o.visible=(mode==='cat'); });
+  const off=mode==='tach'?120:0; nhom.ngon.position.y=off; nhom.chuoi.position.y=-off; }
+let cuaSo=[0,1e9];
+function hienNhan(){ const on=document.getElementById('tgNhan').checked; labels.forEach(o=>{ const u=o.userData, vao=viewCur==='all'?u.chinh:(u.v>=cuaSo[0]&&u.v<=cuaSo[1]); o.visible=!!(on&&vao); }); }
+let viewCur='all';
+function setView(k){ viewCur=k; if(!CUR) return; const kd=(k==='all'&&document.getElementById('tgDay').checked)?4:1; G.scale.set(kd,1,kd); const D=CUR, xj=D.xJoint, off=mode==='tach'?120:0;
+  const tg={all:[D.tong/2+D.tong*.03,1300],A:[18,120],N:[xj-45,200],C:[xj+10,170],G:[D.tong-(D.t.chuoi.khoiCan.vt||300),220],D:[D.tong-45,190]}[k];
+  const v=tg[0], sh=(v<xj?off:-off); cuaSo=[v-tg[1]*.45,v+tg[1]*.45];
+  const world=new THREE.Vector3(0,-v+sh,0).applyAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2).add(G.position);
+  controls.target.copy(world); if(k==='all'){ const dd=D.tong*1.8/(0.63*Math.max(1,camera.aspect)); camera.position.set(world.x,world.y+dd*.22,world.z+dd); } else camera.position.set(world.x+tg[1]*.12,world.y+tg[1]*.62,world.z+tg[1]*.95); hienNhan();
+  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===k)); }
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ mode=b.dataset.m; document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b)); applyMode(); setView(viewCur); });
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.getElementById('tgNhan').onchange=hienNhan;
+document.getElementById('tgXoay').onchange=e=>{ controls.autoRotate=e.target.checked; }; controls.autoRotateSpeed=1.2;
+document.getElementById('tgLuoi').onchange=e=>grid.visible=e.target.checked;
+document.getElementById('tgDay').onchange=()=>setView(viewCur);
+const nb=document.getElementById('nutBan'); Object.keys(DATA).forEach((k,i)=>{ const b=document.createElement('button'); b.textContent=DATA[k].kim?'Uniloc (ren cái đồng)':'Radial (tarô POM)'; if(!i) b.className='on'; b.onclick=()=>{ nb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); dung(DATA[k]); }; nb.appendChild(b); });
+dung(DATA[Object.keys(DATA)[0]]); G.position.x=0;
+/* đặt cây giữa lưới: tip bên trái, đuôi bên phải */
+G.position.x=-0; document.getElementById('tai').remove();
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); lab.setSize(innerWidth,innerHeight); });
+(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); lab.render(scene,camera); })();
+window.__san=true;
+</script>
+</body>
+</html>

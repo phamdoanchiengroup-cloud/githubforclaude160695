@@ -22,6 +22,8 @@ Liên quan: [[Lần dán lên Apps Script]] · [[Quyết định của chủ d�
 - (15/11 chiều) Bấm đúp **2-CAP-NHAT.bat** (gộp mọi bản 14–15/11), Ctrl+F5. Xem: Thống kê (cột gradient, I-MR, Dự báo đơn tháng tới); Đơn hàng (dòng đỏ đơn lẻ quá 10 ngày, nút ★ Gắn ưu tiên trong form dòng đơn, Thử nhận đơn để trống deadline → ngày hẹn gợi ý, Đến hạn 10 ngày → bảng Nhập nhanh cho TP); Cấu hình gậy → nhóm Gậy 1 khúc. – [[KPI Gậy 1 khúc, ưu tiên và nhập nhanh (15-11)]]
 
 ## Câu hỏi đang chờ trả lời
+- (29/11) **Tab HT-2026, cột "Hỏng cần làm bù" sau Tip có ~1.600 ô ghi "1"** → tab Kế hoạch vật tư tính hỏng Tip đơn hoàn tất 6 tháng 2.791 cây (15%). Hỏi: số "1" là đánh dấu hay hỏng thật? Nếu là đánh dấu → loại ra. – [[KPI Kế hoạch vật tư (29-11)]]
+- (29/11) Chạy `2-CAP-NHAT.bat` để lên tab Kế hoạch vật tư + phíp Mika 5/7 (cùng các bản 29/11 khác).
 - (21/11) **Quỹ thưởng KPI từ tháng 12**: chủ dự án chọn sửa gì trước khi gắn tiền (danh sách 7 việc trong [[Nhật ký thay đổi]] 21/11) + mô hình chia quỹ (A: theo xưởng × hệ số loại; B: cố định theo loại) + có chạy thử tháng 12 không. Lưu ý: trần HS 500% do 'Phó giám đốc 1' nâng dần trong tháng 8 – hỏi lý do trước khi hạ.
 - (19/11) **KPI quản lý tháng cũ đổi khi công nhân nghỉ việc**: web tính lại hiệu suất xưởng chỉ với CN còn làm hôm nay. Đề xuất: tính theo CN có KPI trong tháng đó (gồm người đã nghỉ) và/hoặc chốt KPI quản lý vào bảng khi chốt tháng. Chờ chủ dự án quyết.
 - (18/11) **Đơn hàng – chủ dự án đã trả lời 18/11** (xem [[Quyết định của chủ dự án]]). Còn chờ: chủ dự án bàn với Giám đốc rồi gửi điều chốt sau họp Bán hàng (không hỏi dồn); "Vì sao đơn này xong ngày này" đã làm 18/11. **Cầu nối KPI: làm sau khi chủ dự án về văn phòng** (tạo 1 Sheet + dán 1 ô công thức Claude soạn).
@@ -100,6 +102,7 @@ Liên quan: [[Lần dán lên Apps Script]] · [[Quyết định của chủ d�
 - Chi tiết: [[KPI Sửa lỗi 21-10 và dữ liệu sheet]]
 
 ## Demo chờ góp ý
+- **Mô hình 3D tương tác gậy Rhino Retro (29/11)** – three.js, dựng đúng số đo tab Cấu hình gậy, 2 bản Radial / Uniloc, mặt cắt 1/4 · hình ngoài · tách ngọn–chuôi, 6 góc cận cảnh, bảng chi tiết. Chưa đưa lên web; chờ chủ dự án xem rồi quyết gắn nút "Xem 3D" vào tab Cấu hình gậy + làm thêm gậy phá / nhảy / phá nhảy. Nguồn: `kpi-app/tests/cau-hinh-gay/mo-hinh-3d/` – [[KPI Ảnh tham chiếu cấu tạo gậy (29-11)]]
 - **Năm kiểu giao diện độc đáo (22–23/10, thêm kiểu 5 Hologram vũ trụ theo ảnh gửi)**: chọn 1 kiểu (hoặc ghép) để làm thật trên web – https://claude.ai/artifact/S35dXvGWZFSHA6UFSh4bb6 – [[KPI Demo giao diện]]
 - Kiểu chia đôi màn hình đã làm thẳng trên web (có nút "Kiểu cũ" để so) – chờ chủ dự án dùng thử, góp ý, và cho biết muốn áp thêm cho tab nào (Duyệt sản lượng, Máy móc…). – [[KPI Chia đôi màn hình]]
 - Màn Duyệt sản lượng làm lại: `kpi-app/demo-duyet-san-luong.html` – [[KPI Demo giao diện]]

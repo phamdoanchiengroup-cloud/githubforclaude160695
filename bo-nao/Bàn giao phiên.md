@@ -7,6 +7,13 @@ Chỉ giữ khoảng 2 tuần gần nhất (từ 16/11). Phần cũ hơn (15/11 
 
 
 
+## 29/11 cuối phiên – TV 6 MÀN · MÔ HÌNH 3D (demo) · TAB KẾ HOẠCH VẬT TƯ (đã push ffc3582)
+- TV họp đầu ca thêm 6 màn từ Thống kê (đã push 7ebeb37).
+- Mô hình 3D tương tác Rhino Retro Radial / Uniloc (demo, chưa lên web) – nguồn `kpi-app/tests/cau-hinh-gay/mo-hinh-3d/`, chi tiết [[KPI Ảnh tham chiếu cấu tạo gậy (29-11)]]. Chờ chủ dự án duyệt / muốn gắn "Xem 3D".
+- Tab **Kế hoạch vật tư** (6b45306 + sửa theo code-reviewer ffc3582): [[KPI Kế hoạch vật tư (29-11)]]. Phíp "Mika 5 ly" → **Mika 5/7**, bỏ Mika 7 ly.
+- Chờ chủ dự án: 2-CAP-NHAT.bat (Code.gs, Index.html, QuyTrinh.html, CauHinhGay.html); xác nhận ô "1" ở cột hỏng sau Tip tab HT-2026; file nhân viên điền 5 mục 53 dòng; số xuất kho + định mức vật tư (phần hao hụt vật tư làm sau).
+- Việc tiếp theo gợi ý: nạp 5 mục 53 dòng khi có file → tab Kế hoạch vật tư hiện đúng tên danh mục; sau đó phần vật tư xuất kho so định mức.
+
 ## 29/11 khuya – ĐÃ LÀM LẠI TAB CẤU HÌNH GẬY THEO 5 MỤC (làm ngay trong phiên, chủ dự án không muốn chuyển phiên)
 - Bản vẽ sửa 5 lượt theo 14 ảnh nhà máy, chủ dự án duyệt ("rất tốt") → đã đẩy. Chi tiết: [[KPI Ảnh tham chiếu cấu tạo gậy (29-11)]].
 - Xong mục 1–3 + phần "747 = dài ngọn" của mục 4 (chi tiết, tên hàm, kiểm thử: [[KPI Cấu hình gậy – bản vẽ kỹ thuật (08-11)]] mục 29/11). Thêm theo yêu cầu mới: 21 loại joint pin theo ảnh chủ dự án gửi, vẽ **ren cái kim loại** ở cổ ngọn cho loại pin cần.
