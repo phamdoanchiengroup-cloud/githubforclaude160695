@@ -4,7 +4,7 @@ Nhóm: Bắt đầu · Cập nhật 22/10/2026
 Liên quan: [[Lần dán lên Apps Script]] · [[TCC Tiến trình]] · [[00 Mục lục]]
 
 ## Việc còn ngỏ
-- 29/11: bấm `2-CAP-NHAT.bat` lấy `2026.11.28.1` (văn hai mặt), đọc thử vài lá số và báo câu nào còn né, còn quá nặng, hoặc mâu thuẫn. Quyết: giữ hay bỏ 2 chỗ % đã có từ trước (cán cân ngũ hành, mức đồng thuận giữa các hệ – quyết định 24/10 cho giữ).
+- 29/11: bấm `2-CAP-NHAT.bat` lấy `2026.11.28.1` (văn hai mặt), đọc thử vài lá số và báo câu nào còn né, còn quá nặng, hoặc mâu thuẫn. (29/11: chủ dự án chọn giữ 2 chỗ %.)
 - 22/11: bấm `2-CAP-NHAT.bat` lấy mã `2026.11.22.2`, Ctrl+F5, xem trên máy tính màn rộng: cuộn trang Tử Vi (lá số dính bên phải), bấm ⤢ Phóng to, thử In và Tải ảnh Bát Tự. – [[TCC Giao diện]]
 - 22/11: bấm `2-CAP-NHAT.bat` lấy mã `2026.11.22.1` (nếu lần trước bị lỗi 503 thì lần này gộp luôn), Ctrl+F5; thử tab ☯ Thái Ất, mua thử combo 15 xu bằng tài khoản phụ. Cân nhắc: tab Thái Ất đang ở nhóm "Tôi" (cạnh Tiện ích) – muốn chuyển sang nhóm Vận hạn thì báo. – [[TCC Thái Ất Thần Kinh]]
 - 21/11: bấm `2-CAP-NHAT.bat` lấy mã `2026.11.21.1`, Ctrl+F5; thử trang Năm 2027, Kỳ Môn "Hỏi một việc" (mua thử 9 xu bằng tài khoản phụ), thẻ Phễu bán hàng. Đăng ảnh Facebook `nghien-cuu/anh-quang-cao/nam-2027-fb*.png` khi trang Năm 2027 đã chạy. – [[TCC Kỳ Môn Độn Giáp]], [[TCC Thái Ất Thần Kinh]]
