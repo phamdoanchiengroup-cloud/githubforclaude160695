@@ -103,12 +103,12 @@ const ra = async p => { await p.waitForTimeout(300); };   // không gọi logout
     // 29/11: danh mục bán thành phẩm – C019 thêm phíp mới (có hiệu lực ngay), ẩn 1 loại tip
     await p.evaluate(() => cgMoDm('phip')); await p.waitForSelector('#cgDmMa');
     s = await p.evaluate(() => ({ tab: [...document.querySelectorAll('.cg-dm-tab button')].map(b => b.textContent), n: document.querySelectorAll('.cg-dm tbody tr').length }));
-    ok(s.tab.length === 5 && /Chuôi · 18/.test(s.tab[0]) && /Ngọn · 41/.test(s.tab[1]) && s.n === 4, 'trang Danh mục bán thành phẩm: 5 nhóm (chuôi 18 · ngọn 41 từ 2 file thông số), phíp mặc định 4', s);
+    ok(s.tab.length === 5 && /Chuôi · 18/.test(s.tab[0]) && /Ngọn · 41/.test(s.tab[1]) && s.n === 5, 'trang Danh mục bán thành phẩm: 5 nhóm (chuôi 18 · ngọn 41 từ 2 file thông số), phíp mặc định 5 (Mika 5 / 7 ly + 3 loại bakelite)', s);
     await p.evaluate(() => { $('cgDmMa').value = 'Phíp thử 6 ly'; $('cgDmGhi').value = 'kiểm thử'; cgLuuDm($('cgDmMa').value, $('cgDmGhi').value, 0); });
     await p.waitForFunction(() => cgDm('phip').some(x => x.ma === 'Phíp thử 6 ly'), null, { timeout: 20000 });
     await p.evaluate(() => { CG.dmLoai = 'phip'; cgLuuDm('Mika 7 ly', '', 1); });
     await p.waitForFunction(() => !cgDm('phip').some(x => x.ma === 'Mika 7 ly'), null, { timeout: 20000 });
-    ok(await p.evaluate(() => cgDm('phip').length === 4 && cgDm('phip', 1).some(x => x.ma === 'Mika 7 ly' && x.an)), 'C019 thêm "Phíp thử 6 ly" (có ngay) + ẩn "Mika 7 ly" (vẫn xem được ở mục đã ẩn)');
+    ok(await p.evaluate(() => cgDm('phip').length === 5 && cgDm('phip', 1).some(x => x.ma === 'Mika 7 ly' && x.an)), 'C019 thêm "Phíp thử 6 ly" (có ngay) + ẩn "Mika 7 ly" (vẫn xem được ở mục đã ẩn)');
     await p.evaluate(() => { CG.dmLoai = 0; cgMo('RETRO'); }); await p.waitForSelector('#cgCt svg.cg-dung', { timeout: 20000 });
     // PDF
     if (LIB) {
