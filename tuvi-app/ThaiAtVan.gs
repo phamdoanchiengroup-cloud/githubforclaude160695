@@ -45,10 +45,10 @@ var TAV_THAN_DE_ = {
   thien_at: { vuong: 'có trở ngại đến từ người bên trên' },
   dia_at: { vuong: 'có trở ngại từ phần nền, từ khâu chuẩn bị' },
   truc_phu: { vuong: 'dễ vướng giấy tờ, thủ tục, phép tắc' },
-  thai_at: { trung: 'Mảng này hay đặt bạn vào vị trí trung tâm, phải đứng ra lo liệu.' },
-  chu_dai: { trung: 'Đây là mảng bạn có xu hướng tự tay giữ gìn.' },
-  khach_dai: { trung: 'Mảng này hay có người ngoài tác động vào.' },
-  dinh_muc: { trung: 'Mảng này thường là nơi nhiều chuyện trong đời đi đến kết cục.' }
+  thai_at: { trung: 'Mảng này hay đặt bạn vào vị trí trung tâm, phải đứng ra lo liệu; mặt trái là trách nhiệm dồn lên vai bạn, việc hỏng thì bạn chịu tiếng trước.' },
+  chu_dai: { trung: 'Đây là mảng bạn có xu hướng tự tay giữ gìn; mặt trái là dễ ôm hết vào mình, khó buông và khó nhờ ai.' },
+  khach_dai: { trung: 'Mảng này hay có người ngoài tác động vào; mặt trái là dễ bị người ngoài chen vào quyết thay, hoặc bị kéo theo chuyện không phải của mình.' },
+  dinh_muc: { trung: 'Mảng này thường là nơi nhiều chuyện trong đời đi đến kết cục; mặt trái là chuyện dở dang, đổ vỡ cũng hay dồn về đây.' }
 };
 
 /* Dụng thần của loại việc → điều việc đó cần (đời thường) */
@@ -133,70 +133,70 @@ var TAV_TOAN_DE_ = {
 /* ---------- 12 cung mệnh pháp ---------- */
 var TAV_CUNG_ = {
   menh: {
-    tot: 'Bạn có nền bản thân vững: khi đã chọn hướng thì ít bị lung lay, người xung quanh dễ tin bạn. Cái giá: dễ cứng, khó đổi hướng khi cần.',
-    xau: 'Bạn có xu hướng tự gánh nhiều, hay lo trước cả những việc chưa đến; con đường của bạn thường phải tự mở chứ ít khi có sẵn.',
-    tron: 'Bạn có hai mặt cân nhau: lúc quyết đoán, lúc lại cần thời gian cân nhắc; hướng đi rõ dần theo trải nghiệm.',
+    tot: 'Bạn có nền bản thân vững: khi đã chọn hướng thì ít bị lung lay, người xung quanh dễ tin bạn. Mặt xấu: bạn dễ cứng đầu, khó đổi hướng khi cần, bảo thủ với ý mình, nên có lúc đi sai đường mà rất lâu mới chịu quay lại.',
+    xau: 'Bạn có xu hướng tự gánh nhiều, hay lo trước cả những việc chưa đến; con đường của bạn thường phải tự mở chứ ít khi có sẵn, dễ quá tải, kiệt sức và thấy cô độc vì ít người chia sẻ. Mặt được: vì tự mở đường nên những gì bạn có là của thật, khó ai lấy mất.',
+    tron: 'Bạn có hai mặt cân nhau: lúc quyết đoán, lúc lại cần thời gian cân nhắc; hướng đi rõ dần theo trải nghiệm. Mặt xấu: bạn dễ chần chừ, đổi ý nhiều lần, mất nhiều năm cho những hướng đi dở dang, và hay để người khác quyết thay chuyện của mình.',
     khuyen: 'Gợi ý: mỗi năm chọn một mục tiêu chính cho bản thân và viết ra.' },
   huynh_de: {
-    tot: 'Anh chị em và bạn bè ngang hàng có xu hướng là chỗ dựa thật của bạn; nhiều cơ hội đến qua những người cùng lứa. Cái giá: dễ nể nang, khó từ chối khi họ nhờ tiền.',
-    xau: 'Quan hệ với anh chị em, bạn bè ngang hàng có xu hướng lúc gần lúc xa, mỗi người một hướng; chuyện tiền bạc chung dễ thành vướng mắc.',
-    tron: 'Quan hệ anh chị em, bạn bè ở mức vừa phải: có người thân thiết, có người chỉ xã giao, và bạn tự chọn được ai để gần.',
+    tot: 'Anh chị em và bạn bè ngang hàng có xu hướng là chỗ dựa thật của bạn; nhiều cơ hội đến qua những người cùng lứa. Mặt xấu: bạn dễ nể nang, khó từ chối khi họ nhờ tiền hay nhờ việc, có khi chịu thiệt phần mình mà không dám nói ra.',
+    xau: 'Quan hệ với anh chị em, bạn bè ngang hàng có xu hướng lúc gần lúc xa, mỗi người một hướng; chuyện tiền bạc, tài sản chung dễ thành vướng mắc, có khi sứt mẻ tình cảm nhiều năm. Mặt được: qua những lần va chạm, bạn sớm tự lập và nhận ra ai là người đáng tin thật.',
+    tron: 'Quan hệ anh chị em, bạn bè ở mức vừa phải: có người thân thiết, có người chỉ xã giao, và bạn tự chọn được ai để gần. Mặt xấu: lúc cần giúp gấp thì người thật sự đứng ra không nhiều, và tiền bạc hay tài sản chung không rõ ràng vẫn dễ làm rạn tình anh em, bạn bè.',
     khuyen: 'Gợi ý: giữ rõ ràng chuyện tiền bạc với người ngang hàng.' },
   the_thiep: {
-    tot: 'Chuyện bạn đời có xu hướng êm: người đi cùng bạn biết chia sẻ, hai người dễ cùng nhìn về một hướng. Cái giá: dễ coi sự êm là đương nhiên mà lơ vun đắp.',
-    xau: 'Chuyện bạn đời có xu hướng trắc trở: hai người dễ khác nhịp, hay bất đồng, có giai đoạn xa cách, lạnh nhạt hoặc mỗi người một nơi.',
-    tron: 'Chuyện bạn đời có cả lúc ấm lẫn lúc lạnh; mức hòa hợp phụ nhiều vào cách hai người nói chuyện với nhau hằng ngày.',
+    tot: 'Chuyện bạn đời có xu hướng êm: người đi cùng bạn biết chia sẻ, hai người dễ cùng nhìn về một hướng. Mặt xấu: bạn dễ coi sự êm là đương nhiên mà lơ vun đắp, ngại va chạm nên giấu bất mãn, để khoảng cách lớn dần lúc nào không hay.',
+    xau: 'Chuyện bạn đời có xu hướng trắc trở: hai người dễ khác nhịp, hay bất đồng, có giai đoạn xa cách, lạnh nhạt hoặc mỗi người một nơi; nếu không ai chịu nhường, hôn nhân dễ rạn nứt lớn. Mặt được: đi qua trắc trở, bạn hiểu rõ mình cần gì ở người bạn đời, và mối quan hệ nào vượt qua được thường bền hơn.',
+    tron: 'Chuyện bạn đời có cả lúc ấm lẫn lúc lạnh; mức hòa hợp phụ nhiều vào cách hai người nói chuyện với nhau hằng ngày. Mặt xấu: những lúc lạnh dễ kéo dài, bất đồng nhỏ về tiền bạc, gia đình hai bên hay cách dạy con dễ tích lại thành khoảng cách, có giai đoạn hai người sống cạnh nhau mà ít chia sẻ thật lòng.',
     khuyen: 'Gợi ý: dành một khoảng cố định mỗi tuần chỉ để hai người trò chuyện.' },
   tu_ton: {
-    tot: 'Con cái, hoặc những người trẻ bạn dìu dắt, có xu hướng mang lại niềm vui và sự tự hào cho bạn. Cái giá: dễ kỳ vọng nhiều, đặt nặng thành tích của con.',
-    xau: 'Chuyện con cái có xu hướng khiến bạn bận lòng nhiều: con muộn, khó dạy, hoặc khác quan điểm với bạn.',
-    tron: 'Chuyện con cái ở mức bình thường: có lúc vui, có lúc lo, phần lớn nằm ở cách bạn đồng hành cùng con.',
+    tot: 'Con cái, hoặc những người trẻ bạn dìu dắt, có xu hướng mang lại niềm vui và sự tự hào cho bạn. Mặt xấu: bạn dễ kỳ vọng nhiều, đặt nặng thành tích của con, khiến con chịu áp lực và hai bên khó nói thật lòng với nhau.',
+    xau: 'Chuyện con cái có xu hướng khiến bạn bận lòng nhiều: con muộn, khó dạy, hoặc khác quan điểm với bạn, có giai đoạn cha mẹ và con căng thẳng, ít nói chuyện. Mặt được: những lo toan ấy khiến bạn để tâm đến con nhiều hơn, và học được cách làm cha mẹ kiên nhẫn hơn.',
+    tron: 'Chuyện con cái ở mức bình thường: có lúc vui, có lúc lo, phần lớn nằm ở cách bạn đồng hành cùng con. Mặt xấu: có giai đoạn con và bạn khác nhịp, con ít chia sẻ, và chuyện học hành, tiền bạc của con dễ làm bạn tốn sức, tốn của hơn dự tính.',
     khuyen: 'Gợi ý: lắng nghe con (hoặc người trẻ bạn dìu dắt) nhiều hơn dặn dò.' },
   tai_bach: {
-    tot: 'Tiền bạc có xu hướng đến với bạn khá đều, nhất là từ công sức và uy tín của chính bạn. Cái giá: dễ chủ quan, tiêu rộng tay lúc dư.',
-    xau: 'Tiền bạc có xu hướng vào ra thất thường: có lúc dư, có lúc hụt, dễ mất tiền vì khoản phát sinh, cho vay hoặc đầu tư vội.',
-    tron: 'Tiền bạc ở mức đủ dùng và tích lũy được nếu có kế hoạch; không tự nhiên nhiều, cũng không thiếu thốn.',
+    tot: 'Tiền bạc có xu hướng đến với bạn khá đều, nhất là từ công sức và uy tín của chính bạn. Mặt xấu: bạn dễ chủ quan, tiêu rộng tay lúc dư, ít để dành, nên khi có việc gấp vẫn có thể hụt tiền.',
+    xau: 'Tiền bạc có xu hướng vào ra thất thường: có lúc dư, có lúc hụt, dễ mất tiền vì khoản phát sinh, cho vay không đòi được hoặc đầu tư vội, có giai đoạn phải vay mượn để xoay. Mặt được: bạn có sức kiếm lại sau những lần hụt, và càng va chạm càng tính toán khéo hơn.',
+    tron: 'Tiền bạc ở mức đủ dùng và tích lũy được nếu có kế hoạch; không tự nhiên nhiều, cũng không thiếu thốn. Mặt xấu: không có kế hoạch thì tiền dễ trôi vào những khoản nhỏ, khó dư dả; hiếm có khoản lớn tự đến, và chỉ một lần đầu tư vội cũng đủ làm mất nhiều năm tích góp.',
     khuyen: 'Gợi ý: tách riêng một khoản dự phòng, hỏi người có chuyên môn tài chính trước những khoản lớn.' },
   dien_trach: {
-    tot: 'Nhà cửa, tài sản có xu hướng vững; bạn có duyên với việc giữ và làm tăng giá trị chỗ ở. Cái giá: dễ dồn quá nhiều tiền vào nhà đất, ít tiền mặt.',
-    xau: 'Chuyện nhà cửa có xu hướng bất ổn: hay dời chỗ ở, sửa chữa tốn kém, dễ vướng giấy tờ hoặc tranh chấp tài sản.',
-    tron: 'Nhà cửa ở mức ổn định vừa phải; tài sản tăng chậm nhưng chắc nếu bạn kiên nhẫn.',
+    tot: 'Nhà cửa, tài sản có xu hướng vững; bạn có duyên với việc giữ và làm tăng giá trị chỗ ở. Mặt xấu: bạn dễ dồn quá nhiều tiền vào nhà đất, ít tiền mặt, có lúc kẹt vốn hoặc phải bán vội với giá thấp khi cần tiền.',
+    xau: 'Chuyện nhà cửa có xu hướng bất ổn: hay dời chỗ ở, sửa chữa tốn kém, dễ vướng giấy tờ hoặc tranh chấp tài sản, kể cả với người trong nhà. Mặt được: những lần dời chỗ giúp bạn quen thích nghi, và bạn sớm biết cẩn thận với giấy tờ tài sản.',
+    tron: 'Nhà cửa ở mức ổn định vừa phải; tài sản tăng chậm nhưng chắc nếu bạn kiên nhẫn. Mặt xấu: muốn có nhà cửa vững thường phải vất vả, vay trả nhiều năm; chỗ ở dễ chật chội hoặc phải sửa đi sửa lại, và chuyện chia tài sản trong nhà dễ sinh bất đồng nếu không rõ ràng từ đầu.',
     khuyen: 'Gợi ý: đọc kỹ giấy tờ nhà đất trước khi ký, chỉ mua bán lớn khi đã có dự phòng.' },
   quan_loc: {
-    tot: 'Công việc có xu hướng thuận: bạn dễ được tin giao việc, sự nghiệp đi lên theo từng bậc. Cái giá: việc dồn nhiều, dễ quá tải.',
-    xau: 'Công việc có xu hướng trắc trở: phải đổi hướng vài lần, làm nhiều mà không được ghi nhận đúng mức, có giai đoạn chững hoặc mất việc.',
-    tron: 'Công việc ở mức ổn: tiến bộ đến từ sự bền bỉ hơn là từ cơ hội bất ngờ.',
+    tot: 'Công việc có xu hướng thuận: bạn dễ được tin giao việc, sự nghiệp đi lên theo từng bậc. Mặt xấu: việc dồn nhiều, dễ quá tải, ít thời gian cho gia đình và sức khỏe; được tin giao việc cũng có nghĩa là dễ bị đổ lỗi khi việc hỏng.',
+    xau: 'Công việc có xu hướng trắc trở: phải đổi hướng vài lần, làm nhiều mà không được ghi nhận đúng mức, có giai đoạn chững hoặc mất việc, thu nhập bấp bênh. Mặt được: những lần đổi hướng cho bạn nhiều kỹ năng, và bạn ít khi phụ thuộc vào một chỗ làm.',
+    tron: 'Công việc ở mức ổn: tiến bộ đến từ sự bền bỉ hơn là từ cơ hội bất ngờ. Mặt xấu: thăng tiến chậm, dễ bị người đến sau vượt mặt, có giai đoạn dậm chân một chỗ, chán việc mà chưa đổi được, và công sức bỏ ra ít khi được ghi nhận ngay.',
     khuyen: 'Gợi ý: ghi lại kết quả cụ thể của mình mỗi quý.' },
   no_boc: {
-    tot: 'Cấp dưới, cộng sự, người giúp việc có xu hướng hết lòng với bạn; bạn biết cách dùng người. Cái giá: dễ ỷ lại vào họ.',
-    xau: 'Quan hệ với cộng sự, cấp dưới có xu hướng phức tạp: dễ giao nhầm người, bị hiểu sai ý hoặc bị phụ lòng.',
-    tron: 'Cộng sự quanh bạn có người được việc, có người cần kèm; chọn người kỹ thì đỡ vất vả.',
+    tot: 'Cấp dưới, cộng sự, người giúp việc có xu hướng hết lòng với bạn; bạn biết cách dùng người. Mặt xấu: bạn dễ ỷ lại vào họ, giao việc mà ít kiểm tra, nên khi người chủ chốt rời đi thì việc dễ chững lại.',
+    xau: 'Quan hệ với cộng sự, cấp dưới có xu hướng phức tạp: dễ giao nhầm người, bị hiểu sai ý hoặc bị phụ lòng, có khi mất tiền hay mất khách vì người mình tin. Mặt được: bạn học được cách chọn người kỹ, và ai ở lại lâu với bạn thường là người đáng tin.',
+    tron: 'Cộng sự quanh bạn có người được việc, có người cần kèm; chọn người kỹ thì đỡ vất vả. Mặt xấu: chọn ẩu thì dễ gặp người làm qua loa, nói một đằng làm một nẻo, có khi bị lợi dụng lòng tin hoặc thiệt tiền vì giao việc cho người không đủ sức.',
     khuyen: 'Gợi ý: giao việc kèm mục tiêu và hạn rõ ràng bằng văn bản.' },
   tat_ach: {
-    tot: 'Sức khỏe có nền khá tốt; cơ thể bạn hồi lại nhanh khi được nghỉ đúng cách. Cái giá: dễ chủ quan, làm quá sức.',
-    xau: 'Sức khỏe có xu hướng yếu hơn người: dễ mệt, dễ ốm khi làm quá sức hoặc căng thẳng lâu, có vấn đề hay kéo dài.',
-    tron: 'Sức khỏe ở mức bình thường, phụ nhiều vào nhịp ăn ngủ của bạn.',
+    tot: 'Sức khỏe có nền khá tốt; cơ thể bạn hồi lại nhanh khi được nghỉ đúng cách. Mặt xấu: bạn dễ chủ quan, làm quá sức, bỏ qua dấu hiệu nhỏ của cơ thể, nên khi bệnh đến thường đã nặng hơn bạn nghĩ.',
+    xau: 'Sức khỏe có xu hướng yếu hơn người: dễ mệt, dễ ốm khi làm quá sức hoặc căng thẳng lâu, có bệnh hay kéo dài, dễ mất ngủ, đau đầu, rối loạn tiêu hóa khi áp lực. Mặt được: vì sớm biết mình yếu, bạn có lý do để giữ nếp sống điều độ từ trẻ.',
+    tron: 'Sức khỏe ở mức bình thường, phụ nhiều vào nhịp ăn ngủ của bạn. Mặt xấu: thức khuya, ăn uống thất thường hay căng thẳng kéo dài là cơ thể dễ xuống sức nhanh, hay mệt mỏi, mất ngủ, đau dạ dày, và những bệnh nhỏ để lâu dễ thành bệnh dai dẳng.',
     khuyen: 'Gợi ý: khám định kỳ; có điều lo lắng thì hỏi bác sĩ, vì đây chỉ là góc nhìn tham khảo.' },
   phuc_duc: {
-    tot: 'Đời sống tinh thần có nền tốt: bạn biết tìm niềm vui ở việc nhỏ, thường gặp may lúc cần. Cái giá: dễ ỷ vào may mắn.',
-    xau: 'Đời sống tinh thần có xu hướng hay nặng lòng: bạn dễ nghĩ nhiều, mang cả lo toan của người khác, có giai đoạn buồn bực kéo dài.',
-    tron: 'Đời sống tinh thần cân bằng vừa phải; bình yên đến khi bạn biết dừng đúng lúc.',
+    tot: 'Đời sống tinh thần có nền tốt: bạn biết tìm niềm vui ở việc nhỏ, thường gặp may lúc cần. Mặt xấu: bạn dễ ỷ vào may mắn, ít chuẩn bị, nên đến lúc may không đến thì dễ hụt hẫng và lúng túng.',
+    xau: 'Đời sống tinh thần có xu hướng hay nặng lòng: bạn dễ nghĩ nhiều, mang cả lo toan của người khác, có giai đoạn buồn bực kéo dài, khó ngủ và khó tìm được sự thanh thản. Mặt được: người nghĩ nhiều thường thấu hiểu người khác, và bạn có chiều sâu mà người vô tư khó có.',
+    tron: 'Đời sống tinh thần cân bằng vừa phải; bình yên đến khi bạn biết dừng đúng lúc. Mặt xấu: không biết dừng thì bạn dễ tự làm mình mệt, lo nghĩ vẩn vơ, có lúc thấy trống rỗng dù cuộc sống bề ngoài vẫn ổn.',
     khuyen: 'Gợi ý: giữ một thói quen giúp lòng lắng xuống, như đi bộ hay đọc sách.' },
   tuong_mao: {
-    tot: 'Bạn có xu hướng để lại ấn tượng tốt ngay từ đầu; dáng vẻ và cách nói của bạn tạo được tin cậy. Cái giá: người ta kỳ vọng cao, sơ suất nhỏ cũng dễ bị để ý.',
-    xau: 'Người khác có xu hướng nhìn bạn khác với con người thật của bạn: dễ bị cho là khó gần hoặc quá nghiêm.',
-    tron: 'Hình ảnh của bạn trong mắt người khác ở mức trung tính; càng tiếp xúc lâu, người ta càng hiểu bạn.',
+    tot: 'Bạn có xu hướng để lại ấn tượng tốt ngay từ đầu; dáng vẻ và cách nói của bạn tạo được tin cậy. Mặt xấu: người ta kỳ vọng cao, sơ suất nhỏ cũng dễ bị để ý và bàn tán, và bạn dễ mệt vì lúc nào cũng phải giữ hình ảnh.',
+    xau: 'Người khác có xu hướng nhìn bạn khác với con người thật của bạn: dễ bị cho là khó gần hoặc quá nghiêm, bị hiểu lầm mà khó giải thích, lỡ cơ hội ngay từ lần gặp đầu. Mặt được: ai đã qua được lớp vỏ ấy thì thường quý bạn lâu và thật lòng.',
+    tron: 'Hình ảnh của bạn trong mắt người khác ở mức trung tính; càng tiếp xúc lâu, người ta càng hiểu bạn. Mặt xấu: bạn dễ bị lẫn giữa đám đông, ít được chú ý ở lần gặp đầu, nên hay lỡ những dịp cần tạo ấn tượng nhanh như phỏng vấn, chào hàng, ra mắt.',
     khuyen: 'Gợi ý: chủ động chào hỏi trước khi gặp người mới.' },
   phu_mau: {
-    tot: 'Cha mẹ hoặc người đỡ đầu có xu hướng là chỗ dựa tốt; bạn được dạy dỗ, nâng đỡ đúng lúc. Cái giá: dễ dựa dẫm, chậm tự lập.',
-    xau: 'Quan hệ với cha mẹ, người đỡ đầu có xu hướng căng: khác quan điểm, ít được nâng đỡ, hoặc bạn sớm phải tự lập.',
-    tron: 'Quan hệ với cha mẹ, người đỡ đầu ở mức bình thường, gần gũi hơn khi bạn chủ động chia sẻ.',
+    tot: 'Cha mẹ hoặc người đỡ đầu có xu hướng là chỗ dựa tốt; bạn được dạy dỗ, nâng đỡ đúng lúc. Mặt xấu: bạn dễ dựa dẫm, chậm tự lập, và có lúc phải sống theo ý cha mẹ nhiều hơn ý mình.',
+    xau: 'Quan hệ với cha mẹ, người đỡ đầu có xu hướng căng: khác quan điểm, ít được nâng đỡ, hoặc bạn sớm phải tự lập, có giai đoạn hai bên giận nhau, ít qua lại. Mặt được: sớm tự lập giúp bạn cứng cáp và tự quyết được đời mình sớm hơn người cùng lứa.',
+    tron: 'Quan hệ với cha mẹ, người đỡ đầu ở mức bình thường, gần gũi hơn khi bạn chủ động chia sẻ. Mặt xấu: giữa bạn và cha mẹ dễ có khoảng cách thế hệ, ít nói chuyện sâu, có giai đoạn bất đồng về nghề nghiệp, hôn nhân hay tiền bạc, và việc chăm lo cha mẹ lúc tuổi già dễ thành gánh nặng phải bàn bạc căng thẳng với anh chị em.',
     khuyen: 'Gợi ý: lắng nghe cha mẹ trước khi tranh luận.' }
 };
 var TAV_MENH_TOM_ = {
   tot: 'Phần bản thân của bạn có điểm tựa tốt: bạn có xu hướng đứng vững khi đã chọn hướng, nhưng dễ cứng, khó đổi khi cần.',
   xau: 'Bạn có xu hướng tự gánh nhiều việc và hay lo trước, dễ quá tải và thấy cô độc khi gánh một mình.',
-  tron: 'Bạn có xu hướng cân nhắc kỹ trước khi quyết, và hướng đi rõ dần theo trải nghiệm.'
+  tron: 'Bạn có xu hướng cân nhắc kỹ trước khi quyết, và hướng đi rõ dần theo trải nghiệm, nhưng dễ chần chừ, lỡ thời cơ vì cân nhắc quá lâu.'
 };
 
 /* ---------- Thế bẩm sinh (giữ – xông pha – cân bằng) ---------- */

@@ -624,16 +624,43 @@ function tvcsBoSaoCong_(tv) {
   }
   return out;
 }
+// Mặt tốt theo loại sao giải, gợi ý theo sao hạn – để mỗi giai đoạn nói khác nhau, không lặp nguyên văn
+var TVCS_GIAI_TOT = [
+  [/Lộc/, 'có nguồn tiền hoặc cơ hội bù lại lúc kẹt'], [/Giải/, 'rắc rối thường gỡ được, chuyện căng có lối ra'],
+  [/Đức/, 'gặp chuyện dữ dễ hóa nhẹ, có người tử tế bên cạnh'], [/Khoa|Thiên Quan|Ân Quang|Thiên Quý/, 'có người có tiếng nói đứng ra giúp, giấy tờ dễ thông'],
+  [/Thiên Lương|Thiên Phủ|Tử Vi|Thiên Đồng/, 'có người lớn che chở, lúc khó vẫn có chỗ dựa'], [/./, 'có người nâng đỡ khi gặp khó'],
+  [/./, 'vẫn có người sẵn lòng chìa tay khi cần'], [/./, 'lúc bế tắc thường có người chỉ đường'], [/./, 'sức chống đỡ của bạn khá hơn bề ngoài']
+];
+var TVCS_EM_GOIY = ['đây là lúc làm những việc đã ấp ủ', 'tranh thủ tích lũy và học thêm cho giai đoạn sau', 'mở rộng quan hệ, gieo những việc dài hơi', 'giữ nhịp đều, đừng vì êm mà tiêu quá tay'];
+var TVCS_HAN_GOIY = {
+  'Thiên Không': 'đừng cho vay hay góp vốn chỉ vì cả nể', 'Thiên Thương': 'việc chung với bạn bè, cấp dưới nên chia rõ phần ai nấy chịu',
+  'Thiên Sứ': 'giải quyết dứt điểm việc tồn đọng và khám sức khỏe định kỳ', 'Địa Không': 'tính kỹ phần tiền, đừng dồn vốn vào ý tưởng chưa thử',
+  'Địa Kiếp': 'giữ một khoản dự phòng cho biến cố bất ngờ', 'Kình Dương': 'nhường một bước khi va chạm, cẩn thận khi lái xe và làm việc nặng',
+  'Đà La': 'chia việc thành từng bước nhỏ, đặt hạn chót rõ ràng', 'Hỏa Tinh': 'chuyện lớn để qua một đêm rồi hãy quyết',
+  'Linh Tinh': 'gỡ sớm những bực bội nhỏ, đừng để dồn lại', 'Hóa Kỵ': 'nói rõ, viết rõ để tránh bị hiểu lầm',
+  'Thiên Hình': 'đọc kỹ giấy tờ, làm đúng quy định', 'Tang Môn': 'dành thời gian cho gia đình, để ý sức khỏe người lớn tuổi',
+  'Bạch Hổ': 'đi lại cẩn thận, hợp đồng nên có giấy tờ rõ'
+};
 function tvcsSaoHanCong_(tv) {
+  var daDung = {};
+  var chon = function (ds) { for (var i = 0; i < ds.length; i++) if (ds[i] && !daDung[ds[i]]) { daDung[ds[i]] = 1; return ds[i]; } return ''; };
   return tvcsDaiVan_(tv).map(function (v) {
-    var trong = v.han.filter(function (h) { return h.o === 'trong cung' && TVCS_HAN_DE[h.sao]; }).map(function (h) { return TVCS_HAN_DE[h.sao]; });
+    var hanCo = v.han.filter(function (h) { return TVCS_HAN_DE[h.sao]; }).sort(function (a, b) { return (a.o === 'trong cung' ? 0 : 1) - (b.o === 'trong cung' ? 0 : 1); });
+    var trong = hanCo.filter(function (h) { return h.o === 'trong cung'; }).map(function (h) { return TVCS_HAN_DE[h.sao]; });
+    var chieu = hanCo.filter(function (h) { return h.o !== 'trong cung' && trong.indexOf(TVCS_HAN_DE[h.sao]) < 0; }).map(function (h) { return TVCS_HAN_DE[h.sao]; });
     var de = 'Từ ' + v.tu + ' đến ' + v.den + ' tuổi (' + v.tuNam + '–' + v.denNam + '), xét riêng những điều cần phòng: ' + TVCS_MUC_CONG[v.muc].toLowerCase() + '.';
     if (trong.length) de += ' Bạn có xu hướng gặp ' + trong.slice(0, 3).join('; ') + '.';
+    else if (chieu.length && v.muc !== 'Êm') de += ' Điều cần để ý chủ yếu đến từ bên ngoài: dễ gặp ' + chieu.slice(0, 2).join('; ') + '.';
     if (v.cung === 'Thiên Di') de += ' Đây là giai đoạn ra ngoài, đi xa nhiều: có cơ hội bên ngoài nhưng cũng dễ có sự cố khi di chuyển.';
     if (v.cung === 'Tật Ách') de += ' Giai đoạn sức khỏe dễ sa sút, bệnh cũ dễ trở lại; nên khám định kỳ, hỏi bác sĩ khi có dấu hiệu lạ.';
     if (v.cung === 'Nô Bộc') de += ' Bạn bè, cộng sự dễ kéo theo phiền hoặc gây thiệt; việc chung cần giấy tờ rõ ràng.';
-    if (v.giai.length) de += trong.length || v.muc !== 'Êm' ? ' Mặt tốt: giai đoạn này có người nâng đỡ khi gặp khó.' : ' Giai đoạn này có người nâng đỡ, dễ gặp người giúp.';
-    de += ' ' + TVCS_KHUYEN_CONG[v.muc];
+    if (v.giai.length) {
+      var tot = chon(TVCS_GIAI_TOT.filter(function (g) { return v.giai.some(function (n) { return g[0].test(n); }); }).map(function (g) { return g[1]; })) || 'có người nâng đỡ khi gặp khó';
+      de += trong.length || v.muc !== 'Êm' ? ' Mặt tốt: giai đoạn này ' + tot + '.' : ' Giai đoạn này ' + tot + '.';
+    }
+    var kh = TVCS_KHUYEN_CONG[v.muc], k = kh.indexOf('Gợi ý: ');
+    var goiY = chon(v.muc === 'Êm' ? TVCS_EM_GOIY : hanCo.map(function (h) { return TVCS_HAN_GOIY[h.sao]; }));
+    de += ' ' + (goiY ? kh.slice(0, k) + 'Gợi ý: ' + goiY + '.' : kh);
     var ky = v.han.map(function (h) { return h.sao + ' (' + h.o + ')'; });
     return { tu: v.tu, den: v.den, tuNam: v.tuNam, denNam: v.denNam, cung: v.cung, hienTai: v.hienTai, muc: TVCS_MUC_CONG[v.muc], huong: v.muc === 'Êm' ? 'tot' : v.muc === 'Cần để ý' ? 'vua' : 'xau',
       de: de, nam: v.nam.map(function (n) { return n.nam; }),

@@ -627,6 +627,16 @@ var TH6_TV_CAU = {
   'Thiên Di': ['Ra ngoài, đi xa dễ gặp may và người giúp; mặt trái là mải bên ngoài dễ xa gia đình.', 'Đi xa thuận hay không tùy giai đoạn; có chuyến được, có chuyến hao tiền tốn sức.', 'Ra ngoài dễ gặp trục trặc: lạ nước lạ cái, khó hòa nhập, có thể thiệt về tiền hoặc gặp người xấu nơi xa; mặt tốt là bạn thạo đời dần. Gợi ý: chuẩn bị kỹ và có người quen dẫn đường.'],
   'Phúc Đức': ['Có phúc phần, đời sống tinh thần an ổn; mặt trái là dễ ỷ lại, ít tự rèn.', 'Phúc phần ở mức vừa: có lúc được giúp, có lúc phải tự gánh; tinh thần có giai đoạn trĩu nặng.', 'Bạn có xu hướng hay lo nghĩ, bất an, gặp khó ít được che chở; mặt tốt là bạn tự xây được điểm tựa riêng. Gợi ý: dành ít phút tĩnh tâm mỗi ngày.']
 };
+/** Hai lời gợi ý trùng ý (so gần đúng theo âm tiết của phần sau "gợi ý:", bỏ hư từ) – vd. hai câu "đừng quyết cưới khi đang say mê". */
+function th6TrungY_(a, b) {
+  var tach = function (t) {
+    t = String(t || '').toLowerCase(); var k = t.lastIndexOf('gợi ý:'); if (k >= 0) t = t.slice(k + 6);
+    return t.replace(/[.,;:!?"“”()–-]/g, ' ').split(/\s+/).filter(function (w) { return w && !/^(khi|đang|và|là|có|không|đừng|nên|bạn|của|để|với|thì|một|những|các|cho|hãy|chuyện|việc|người|kia|mình)$/.test(w); });
+  };
+  var x = tach(a), y = tach(b); if (!x.length || !y.length) return a === b;
+  var chung = x.filter(function (w, i) { return x.indexOf(w) === i && y.indexOf(w) >= 0; }).length;
+  return chung / Math.min(x.length, y.length) >= 0.6;
+}
 function th6Huong_(d) { return d >= 6.2 ? 'tot' : d <= 4.3 ? 'xau' : 'vua'; }
 /** Ngưỡng cho điểm CHUNG của lĩnh vực: trung bình nhiều hệ dồn về giữa nên ngưỡng hẹp hơn */
 function th6HuongChung_(d) { return d >= 6 ? 'tot' : d <= 4.8 ? 'xau' : 'vua'; }
@@ -677,7 +687,7 @@ function th6Lap_(C) {
     var them = [];
     if (ctMoTa[0]) them.push({ he: 'Chiêm tinh', t: ctMoTa[0] });
     if (L.ts && TS[L.ts]) { var it = TS[L.ts].items.filter(function (x) { return !L.tsLoc || L.tsLoc.test(dhSach_(x)); })[0] || TS[L.ts].items[0]; if (it) them.push({ he: 'Thần số', t: dhCau_(th6Gon_(it)) }); }
-    if (L.hd && HD[L.hd] && HD[L.hd].items[0]) them.push({ he: 'Human Design', t: dhCau_(th6Gon_(HD[L.hd].items[0])) });
+    if (L.hd && HD[L.hd] && HD[L.hd].items[0]) them.push({ he: 'Human Design', t: dhCau_(th6Gon_(HD[L.hd].items[0])).replace(/một chu kỳ Mặt Trăng/g, 'trọn một vòng trăng') });
     if (L.ctNut && C.ctl && C.ctl.phanTich && C.ctl.phanTich.nut) them.push({ he: 'Chiêm tinh', t: C.ctl.phanTich.nut.tron });
     // kết luận hai tầng
     var soP = phieu.length, tieu = soP ? dong + '/' + soP + ' hệ' : '';
@@ -696,7 +706,7 @@ function th6Lap_(C) {
     var noiBat = (huong === 'xau' ? yeu[0] || manh[0] : manh[0] || yeu[0]);
     var khuyen = [];
     sig.filter(function (s) { return s.khuyen; }).sort(function (a, b) { return huong === 'tot' ? b.d10 - a.d10 : a.d10 - b.d10; })
-      .forEach(function (s) { if (khuyen.indexOf(s.khuyen) < 0 && khuyen.length < 2) khuyen.push(s.khuyen); });
+      .forEach(function (s) { if (khuyen.length < 2 && !khuyen.concat(noiBat && /gợi ý:/i.test(noiBat.t) ? [noiBat.t] : []).some(function (k) { return th6TrungY_(k, s.khuyen); })) khuyen.push(s.khuyen); });
     if (!khuyen.length) { var bt0 = sig.filter(function (s) { return s.he === 'Bát Tự' && s.t; })[0]; if (bt0) khuyen.push(dhCau_(bt0.t)); }
     // năm nổi bật sắp tới / đã qua
     var toi = [], qua = [];

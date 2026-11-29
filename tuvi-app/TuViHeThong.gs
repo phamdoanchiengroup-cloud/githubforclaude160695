@@ -232,7 +232,7 @@ var TUVI_FACT_BAC_SI = {
 var TUVI_FACT_THAI_TUE = {
   'Thái Tuế':    { yNghia: 'Có uy nghi, có tiếng nói, nhưng cũng dễ có thị phi.', loai: 'trung', trongSo: 0.6 },
   'Thiếu Dương': { yNghia: 'Có sự thông minh, có niềm vui trong lĩnh vực này.', loai: 'manh', trongSo: 0.7 },
-  'Tang Môn':    { yNghia: 'Dễ có chuyện buồn, mất mát và tâm trạng nặng nề trong năm.', loai: 'yeu', trongSo: 0.8 },
+  'Tang Môn':    { yNghia: 'Dễ có chuyện buồn, mất mát và tâm trạng nặng nề ở lĩnh vực này.', loai: 'yeu', trongSo: 0.8 },
   'Thiếu Âm':    { yNghia: 'Có sự hiền hòa, có chút phúc nhẹ.', loai: 'manh', trongSo: 0.6 },
   'Quan Phù':    { yNghia: 'Dễ vướng rắc rối giấy tờ, hợp đồng, tranh chấp.', loai: 'yeu', trongSo: 0.7 },
   'Tử Phù':      { yNghia: 'Tâm trạng dễ trầm xuống, việc chậm lại, có chuyện buồn trong nhà.', loai: 'yeu', trongSo: 0.8 },
@@ -2432,7 +2432,7 @@ var TUVI_VAN_HOANCANH = {
 /**
  * Sinh đoạn văn Tầng 2 cho một cung — chỉ 1 đoạn duy nhất.
  */
-function sinhDoanHoanCanh_(chart, pi, tenCung) {
+function sinhDoanHoanCanh_(chart, pi, tenCung, giongNhom) {
   var P = chart.palaces;
   var palace = P[pi];
   var danhGia = danhGiaTongLuc_(palace);
@@ -2440,7 +2440,12 @@ function sinhDoanHoanCanh_(chart, pi, tenCung) {
   var van = TUVI_VAN_HOANCANH[tenCung];
   if (!van) return null;
 
-  var text = van[danhGia.mucDo] || '';
+  // Giữ cùng chiều với đoạn tóm tắt nhóm (giongTomTatNhom_) — tránh "rất gắn bó" cạnh "không nhìn mặt nhau".
+  var muc = danhGia.mucDo;
+  if (giongNhom === -2 && (muc === 'rat_tot' || muc === 'tot' || muc === 'trung_binh')) muc = 'kho_khan';
+  if (giongNhom === -1 && (muc === 'rat_tot' || muc === 'tot')) muc = 'trung_binh';
+  if (giongNhom > 0 && (muc === 'kho_khan' || muc === 'rat_kho')) muc = 'tot';
+  var text = van[muc] || '';
   if (!text) return null;
 
   return {
@@ -2453,7 +2458,8 @@ function sinhDoanHoanCanh_(chart, pi, tenCung) {
  * Chèn đoạn Tầng 2 vào mảng đoạn văn đã sinh (sau đoạn "Tóm tắt" — tức vị trí 2).
  */
 function chenHoanCanh_(doan, chart, pi, tenCung) {
-  var doanHoanCanh = sinhDoanHoanCanh_(chart, pi, tenCung);
+  doan = donGhepFacts_(doan, tenCung);
+  var doanHoanCanh = sinhDoanHoanCanh_(chart, pi, tenCung, giongTomTatNhom_(doan[0] && doan[0].text));
   if (!doanHoanCanh) return doan;
 
   var doanMoi = [];
@@ -2462,6 +2468,42 @@ function chenHoanCanh_(doan, chart, pi, tenCung) {
     if (i === 0) doanMoi.push(doanHoanCanh);
   });
   return doanMoi;
+}
+/** Chiều của phần định danh nhóm (trước "Mặt tốt/xấu/trái/được") trong đoạn tóm tắt: 1 tốt, -1 hơi xấu, -2 xấu rõ, 0 trung tính. */
+function giongTomTatNhom_(t) {
+  t = String(t || '').split(/Mặt (tốt|xấu|trái|được)/)[0];
+  if (/không mấy gắn kết|xung đột|ít tìm được tiếng nói chung|phúc mỏng|thăng trầm|thay đổi chỗ ở/.test(t)) return -2;
+  if (/khoảng cách|va chạm|"biến động"/.test(t)) return -1;
+  if (/bền vững|ít sóng gió|phúc dày|"vững vàng"|khá tốt|nhiều may mắn/.test(t)) return 1;
+  return 0;
+}
+
+/**
+ * Dọn phần facts ghép sau "Cụ thể:" / "Yếu tố hỗ trợ:": bỏ câu đã có ở đoạn khác (lặp nguyên văn)
+ * và câu hao tiền ở cung không bàn chuyện tiền.
+ */
+function donGhepFacts_(doan, tenCung) {
+  var NHAN = /\s(Cụ thể|Các yếu tố hỗ trợ|Yếu tố hỗ trợ|Ngoài ra|Lưu ý thêm|Điểm sáng): /;
+  var cauCua = function(t) { return String(t || '').match(/[^.!?]+[.!?]+/g) || []; };
+  var chuan = function(c) { return c.replace(/\s+/g, ' ').trim(); };
+  var goc = doan.map(function(d) { return d && d.text ? d.text.split(NHAN)[0] : ''; });
+  var daDung = {};
+  return doan.map(function(d, i) {
+    if (!d || !d.text) return d;
+    var m = d.text.match(NHAN);
+    if (!m) return d;
+    var giu = cauCua(d.text.slice(m.index + m[0].length)).filter(function(c) {
+      var k = chuan(c);
+      if (!k || daDung[k]) return false;
+      if (tenCung !== 'Tài Bạch' && tenCung !== 'Điền Trạch' && tenCung !== 'Quan Lộc' && /khoản hao tiền lớn bất ngờ/.test(k)) return false;
+      for (var j = 0; j < goc.length; j++) if (goc[j].indexOf(k) >= 0) return false;
+      daDung[k] = true;
+      return true;
+    }).map(chuan);
+    var moi = {}; for (var x in d) moi[x] = d[x];
+    moi.text = goc[i] + (giu.length ? m[0] + giu.join(' ') : '');
+    return moi;
+  });
 }
 /* ============================================================
  *  PHẦN 2 — HÀM SINH FACTS (cho 1 cung bất kỳ)
