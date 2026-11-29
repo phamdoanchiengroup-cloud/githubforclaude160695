@@ -7,6 +7,7 @@ Mỗi lần sửa web / dữ liệu / quy tắc: **ngày · sửa gì · VÌ SAO
 ## 29/11
 - **Nới quy tắc "luôn hỏi trước" + chuyển phiên trước khi bị tóm tắt** (chủ dự án duyệt đề xuất 29/11, sau khi đọc [[Cách dùng AI hiệu quả – kinh nghiệm cộng đồng]]; phiên 28/11 bị tóm tắt ≥ 8 lần). File: `CLAUDE.md`, [[Quyết định của chủ dự án]] mục Cách làm việc.
 - **Gọn bộ não** (cùng lý do – nạp ít token hơn mỗi phiên): Quyết định (48 KB) chia 4 file mảng trong `bo-nao/Quyết định/` (giữ nguyên chữ; mục cũ nhiều mảng thì tách từng gạch đầu dòng); Bàn giao (35 KB → 15 KB) chuyển phần ≤ 15/11 sang [[Bàn giao phiên – lưu trữ đến 15-11]]; Nhật ký giữ nguyên (mục cũ nhất 17/11, chưa quá 2 tuần). Kiểm: so từng dòng trước / sau (không mất dòng), `tao-ban-do.py` không liên kết hỏng.
+- **Chốt việc 4 – báo cáo buổi sáng** (chủ dự án trả lời 29/11): nâng cấp email đơn hàng sẵn có → 7h30, T2–T7, nội dung báo cáo GĐSX, thân email + PDF. Chưa làm code – bàn giao phiên mới. File: [[Quyết định – Đơn hàng]], [[Bàn giao phiên]].
 
 ## 28/11
 - **Lưu ghi chú [[Cách dùng AI hiệu quả – kinh nghiệm cộng đồng]]** (chủ dự án gửi 15 ảnh, yêu cầu đọc, lưu, phân tích cách tương tác và bàn việc áp dụng).

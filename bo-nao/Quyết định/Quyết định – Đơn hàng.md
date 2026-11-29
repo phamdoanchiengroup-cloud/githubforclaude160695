@@ -85,3 +85,6 @@ Phần "Đơn hàng" tách từ [[Quyết định của chủ dự án]] ngày 2
 - **Làm phần "Vì sao đơn này xong ngày này": CÓ** (chờ làm rõ cách hiện trước khi code).
 - **Điều chốt sau họp Bán hàng: chủ dự án bàn với Giám đốc rồi chốt sau** – không hỏi dồn.
 - **Tab POD-ECOMSTONE**: chưa có đơn nào nên cầu nối trống – không phải lỗi, không cần sửa.
+
+## Báo cáo buổi sáng qua Gmail (chốt 29/11)
+- Nâng cấp email đơn hàng tự gửi sẵn có (đang về đúng Gmail chủ dự án): gửi **7h30, thứ 2 – thứ 7**; nội dung **như báo cáo đầy đủ gửi Giám đốc sản xuất**; dạng **thân email tóm tắt + PDF đính kèm đầy đủ**, số chốt đến hết hôm qua. Không dùng Zalo / thông báo điện thoại cho việc này. – [[Bàn giao phiên]]
