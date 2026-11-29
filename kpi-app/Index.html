@@ -9794,7 +9794,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '29/11/2026 08:49';
+var KPI_BAN = '29/11/2026 09:12';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -11131,7 +11131,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='873a13374c', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='ecb33d850f', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;
@@ -12164,7 +12164,7 @@ function tiHoi(){
   TIP.tl='Đang tra số thật…'; tiPalVe();
   var f=function(r){ if(!$('tiPalO'))return;
     if(!r||!r.ok){TIP.tl=tiE((r&&r.msg)||'Không trả lời được.');tiPalVe();return}
-    TIP.tl=(r.tl&&r.tl.length?r.tl.map(function(x){return '• '+tiE(x)}).join('<br>'):'Chưa hiểu câu hỏi. Thử: '+(r.goiY||[]).map(function(g){return '<span class="ti-chip" onclick="$(\'tiPalO\').value='+tiE(JSON.stringify(g))+';tiHoi()">'+tiE(g)+'</span>'}).join(' '))+
+    TIP.tl=(r.tl&&r.tl.length?r.tl.map(function(x){return /^\s+–/.test(x)?'<span style="display:block;padding-left:14px;font-size:13px">'+tiE(x.trim())+'</span>':'• '+tiE(x)}).join('<br>'):'Chưa hiểu câu hỏi. Thử: '+(r.goiY||[]).map(function(g){return '<span class="ti-chip" onclick="$(\'tiPalO\').value='+tiE(JSON.stringify(g))+';tiHoi()">'+tiE(g)+'</span>'}).join(' '))+
       (r.tim?'<div style="margin-top:6px"><span class="ti-chip" onclick="tiPalDong();tiMoDon('+tiE(JSON.stringify(r.tim))+')">Mở đơn '+tiE(r.tim)+'</span></div>':'');
     tiPalVe(); }; f.__luonGoi=true;
   call('layTraLoi',[cau],f);

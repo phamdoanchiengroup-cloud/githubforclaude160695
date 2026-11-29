@@ -7725,7 +7725,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '29/11/2026 08:00';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '29/11/2026 09:12';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -14828,15 +14828,29 @@ function layTraLoi(token, cau) {
     return sach_({ ok: true, tl: [z.ten + ' ngày ' + ng(z.hqN) + ': ' + so(z.hq) + ' sp (TB 30 ngày ' + so(z.tb30) + ').', 'Tuần trước (' + ng(z.tuan.tu) + '–' + ng(z.tuan.den) + '): ' + so(z.tuan.nay) + ' sp, tuần trước nữa ' + so(z.tuan.truoc) + ' sp.', 'Chuỗi ngày đạt: ' + z.chuoi + ' ngày · kỷ lục 120 ngày: ' + so(z.kl) + ' sp (' + ng(z.klN) + ').'], tab: 'dash' });
   }
   var d; try { d = dhDocDon_(false); } catch (e) { return sach_({ ok: false, msg: 'Không đọc được Sheet đơn: ' + (e && e.message || e) }); }
-  /* mã đơn cụ thể */
-  var ma = null; d.don.forEach(function(o) { var m = tiBoDau_(o.maDon); if (!ma && m.length >= 3 && c.indexOf(m) >= 0) ma = o.maDon; });
-  if (ma) {
-    var ds = d.don.filter(function(o) { return o.maDon === ma && !o.dung; }), sl = 0, th = 0, dl = '', kenh = {};
-    ds.forEach(function(o) { sl += o.sl; th += o.thieu; if (o.thieu > 0 && o.dl && (!dl || o.dl < dl)) dl = o.dl; kenh[DH_NHAN_TAB[o.tab] || o.tab] = 1; });
-    return sach_({ ok: true, tl: ['Đơn ' + ma + ' (' + Object.keys(kenh).join(', ') + '): đặt ' + so(sl) + ', còn thiếu ' + so(th) + ' sp' + (dl ? ', hạn ' + ng(dl) + (dl < hn ? ' – ĐANG TRỄ' : '') : '') + '.'], tab: 'dh', tim: ma });
+  /* mã đơn cụ thể – 29/11: gõ 1 phần mã / tên khách (vd. "Seybert") cũng được; hỏi "sản phẩm nào" thì liệt kê từng mã hàng còn thiếu */
+  var gon = function(x) { return tiBoDau_(x).replace(/[^a-z0-9]/g, ''); }, cg = gon(cau);
+  var BO = { don: 1, con: 1, thieu: 1, nhung: 1, san: 1, pham: 1, nao: 1, bao: 1, nhieu: 1, cua: 1, the: 1, gi: 1, cac: 1, hang: 1, mat: 1, la: 1, ma: 1, tre: 1, han: 1, sap: 1, den: 1, toi: 1, tong: 1, ton: 1, xem: 1, cho: 1, nhe: 1, oi: 1, khach: 1, voi: 1, chua: 1, xong: 1, giao: 1, dat: 1, list: 1, liet: 1, ke: 1, hom: 1, nay: 1, qua: 1 };
+  Object.keys(DH_NHAN_TAB).forEach(function(t) { tiBoDau_(t + ' ' + DH_NHAN_TAB[t]).split(/[^a-z0-9]+/).forEach(function(w) { BO[w] = 1; }); });
+  var tu = tiBoDau_(cau).split(/[^a-z0-9]+/).filter(function(w) { return w.length >= 4 && !BO[w]; });
+  var khop = d.don.filter(function(o) { if (o.dung) return false; var m = gon(o.maDon); if (m.length >= 3 && cg.indexOf(m) >= 0) return true;
+    var nd = gon(o.nguoiDat); return tu.some(function(w) { return m.indexOf(w) >= 0 || (nd && nd.indexOf(w) >= 0); }); });
+  if (khop.length) {
+    var nh = {}; khop.forEach(function(o) { var k = o.maDon + '|' + dhTabK_(o.tab), g = nh[k] || (nh[k] = { ma: o.maDon, kenh: DH_NHAN_TAB[o.tab] || o.tab, sl: 0, th: 0, dl: '', ds: [] }); g.sl += o.sl; g.th += o.thieu; if (o.thieu > 0 && o.dl && (!g.dl || o.dl < g.dl)) g.dl = o.dl; if (o.thieu > 0) g.ds.push(o); });
+    var gs = Object.keys(nh).map(function(k) { return nh[k]; }).sort(function(a, b) { return b.th - a.th || String(a.dl).localeCompare(String(b.dl)); });
+    var conT = gs.filter(function(g) { return g.th > 0; }), lietKe = /san pham|nhung|nao|ma hang|chi tiet|liet ke|mat hang|gi /.test(c + ' ');
+    var tl2 = []; if (!conT.length) tl2.push('Các đơn khớp "' + (tu.join(' ') || cau) + '" (' + gs.length + ' đơn) đã đủ hàng – không còn thiếu.');
+    conT.slice(0, lietKe ? 3 : 8).forEach(function(g) {
+      tl2.push('Đơn ' + g.ma + ' (' + g.kenh + (g.dl ? ', hạn ' + ng(g.dl) + (g.dl < hn ? ' – ĐANG TRỄ' : '') : '') + '): còn thiếu ' + so(g.th) + ' / ' + so(g.sl) + ' sp ở ' + g.ds.length + ' mã hàng' + (lietKe ? ':' : '.'));
+      if (lietKe) g.ds.sort(function(a, b) { return b.thieu - a.thieu; }).slice(0, 25).forEach(function(o) { tl2.push('   – ' + o.ten + ': thiếu ' + so(o.thieu) + ' / đặt ' + so(o.sl) + (o.dl && o.dl !== g.dl ? ' (hạn ' + ng(o.dl) + ')' : '')); });
+      if (lietKe && g.ds.length > 25) tl2.push('   … và ' + (g.ds.length - 25) + ' mã nữa – bấm Mở đơn để xem đủ.');
+    });
+    if (conT.length > (lietKe ? 3 : 8)) tl2.push('… còn ' + (conT.length - (lietKe ? 3 : 8)) + ' đơn khớp nữa – gõ rõ mã đơn hơn.');
+    return sach_({ ok: true, tl: tl2, tab: 'dh', tim: conT.length === 1 || gs.length === 1 ? (conT[0] || gs[0]).ma : (tu[0] || '') });
   }
   /* theo kênh */
   var kn = null; Object.keys(DH_NHAN_TAB).forEach(function(t) { var a = tiBoDau_(DH_NHAN_TAB[t]), b = tiBoDau_(t); if (!kn && ((a && c.indexOf(a) >= 0) || (b && c.indexOf(b) >= 0))) kn = dhTabK_(t); });
+  if (!kn && tu.length) return sach_({ ok: true, tl: ['Không thấy đơn nào có mã / khách "' + tu.join(' ') + '". Thử gõ đúng 1 phần mã đơn (vd. SEYBERT, KHO-26/09) hoặc tên kênh.'] });
   var loc = d.don.filter(function(o) { return !o.dung && (!kn || dhTabK_(o.tab) === kn); }), ten = kn ? (DH_NHAN_TAB[kn] || kn) : 'toàn nhà máy';
   var nhom = {}; loc.forEach(function(o) { var k = o.maDon + '|' + o.tab, g = nhom[k] || (nhom[k] = { ma: o.maDon, thieu: 0, dl: '' }); g.thieu += o.thieu; if (o.thieu > 0 && o.dl && (!g.dl || o.dl < g.dl)) g.dl = o.dl; });
   var gs = Object.keys(nhom).map(function(k) { return nhom[k]; }), thieu = gs.reduce(function(a, g) { return a + g.thieu; }, 0);
