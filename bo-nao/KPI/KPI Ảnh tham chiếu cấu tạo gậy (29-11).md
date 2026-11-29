@@ -39,3 +39,10 @@ Chủ dự án gửi 29/11 khuya (14 ảnh, lưu ở `kpi-app/anh/tham-chieu-gay
 - Ảnh 03 (Raven Uniloc): mặt chuôi có vòng ngoài đen + lỗ bậc, chỉ thấy **pin trơn**; ren Uniloc nằm trong lỗ. Theo ảnh pin Rhino (ren cách vai 21–27 mm) → lỗ bậc **sâu 24**, ren pin ngang mặt chuôi, ăn vào pilot 3 mm của ren cái đồng ngọn.
 - Đuôi (ảnh 05): **ống POM thành dày** gần sát vỏ, ren trong suốt, 2 quả cân đồng (1 ngắn, 1 dài), bumper cao su tròn vặn vào; không veneer cap. Cục nặng giữa: thanh tròn nhỏ (~Ø8) dài ~70 ở ranh 2 lớp foam.
 - Web: CG_REN cột [14] lỗ bậc (Radial 16, Uniloc 24, loại có pilot = pilot + 0,5), ô `chuoi.loBac.sau / d`, `chuoi.khoiCan.d`; mặc định veneer đầu 0, khối pin Ø18 × (lỗ bậc + chôn + 5, ≥ 50), cap 0, bumper Ø = Ø đáy − 0,5, ống cân Ø24.
+
+## Góp ý lần 3 (29/11 khuya) – đã sửa, demo lần 3
+- Uniloc: vẽ ren đúng; **lỗ bậc chỉ sâu 10 mm**. Radial: **không lỗ bậc**, ren cao ~32 mm trên mặt chuôi (ảnh pin Radial: pin trên khối đen).
+- Cục nặng chuôi: theo ảnh mặt cắt – thanh tròn Ø9 (thép), **tâm ở ranh foam nhạt / đậm** (cách mặt đầu chuôi ≈ 320 mm, đo trên ảnh) – `cgCanGiua`; dài giữ 70 (bản 2D).
+- Bumper cao **5**; tip cao **7**; ferrule **5**; tenon ferrule dài **7**, Ø = lòng ống đầu ngọn (khít, không hở).
+- **Pro taper là hình trụ** Ø cố định; chỉ đoạn cổ → đầu pro taper là côn; chỗ nối có **đoạn chuyển tiếp mượt** (parabol, dài T = min(90, 40% mỗi đoạn)) – `cgDoan` đoạn 'ongT', vẽ liền `cgOngLien`.
+- Mẫu chuôi: không collar / cap, bumper 5 → 3 đoạn = 736 − 5.
