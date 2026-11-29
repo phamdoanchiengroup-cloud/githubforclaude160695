@@ -46,3 +46,8 @@ Chủ dự án gửi 29/11 khuya (14 ảnh, lưu ở `kpi-app/anh/tham-chieu-gay
 - Bumper cao **5**; tip cao **7**; ferrule **5**; tenon ferrule dài **7**, Ø = lòng ống đầu ngọn (khít, không hở).
 - **Pro taper là hình trụ** Ø cố định; chỉ đoạn cổ → đầu pro taper là côn; chỗ nối có **đoạn chuyển tiếp mượt** (parabol, dài T = min(90, 40% mỗi đoạn)) – `cgDoan` đoạn 'ongT', vẽ liền `cgOngLien`.
 - Mẫu chuôi: không collar / cap, bumper 5 → 3 đoạn = 736 − 5.
+
+## Góp ý lần 4 (29/11 khuya) – đã sửa, demo lần 4
+- Radial: **đúng, không sửa nữa**.
+- Uniloc: đoạn ren trên của pin phải **chìm trong chuôi** → vai pin chìm **29 mm** dưới mặt chuôi (đo ảnh pin Rhino: ren ở 22–27 mm trên vai), lỗ bậc vẫn 10 mm, dưới đó lỗ thẳng Ø pin + 0,4 tới vai. Ô `chuoi.pin.chim` (CG_CHIM: Uniloc 29, loại khác = đáy lỗ bậc).
+- Ống quả cân POM đen dài **80** (gậy 2 khúc). Khối giữ pin bằng **epoxy AB đen** (không phải POM).
