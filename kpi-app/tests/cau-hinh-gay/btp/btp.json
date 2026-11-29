@@ -1,0 +1,120 @@
+{
+ "nguon": "2 file chủ dự án gửi 29/11: thông số chuôi.xlsx, thông số ngọn.xlsx (bán thành phẩm). Cách đọc mã: bo-nao/Từ điển nhà máy.md",
+ "chuoi": [
+  {
+   "ma": "Mix carbon/30.8/20.9/736/14.0-14.2",
+   "ghi": "bọc da"
+  },
+  {
+   "ma": "Mix carbon/30.8/20.9/736/14.2-14.4",
+   "ghi": ""
+  },
+  {
+   "ma": "Mix carbon/30.8/20.9/736/14.8-15.0",
+   "ghi": ""
+  },
+  {
+   "ma": "Mix carbon/30.8/21.3/736/13.6-13.8",
+   "ghi": "tay trơn"
+  },
+  {
+   "ma": "Mix carbon/31.3/20.9/736/14.2-14.4",
+   "ghi": "bọc da"
+  },
+  {
+   "ma": "Mix carbon/31.3/20.9/736/14.8-15.0",
+   "ghi": ""
+  },
+  {
+   "ma": "Mix carbon/31.3/21.3/736/13.6-13.8",
+   "ghi": "tay trơn"
+  },
+  {
+   "ma": "Mix carbon/31.3/21.3/385-350/13.8/14.0",
+   "ghi": "phá nhảy"
+  },
+  {
+   "ma": "Mix carbon/26.0/21.3/280-150/7.5-8.0",
+   "ghi": "Nhảy"
+  },
+  {
+   "ma": "Mix carbon/26.0/21.3/330-130/7.5-8.0",
+   "ghi": ""
+  },
+  {
+   "ma": "Mix carbon/26.0/21.3/300-120/7.5-8.0",
+   "ghi": ""
+  },
+  {
+   "ma": "Mix carbon/26.0/21.3/390-100/7.5-8.0",
+   "ghi": ""
+  },
+  {
+   "ma": "Mix carbon/26.0/21.3/390/7.0-7.5",
+   "ghi": ""
+  },
+  {
+   "ma": "Glass/30.3/21.3/740/13.6-13.8",
+   "ghi": "1480/2"
+  },
+  {
+   "ma": "Glass/30.3/21.3/725/13.6-13.8",
+   "ghi": "1450/2"
+  },
+  {
+   "ma": "Glass/30.3/30.3/10,16/3.1-3.3",
+   "ghi": "nối 4''"
+  },
+  {
+   "ma": "Glass/30.5/30.8/15,24/3.7-3.9",
+   "ghi": "nối 6''"
+  },
+  {
+   "ma": "Glass/30.5/30.8/20,32/?",
+   "ghi": "nối 8''"
+  }
+ ],
+ "ngon": [
+  "Full Carbon/CYCO/11.8/21.5/747",
+  "Full Carbon/CYCO/12.0/22.0/710",
+  "Full Carbon/CYCO/12.4/21.5/747",
+  "Full Carbon/CYCO/12.5/21.5/747",
+  "Full Carbon/CYCO/12.6/21.5/747",
+  "Full Carbon/CYCO/12.7/21.5/747",
+  "Full Carbon/CYCO/12.8/21.5/747",
+  "Full Carbon/CYCO/12.9/21.5/747",
+  "Full Carbon/CYCO/13.0/21.5/736",
+  "Full Carbon/CYCO/13.0/21.5/747",
+  "Full Carbon/CYCO/13.2/21.5/747",
+  "Full Carbon/SJR1/13.9/21.5/736",
+  "Full Carbon/SJR2/9.0/21.5/747",
+  "Full Carbon/COCO/9.5/21.5/747",
+  "Full Carbon/COCO/10.5/21.5/747",
+  "Full Carbon/COCO/11.8/21.5/747",
+  "Full Carbon/COCO/12.2/21.5/747",
+  "Full Carbon/COCO/12.5/21.5/736",
+  "Full Carbon/COCO/12.5/21.5/747",
+  "Full Carbon/COCO/11.8/21.5/736/đạn 17/POM",
+  "Full Carbon/COCO/11.8/21.5/747/đạn 17/POM",
+  "Full Carbon/COCO/12.5/21.5/736/đạn 17/POM",
+  "Full Carbon/COCO/12.5/21.5/747/đạn 17/POM",
+  "Full Carbon/COCO/11.8/21.5/736/đạn 17/Bakelite",
+  "Full Carbon/COCO/11.8/21.5/747/đạn 17/Bakelite",
+  "Full Carbon/COCO/12.5/21.5/736/đạn 17/Bakelite",
+  "Full Carbon/COCO/12.5/21.5/747/đạn 17/Bakelite",
+  "Mix Carbon/12.5/21.5/736",
+  "Mix Carbon/12.5/21.5/747",
+  "Mix Carbon/G/12.5/21.5/736",
+  "Mix Carbon/G/12.5/21.5/747",
+  "Mix Carbon/CYCO-COCO/13.0/21.5/736",
+  "Mix Carbon/CYCO-COCO/13.2/21.5/736",
+  "Mix Carbon/SJR1-SJR2/13.5/21.5/736",
+  "Mix Carbon/SJR1-SJR2/13.9/21.5/736",
+  "Mix Carbon/SJR1-SJR2/13.9/21.5/750",
+  "Glassfiber/1450-2/12.2/21.5/725",
+  "Glassfiber/1480-2/12.5/21.5/736",
+  "Glassfiber/1480-2/12.5/21.5/740",
+  "Glassfiber/1480-2/12.5/21.5/750",
+  "Glassfiber/SJR2/13.9/21.5/736"
+ ]
+}
