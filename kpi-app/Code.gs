@@ -7725,7 +7725,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '29/11/2026 13:06';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '29/11/2026 13:18';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -11787,7 +11787,7 @@ function ghiTaiPdfCauHinhGay(token, ma, phienBan) {
 function demCauHinhGayCho(token) {
   var Q = cgQuyen_(token); if (Q.loi) return Q.loi;
   var ds = cgDoc_().filter(function(r) { return r.TrangThai === 'Chờ duyệt'; }).map(function(r) { return { ma: r.MaDong, pb: r.PhienBan, nguoi: r.NguoiLuu, luc: r.ThoiDiemLuu }; });
-  cgDmDs_().filter(function(r) { return r.tt === 'Chờ duyệt'; }).forEach(function(r) { ds.push({ ma: 'Danh mục ' + (CG_DM_LOAI[r.loai] || r.loai) + ': ' + String(r.ma).slice(0, 40), pb: r.hd, nguoi: r.nguoi, luc: r.luc }); });
+  cgDmDs_().filter(function(r) { return r.tt === 'Chờ duyệt'; }).forEach(function(r) { ds.push({ ma: 'Danh mục ' + (CG_DM_LOAI[r.loai] || r.loai) + ': ' + r.hd.toLowerCase() + ' ' + String(r.ma).slice(0, 40), pb: '', nguoi: r.nguoi, luc: r.luc }); });
   return sach_({ ok: true, quyen: Q.q, n: ds.length, ds: ds.slice(0, 10) });
 }
 
@@ -11823,7 +11823,7 @@ function luuDanhMucCauHinh(token, loai, ma, ghi, an) {
   ghi = String(ghi || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (ma.length < 2) return sach_({ ok: false, msg: 'Ghi mã / tên loại (ít nhất 2 ký tự).' });
   if (/^[=+\-@]/.test(ma)) return sach_({ ok: false, msg: 'Mã không được bắt đầu bằng = + - @.' });
-  var hd = an ? 'Ẩn' : 'Thêm';
+  var hd = an === true ? 'Ẩn' : 'Thêm';
   khoa_(); cgDmSheet_(); xoaCache_(CG_DM_SHEET);
   if (cgDmDs_().some(function(r) { return r.loai === loai && r.ma === ma && r.hd === hd && r.tt === 'Chờ duyệt'; })) return sach_({ ok: false, msg: 'Mục này đang chờ duyệt rồi.', dm: cgDmDs_() });
   var tt = Q.q === 'duyet' ? 'Dùng' : 'Chờ duyệt', luc = cgLuc_();

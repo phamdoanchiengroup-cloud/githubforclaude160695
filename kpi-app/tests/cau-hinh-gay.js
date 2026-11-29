@@ -103,7 +103,7 @@ ok(!c.__goi('luuDanhMucCauHinh', Ttp, 'phip', 'Mika 9 ly', '', false).ok, 'TP kh
 ok(!c.__goi('luuDanhMucCauHinh', T77, 'loaila', 'X', '', false).ok && !c.__goi('luuDanhMucCauHinh', T77, 'phip', '=1+1', '', false).ok && !c.__goi('luuDanhMucCauHinh', T77, 'phip', 'a', '', false).ok, 'chặn loại lạ / mã bắt đầu "=" / mã quá ngắn');
 r = c.__goi('luuDanhMucCauHinh', T77, 'phip', 'Mika 9 ly', 'thử', false); ok(r.ok && r.dm.length === 1 && r.dm[0].tt === 'Chờ duyệt', 'C077 thêm phíp → chờ duyệt', r.dm);
 ok(!c.__goi('luuDanhMucCauHinh', T67, 'phip', 'Mika 9 ly', '', false).ok, 'gửi trùng mục đang chờ: báo đã chờ');
-ok(c.__goi('demCauHinhGayCho', Tgd).ds.some(x => /Danh mục phíp: Mika 9 ly/.test(x.ma)), 'Việc hôm nay: mục danh mục chờ duyệt');
+ok(c.__goi('demCauHinhGayCho', Tgd).ds.some(x => /Danh mục phíp: thêm Mika 9 ly/.test(x.ma)), 'Việc hôm nay: mục danh mục chờ duyệt');
 ok(!c.__goi('duyetDanhMucCauHinh', T77, r.dm[0].id, true).ok, 'C077 không duyệt được danh mục');
 r = c.__goi('duyetDanhMucCauHinh', Towner, r.dm[0].id, true); ok(r.ok && r.dm[0].tt === 'Dùng' && r.dm[0].duyet === owner.TenDangNhap, 'C056 duyệt → Dùng');
 r = c.__goi('luuDanhMucCauHinh', Tgd, 'tip', 'Kamui', '', true); ok(r.ok && r.dm.some(x => x.loai === 'tip' && x.ma === 'Kamui' && x.hd === 'Ẩn' && x.tt === 'Dùng'), 'C019 ẩn tip Kamui → có hiệu lực ngay');
