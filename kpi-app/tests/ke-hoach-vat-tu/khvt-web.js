@@ -16,6 +16,7 @@ function khvtPhip(x){ x=String(x||'').trim(); return /^mika\s*[57]\s*(ly|mm)?$/i
 function khvtTen(b,k){ return (k&&k!=='KHONG'&&k!=='—')?dhTen(b,k):''; }
 function khvtDongTen(p){ var d=DH&&DH.dongMap&&DH.dongMap[p.dong]; return (d&&d[1])||(p.dong?p.dong:PL_LOAI_TEN(p.loai)); }
 /* 5 mục của 1 dòng đơn: ưu tiên bản Cấu hình gậy đã duyệt, thiếu mục nào thì lấy theo phân loại SKU */
+function khvtTre(o){ var h=(o.hanRieng&&o.hanRieng.han)||o.dl||(typeof dhDlNgam==='function'?dhDlNgam(o):''); return dhHan(h)==='tre'; }   /* như tab Đơn hàng: hạn riêng → deadline → hạn tự tính đơn lẻ / POD */
 function khvtM(p){ var m=(KHVT.muc&&KHVT.muc[p.dong])||{}, coC=p.loai==='GAY'||p.loai==='CHUOI', coN=p.loai==='GAY'||p.loai==='NGON', mot=p.loai==='GAY1K',
     bk=/^(PHA|NHAY|PHANHAY)$/.test(p.kieu||''), k3=(p.kieu==='NHAY'||p.kieu==='PHANHAY')&&coC&&!/2\s*khúc/i.test(khvtDongTen(p)), sku={};
   var lay=function(k,v){ if(m[k]) return k==='phip'?khvtPhip(m[k]):m[k]; sku[k]=1; return v; };
@@ -29,17 +30,17 @@ function khvtM(p){ var m=(KHVT.muc&&KHVT.muc[p.dong])||{}, coC=p.loai==='GAY'||p
   o.sku=sku; o.cau=!!(KHVT.muc&&KHVT.muc[p.dong]); return o; }
 function khvtNhomVL(k,p){ return k==='chuoi'?(p.vlC||'KHAC'):k==='ngon'?(p.vlN||'KHAC'):''; }
 /* Cộng dồn: A[muc][ten] = {g, so..., dong:{}} */
-function khvtCong(A,muc,ten,g,cot,v,dong,sku){ if(!ten||!(v>0)) return; var x=(A[muc]=A[muc]||{}), r=x[ten]||(x[ten]={g:g||'',dong:{},sku:0}); r[cot]=(r[cot]||0)+v; if(dong) r.dong[dong]=1; if(sku) r.sku=1; }
+function khvtCong(A,muc,ten,g,cot,v,dong,sku){ if(!ten||!(v>0)) return; var x=(A[muc]=A[muc]||{}), kk=(g||'')+'|'+ten, r=x[kk]||(x[kk]={g:g||'',ten:ten,dong:{},sku:0});   /* khóa theo nhóm chất liệu + tên (cùng tên khác chất liệu không dồn nhóm) */ r[cot]=(r[cot]||0)+v; if(dong) r.dong[dong]=1; if(sku) r.sku=1; }
 function khvtSo(v){ return v?qtSo(v,0):'<small>–</small>'; }
 function khvtThangDs(n){ var t=dhHomNay().slice(0,7), a=[t]; for(var i=1;i<n;i++){ var y=+t.slice(0,4), m=+t.slice(5,7)-1; if(m<1){ m=12; y--; } t=y+'-'+('0'+m).slice(-2); a.unshift(t); } return a; }
 function khvtTh(t){ return t.slice(5,7)+'/'+t.slice(2,4); }
 /* Bảng theo 1 mục: nhóm chất liệu (chuôi / ngọn) có tổng nhóm; cot = [[khóa, nhãn, lớp]] */
 function khvtBang(R,cot,muc,nhanCot1,kSap){ var ten=Object.keys(R||{}); if(!ten.length) return '<div class="pdesc">Không có số.</div>';
-  var k0=kSap||cot[0][0], so=function(a,b){ return (R[b][k0]||0)-(R[a][k0]||0)||a.localeCompare(b); }, nh=(muc==='chuoi'||muc==='ngon');
+  var k0=kSap||cot[0][0], so=function(a,b){ return (R[b][k0]||0)-(R[a][k0]||0)||String(R[a].ten||a).localeCompare(String(R[b].ten||b)); }, nh=(muc==='chuoi'||muc==='ngon');
   var dong=function(n,r,lop){ return '<tr'+(lop?' class="'+lop+'"':'')+'><td>'+n+'</td>'+cot.map(function(c){ var v=r[c[0]]; return '<td'+(c[2]&&v?' class="'+c[2]+'"':'')+'>'+(c[3]?c[3](v,r):khvtSo(v))+'</td>'; }).join('')+'</tr>'; };
   var cong=function(ds){ var t={}; ds.forEach(function(n){ cot.forEach(function(c){ if(!c[4]&&typeof R[n][c[0]]==='number') t[c[0]]=(t[c[0]]||0)+R[n][c[0]]; }); }); return t; };
   var h='<div class="khvt-cuon"><table class="khvt-bang"><thead><tr><th>'+(nhanCot1||'Loại')+'</th>'+cot.map(function(c){return '<th>'+c[1]+'</th>'}).join('')+'</tr></thead><tbody>';
-  var tenDong=function(n){ return esc(n)+(R[n].sku?' <span class="khvt-sku" title="Dòng gậy chưa có bản Cấu hình gậy đã duyệt – tên theo phân loại SKU">· SKU</span>':''); };
+  var tenDong=function(n){ return esc(R[n].ten||n)+(R[n].sku?' <span class="khvt-sku" title="Dòng gậy chưa có bản Cấu hình gậy đã duyệt – tên theo phân loại SKU">· SKU</span>':''); };
   if(nh){ DH_VL.forEach(function(g){ var ds=ten.filter(function(n){ return (R[n].g||'KHAC')===g; }).sort(so); if(!ds.length) return;
       h+=dong(esc(DH_VL_TEN[g])+' <small>('+ds.length+' loại)</small>',cong(ds),'nh'); ds.forEach(function(n){ h+=dong(tenDong(n),R[n]); }); }); }
   else ten.sort(so).forEach(function(n){ h+=dong(tenDong(n),R[n]); });
@@ -47,12 +48,12 @@ function khvtBang(R,cot,muc,nhanCot1,kSap){ var ten=Object.keys(R||{}); if(!ten.
 function khvtCho(){ var h='';
   if(!DH){ if(!DHTai) dhTai(false); h+='<div class="pdesc">Đang đọc Sheet "Trạng thái đơn hàng"…</div>'; }
   else if(DH.loi) h+='<div class="alert a-bd">'+esc(DH.loi)+' <button class="btn sm" type="button" onclick="DH=null;dhTai(true)">Thử lại</button></div>';
-  if(!KHVT.muc&&!KHVT.mucTai&&!KHVT.mucLoi){ KHVT.mucTai=true; call('layMucDongGay',[],function(r){ KHVT.mucTai=false; if(r&&r.ok) KHVT.muc=r.muc||{}; else { KHVT.mucLoi=(r&&r.msg)||'Không tải được cấu hình 5 mục.'; KHVT.muc={}; } if(tabHienTai==='khvt') khvtVe(); }); }
+  if(!KHVT.muc&&!KHVT.mucTai&&!KHVT.mucLoi){ KHVT.mucTai=true; dhDocNen('layMucDongGay',[],function(r){ KHVT.mucTai=false; if(r&&r.ok) KHVT.muc=r.muc||{}; else { KHVT.mucLoi=(r&&r.msg)||'Không tải được cấu hình 5 mục.'; KHVT.muc={}; } if(tabHienTai==='khvt') khvtVe(); }); }
   if(KHVT.mucTai) h+='<div class="pdesc">Đang tải 5 mục chính của các dòng gậy…</div>';
   return h; }
 function khvtVe(){
   var h='<div class="dh-dau" style="flex-wrap:wrap"><div style="min-width:0;flex:1 1 260px"><div class="ptitle">Kế hoạch vật tư</div><div class="dh-mota">Số chuôi · ngọn · ren · phíp · tip cần làm, việc từng bộ phận, trung bình hằng tháng và hao hụt (hỏng làm bù) – tính từ Sheet đơn hàng + Cấu hình gậy đã duyệt.</div></div>'+
-    '<div class="dh-cu"><button class="btn sm" type="button" onclick="DH=null;DHHT=null;KHVT.muc=null;KHVT.mucLoi=\'\';dhTai(true);khvtVe()">↻ Tải lại</button></div></div>';
+    '<div class="dh-cu"><button class="btn sm" type="button" onclick="DH=null;DHHT=null;KHVT.muc=null;KHVT.mucTai=false;KHVT.mucLoi=\'\';dhTai(true);khvtVe()">↻ Tải lại</button></div></div>';
   h+='<div class="dh-nav"><div class="dh-sub" role="tablist">'+KHVT_TAB.map(function(t){ return '<button type="button" role="tab"'+(KHVT.v===t[0]?' class="on" aria-current="page"':'')+' onclick="KHVT.v=\''+t[0]+'\';khvtVe()">'+t[1]+'</button>'; }).join('')+'</div></div>';
   var cho=khvtCho(); if(cho||!DH||DH.loi){ $('main').innerHTML=h+cho; return; }
   if(KHVT.mucLoi) h+='<div class="alert a-wn">'+esc(KHVT.mucLoi)+' – tạm dùng phân loại SKU cho mọi dòng.</div>';
@@ -62,8 +63,8 @@ function khvtVe(){
 
 /* ---------- 1. CẦN LÀM (đơn đang mở) ---------- */
 function khvtCan(){ var A={}, D={}, t={thieu:0,tre:0,cau:0,dong:{}};
-  DH.don.forEach(function(o){ var p=o.pl||{}; if(!(o.thieu>0)||!KHVT_LOAI[p.loai]) return;
-    var m=khvtM(p), tre=dhHan(o.dl)==='tre'?o.thieu:0, dn=khvtDongTen(p), cC=dhChuoi(p.loai,'chuoi'), cN=dhChuoi(p.loai,'ngon');
+  DH.don.forEach(function(o){ var p=o.pl||{}; if(!(o.thieu>0)||!KHVT_LOAI[p.loai]) return; if(o.dung){ t.dung=(t.dung||0)+o.thieu; return; }   /* mã tạm dừng không tính việc phải làm (như dhLaSX) */
+    var m=khvtM(p), tre=khvtTre(o)?o.thieu:0, dn=khvtDongTen(p), cC=dhChuoi(p.loai,'chuoi'), cN=dhChuoi(p.loai,'ngon');
     t.thieu+=o.thieu; t.tre+=tre; if(m.cau) t.cau+=o.thieu; t.dong[p.dong||dn]=1;
     var them=function(k,sl,chua){ khvtCong(A,k,m[k],khvtNhomVL(k,p),'thieu',sl,dn,m.sku[k]); khvtCong(A,k,m[k],khvtNhomVL(k,p),'tre',tre*(sl/o.thieu),dn); khvtCong(A,k,m[k],khvtNhomVL(k,p),'chua',chua,dn); };
     if(m.coC) them('chuoi',o.thieu,dhCon(o,'PHOI',cC));
@@ -73,7 +74,7 @@ function khvtCan(){ var A={}, D={}, t={thieu:0,tre:0,cau:0,dong:{}};
     var kh=dhKhoiSKU(p), r=(D[kh]=D[kh]||{})[dn]||(D[kh][dn]={thieu:0,tre:0,chua:0,don:0}); r.thieu+=o.thieu; r.tre+=tre; r.don++; r.chua+=dhCon(o,'PHOI',p.loai==='NGON'?cN:cC);
   });
   var nd=Object.keys(t.dong).length, pc=t.thieu?Math.round(t.cau/t.thieu*100):0;
-  var h='<div class="dh-the"><button type="button"><b>'+qtSo(t.thieu,0)+'</b><small>cây / khúc còn thiếu (đơn đang mở)</small></button><button type="button"><b class="'+(t.tre?'khvt-len':'')+'">'+qtSo(t.tre,0)+'</b><small>đã trễ hạn</small></button><button type="button"><b>'+nd+'</b><small>dòng gậy đang có đơn</small></button><button type="button"><b>'+pc+'%</b><small>số cây đã có Cấu hình gậy 5 mục (còn lại theo SKU)</small></button></div>';
+  var h='<div class="dh-the"><button type="button"><b>'+qtSo(t.thieu,0)+'</b><small>cây / khúc còn thiếu (đơn đang mở)</small></button><button type="button"><b class="'+(t.tre?'khvt-len':'')+'">'+qtSo(t.tre,0)+'</b><small>đã trễ hạn</small></button><button type="button"><b>'+nd+'</b><small>dòng gậy đang có đơn</small></button><button type="button"><b>'+pc+'%</b><small>số cây đã có Cấu hình gậy 5 mục (còn lại theo SKU)</small></button></div>'+(t.dung?'<div class="dh-ghi">Không tính '+qtSo(t.dung,0)+' cây của mã đang <b>tạm dừng</b> (như tab Đơn hàng).</div>':'');
   var cot=[['thieu','Còn thiếu'],['tre','Trễ hạn','khvt-len'],['chua','Chưa vào bộ phận đầu'],['dong','Số dòng gậy',null,function(v){ return Object.keys(v||{}).length||'–'; }]];
   KHVT_MUC.forEach(function(k){ h+='<div class="khvt-the"><details'+(k[0]==='chuoi'||k[0]==='ngon'?' open':'')+'><summary>'+k[1]+' <span>· '+qtSo(Object.keys(A[k[0]]||{}).reduce(function(s,n){return s+(A[k[0]][n].thieu||0)},0),0)+' cần làm · '+Object.keys(A[k[0]]||{}).length+' loại</span></summary>'+khvtBang(A[k[0]],cot,k[0])+'</details></div>'; });
   /* theo dòng gậy – nhóm gậy đánh / nhảy / phá / phá nhảy, ngọn lẻ, chuôi lẻ… */
@@ -87,11 +88,12 @@ function khvtCan(){ var A={}, D={}, t={thieu:0,tre:0,cau:0,dong:{}};
 /* ---------- 2. VIỆC TỪNG BỘ PHẬN ---------- */
 function khvtXuong(){ var B={};
   DH_CHANG_THU.forEach(function(c){ B[c]={tong:0,tre:0,A:{}}; });
-  DH.don.forEach(function(o){ var p=o.pl||{}; if(!(o.thieu>0)||!(KHVT_LOAI[p.loai]||p.loai==='NOI')) return;
-    var m=p.loai==='NOI'?{coC:0,coN:0,mot:0,sku:{},nRen:0}:khvtM(p), tre=dhHan(o.dl)==='tre', dn=khvtDongTen(p), cC=dhChuoi(p.loai,'chuoi'), cN=dhChuoi(p.loai,'ngon');
+  DH.don.forEach(function(o){ var p=o.pl||{}; if(!(o.thieu>0)||o.dung||!(KHVT_LOAI[p.loai]||p.loai==='NOI')) return;
+    var m=p.loai==='NOI'?{coC:0,coN:0,mot:0,sku:{},nRen:0}:khvtM(p), tre=khvtTre(o), dn=khvtDongTen(p), cC=dhChuoi(p.loai,'chuoi'), cN=dhChuoi(p.loai,'ngon');
     var them=function(c,muc,ten,g,v,sku){ if(!(v>0)) return; var b=B[c]; b.tong+=v; if(tre) b.tre+=v; khvtCong(b.A,muc,ten,g,'so',v,dn,sku); if(tre) khvtCong(b.A,muc,ten,g,'tre',v,dn); };
     /* Phôi: chuôi + ngọn theo loại */
-    if(m.coC||p.loai==='NOI'||m.mot) them('PHOI','chuoi',m.coC?m.chuoi:(p.loai==='NOI'?'Tay nối':'Gậy 1 khúc (nguyên cây)'),m.coC?khvtNhomVL('chuoi',p):'KHAC',dhCon(o,'PHOI',cC),m.sku.chuoi);
+    if(m.coC) them('PHOI','chuoi',m.chuoi,khvtNhomVL('chuoi',p),dhCon(o,'PHOI',cC),m.sku.chuoi);
+    else if(p.loai==='NOI'||m.mot) them('PHOI','khac',p.loai==='NOI'?'Tay nối':'Gậy 1 khúc (nguyên cây)','',dhCon(o,'PHOI',cC));
     if(m.coN) them('PHOI','ngon',m.ngon,khvtNhomVL('ngon',p),dhCon(o,'PHOI',cN),m.sku.ngon);
     /* Taro: ren theo loại (ngọn) */
     if(m.coN&&m.nRen) them('TARO','ren',m.ren,'',dhCon(o,'TARO',cN)*m.nRen,m.sku.ren);
@@ -101,12 +103,12 @@ function khvtXuong(){ var B={};
     if(p.loai!=='NGON'){ ['SON','UV'].forEach(function(c){ them(c,'dong',dn,'',dhCon(o,c,cC)); }); }
     ['HT','DG'].forEach(function(c){ them(c,'dong',dn,'',dhCon(o,c,p.loai==='NGON'?cN:cC)); });
   });
-  var tenMuc={chuoi:'Chuôi',ngon:'Ngọn',ren:'Ren',tip:'Tip',phip:'Phíp',dong:'Dòng gậy'}, cot=[['so','Còn làm'],['tre','Trong đó trễ','khvt-len'],['dong','Số dòng gậy',null,function(v){ return Object.keys(v||{}).length||'–'; }]];
+  var tenMuc={chuoi:'Chuôi',ngon:'Ngọn',khac:'Gậy 1 khúc / tay nối',ren:'Ren',tip:'Tip',phip:'Phíp',dong:'Dòng gậy'}, cot=[['so','Còn làm'],['tre','Trong đó trễ','khvt-len'],['dong','Số dòng gậy',null,function(v){ return Object.keys(v||{}).length||'–'; }]];
   var h='<div class="dh-ghi">Mỗi bộ phận còn phải làm bao nhiêu, theo từng loại (đơn đang mở, đã trừ phần đã qua bộ phận đó hoặc bộ phận sau, cộng hỏng cần làm bù). Tip và phíp cùng làm ở bộ phận Làm đầu / Tip nên tổng bộ phận tính theo tip.</div>';
   DH_CHANG_THU.forEach(function(c,i){ var b=B[c], ks=Object.keys(b.A);
     h+='<div class="khvt-the"><details'+(i<2?' open':'')+'><summary>'+esc(DH_CHANG_TEN[c])+' <span>· còn '+qtSo(b.tong,0)+(b.tre?' · <b class="khvt-len">'+qtSo(b.tre,0)+' trễ</b>':'')+'</span></summary>';
     if(!ks.length) h+='<div class="pdesc">Không còn việc.</div>';
-    ['chuoi','ngon','ren','tip','phip','dong'].forEach(function(k){ if(b.A[k]) h+='<h3>'+tenMuc[k]+'</h3>'+khvtBang(b.A[k],cot,k,k==='dong'?'Dòng gậy':'Loại'); });
+    ['chuoi','ngon','khac','ren','tip','phip','dong'].forEach(function(k){ if(b.A[k]) h+='<h3>'+tenMuc[k]+'</h3>'+khvtBang(b.A[k],cot,k,k==='dong'?'Dòng gậy':'Loại'); });
     h+='</details></div>'; });
   return h; }
 
@@ -119,8 +121,8 @@ function khvtThang(){
   var cong=function(p,th,sl){ if(TH.indexOf(th)<0||!(sl>0)||!KHVT_LOAI[p.loai]) return; var m=khvtM(p), n=muc==='dong'?khvtDongTen(p):m[muc], v=muc==='ren'?sl*m.nRen:sl;
     T[th]=(T[th]||0)+sl; if(!n||!(v>0)) return; khvtCong(A,'x',n,khvtNhomVL(muc,p),th,v,'',m.sku[muc]); };
   if(KHVT.th==='moi'){ DH.don.forEach(function(o){ if(!o.ngayDat){ if(KHVT_LOAI[(o.pl||{}).loai]) khongNgay+=o.sl||0; return; } cong(o.pl||{},o.ngayDat.slice(0,7),o.sl); });
-    khvtHTDs().forEach(function(o){ if(o.ngayDat) cong(khvtHTp(o),String(o.ngayDat).slice(0,7),Number(o.sl)||0); }); }
-  else khvtHTDs().forEach(function(o){ cong(khvtHTp(o),String(o.thang||'').slice(0,7),Math.max(0,(Number(o.sl)||0)-(Number(o.thieu)||0))); });
+    khvtHTDs().forEach(function(o){ if(o.ngayDat) cong(khvtHTp(o),String(o.ngayDat).slice(0,7),Number(o.sl)||0); else if(KHVT_LOAI[o.loai]) khongNgay+=Number(o.sl)||0; }); }
+  else khvtHTDs().forEach(function(o){ if(!o.thang&&KHVT_LOAI[o.loai]) khongNgay+=Math.max(0,(Number(o.sl)||0)-(Number(o.thieu)||0)); cong(khvtHTp(o),String(o.thang||'').slice(0,7),Math.max(0,(Number(o.sl)||0)-(Number(o.thieu)||0))); });
   var R=A.x||{}; Object.keys(R).forEach(function(n){ var r=R[n], s=0, c=0; cu.forEach(function(t){ s+=r[t]||0; }); r.tb=s/6; var a=(r[cu[3]]||0)+(r[cu[4]]||0)+(r[cu[5]]||0), b=(r[cu[0]]||0)+(r[cu[1]]||0)+(r[cu[2]]||0); r.xh=b>0?Math.round((a-b)/b*100):(a>0?999:0); });
   var tbT=cu.reduce(function(s,t){return s+(T[t]||0)},0)/6;
   var h='<div class="khvt-chon">'+[['moi','Đơn mới vào (theo ngày đặt)'],['xong','Đã hoàn tất (tab HT, theo tháng hạn)']].map(function(x){ return '<button type="button"'+(KHVT.th===x[0]?' class="on"':'')+' onclick="KHVT.th=\''+x[0]+'\';khvtVe()">'+x[1]+'</button>'; }).join('')+'</div>';
@@ -130,7 +132,7 @@ function khvtThang(){
   var xh=function(v,r){ if(v==null||(!r.tb&&!v)) return '<small>–</small>'; if(v===999) return '<span class="khvt-xuong">mới</span>'; return v>=10?'<span class="khvt-xuong">▲ '+v+'%</span>':v<=-10?'<span class="khvt-len">▼ '+(-v)+'%</span>':'<small>≈ '+(v>0?'+':'')+v+'%</small>'; };
   var cot=TH.map(function(t){ return [t,khvtTh(t)+(t===nay?'*':'')]; }).concat([['tb','TB/tháng',null,function(v){ return v?qtSo(v,v<10?1:0):'<small>–</small>'; }],['xh','Xu hướng',null,xh,1]]);
   h+='<div class="khvt-the">'+khvtBang(R,cot,muc,muc==='dong'?'Dòng gậy':'Loại','tb')+'</div>';
-  if(KHVT.th==='moi'&&khongNgay) h+='<div class="dh-ghi">'+qtSo(khongNgay,0)+' cây của đơn đang mở không có ngày đặt trong mã đơn – không xếp được vào tháng.</div>';
+  if(khongNgay) h+='<div class="dh-ghi">'+qtSo(khongNgay,0)+' cây '+(KHVT.th==='moi'?'không có ngày đặt trong mã đơn':'ở tab HT không có hạn (deadline / hạn mới)')+' – không xếp được vào tháng, chưa tính vào trung bình.</div>';
   return h+dhCachDoc('<b>TB/tháng</b> = trung bình 6 tháng đã trọn ('+khvtTh(cu[0])+' → '+khvtTh(cu[5])+'), không tính tháng này (*). <b>Xu hướng</b> = 3 tháng gần so với 3 tháng trước đó (▲ tăng / ▼ giảm từ 10%). Đơn mới vào = mọi đơn (đang mở + đã hoàn tất) xếp theo ngày đặt ghi trong mã đơn; Đã hoàn tất = số đã giao của đơn ở tab HT-<năm>, xếp theo tháng hạn. Tab HT chỉ đọc năm nay và năm trước.'); }
 
 /* ---------- 4. HAO HỤT – hỏng cần làm bù ---------- */
@@ -144,8 +146,10 @@ function khvtHao(){
   var loaiHong=function(c,p){ if(!KHVT_LOAI[p.loai]) return khvtDongTen(p); var m=khvtM(p);
     if(c==='PHOI') return p.loai==='CHUOI'?'Chuôi · '+m.chuoi:p.loai==='NGON'?'Ngọn · '+m.ngon:'Phôi '+khvtDongTen(p);
     if((c==='SON'||c==='UV')&&m.coC) return 'Chuôi · '+m.chuoi; if(c==='TARO'&&m.ren) return 'Ren · '+m.ren; if(c==='TIP'&&m.tip) return 'Tip · '+m.tip; return khvtDongTen(p); };
-  DH.don.forEach(function(o){ var p=o.pl||{}; DH_CHANG_THU.forEach(function(c){ var v=(o.hong&&o.hong[c])||0, q=Number(o.qua&&o.qua[c])||0; if(q>0) B[c].qua+=q; if(v>0){ B[c].mo+=v; tMo+=v; var k=loaiHong(c,p); (L[c+'|'+k]=L[c+'|'+k]||{c:c,k:k,mo:0,ht:0}).mo+=v; } }); });
-  khvtHTDs().forEach(function(o){ var th=String(o.thang||'').slice(0,7); if(cu.indexOf(th)<0&&th!==TH[6]) return; var p=khvtHTp(o), hg=khvtHongHT(o.hong), sl=Number(o.sl)||0;
+  /* đã qua 1 bộ phận = lớn nhất số đã qua bộ phận đó hoặc bộ phận sau (như dhCon – cột đã qua hay bị bỏ trống) */
+  var daQua=function(o,c){ var p=o.pl||{}; if(!khvtTuyen(c,p.loai)) return 0; var ch=dhChuoi(p.loai,(c==='TARO'||c==='TIP'||p.loai==='NGON')?'ngon':'chuoi'), i=ch.indexOf(c), q=0; if(i<0) return Number(o.qua&&o.qua[c])||0; for(var j=i;j<ch.length;j++) q=Math.max(q,Number(o.qua&&o.qua[ch[j]])||0); return Math.min(q,Number(o.sl)||q); };
+  DH.don.forEach(function(o){ var p=o.pl||{}; DH_CHANG_THU.forEach(function(c){ var v=(o.hong&&o.hong[c])||0, q=daQua(o,c); if(q>0) B[c].qua+=q; if(v>0){ B[c].mo+=v; tMo+=v; var k=loaiHong(c,p); (L[c+'|'+k]=L[c+'|'+k]||{c:c,k:k,mo:0,ht:0}).mo+=v; } }); });
+  khvtHTDs().forEach(function(o){ var th=String(o.thang||'').slice(0,7); if(cu.indexOf(th)<0&&th!==TH[6]) return; var p=khvtHTp(o), hg=khvtHongHT(o.hong), sl=Math.max(0,(Number(o.sl)||0)-(Number(o.thieu)||0));   /* chỉ số đã giao – phần thiếu lúc chuyển HT (hủy / dừng) chưa qua bộ phận */
     DH_CHANG_THU.forEach(function(c){ if(cu.indexOf(th)>=0&&khvtTuyen(c,p.loai)) B[c].slHT+=sl; var v=hg[c]||0; if(!(v>0)) return; M[c][th]=(M[c][th]||0)+v; if(cu.indexOf(th)<0) return; B[c].ht+=v; tHT+=v; var k=loaiHong(c,p); (L[c+'|'+k]=L[c+'|'+k]||{c:c,k:k,mo:0,ht:0}).ht+=v; }); });
   var pct=function(a,b){ return b>0?(a/b*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%':'–'; };
   var slHT=Math.max.apply(null,DH_CHANG_THU.map(function(c){return B[c].slHT}).concat([0]));
@@ -160,4 +164,4 @@ function khvtHao(){
   h+='<div class="khvt-the"><h3>Hỏng theo tháng (đơn đã hoàn tất, theo tháng hạn)</h3><div class="khvt-cuon"><table class="khvt-bang"><thead><tr><th>Bộ phận</th>'+TH.map(function(t){return '<th>'+khvtTh(t)+(t===TH[6]?'*':'')+'</th>'}).join('')+'</tr></thead><tbody>'+
     DH_CHANG_THU.map(function(c){ return '<tr><td>'+esc(DH_CHANG_TEN[c])+'</td>'+TH.map(function(t){ return '<td>'+khvtSo(M[c][t])+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div></div>';
   h+='<div class="dh-ghi">Vật tư xuất kho so với định mức: làm sau, khi có số xuất kho hằng tháng (chủ dự án chốt 29/11).</div>';
-  return h+dhCachDoc('Số hỏng lấy từ các cột <b>"Hỏng cần làm bù"</b> trong Sheet đơn (ô trống = chưa ghi). <b>Tỷ lệ đơn đang mở</b> = hỏng ÷ (đã qua bộ phận + hỏng). <b>Tỷ lệ HT</b> = hỏng ÷ số cây đặt của đơn đã hoàn tất có đi qua bộ phận đó. Phôi của gậy 2 khúc chưa tách được chuôi hay ngọn hỏng nên ghi theo dòng gậy. Bộ phận ít ghi cột hỏng thì tỷ lệ thấp hơn thật.'); }
+  return h+dhCachDoc('Số hỏng lấy từ các cột <b>"Hỏng cần làm bù"</b> trong Sheet đơn (ô trống = chưa ghi). <b>Tỷ lệ đơn đang mở</b> = hỏng ÷ (đã qua bộ phận + hỏng). <b>Tỷ lệ HT</b> = hỏng ÷ số cây đã giao của đơn đã hoàn tất có đi qua bộ phận đó. Đã qua bộ phận = số lớn nhất ở bộ phận đó hoặc bộ phận sau. Phôi của gậy 2 khúc chưa tách được chuôi hay ngọn hỏng nên ghi theo dòng gậy. Bộ phận ít ghi cột hỏng thì tỷ lệ thấp hơn thật.'); }

@@ -25,6 +25,8 @@ Chủ dự án chốt (hỏi gộp 1 lần):
 - Kiểm thử: `tests/khvt-web.js` 17/17 (mới), cau-hinh-gay 63/63, cau-hinh-gay-web 60/60, don-hang 148/150 (2 lỗi có sẵn), quy-trinh-web 20 lỗi giống hệt bản trước khi sửa.
 
 ## Hạn chế / làm sau
+- Tab HT-2026: cột "Hỏng cần làm bù" sau Tip có 1.622 ô ghi "1" (bản chụp dh.json) → hỏng Tip HT 6 tháng 2.791 = 15% – có thể là ô đánh dấu, chờ chủ dự án xác nhận; cột hỏng sau Sơn nhiều ô ghi ngày (web bỏ qua).
+- Đã sửa theo code-reviewer (29/11): tạm dừng, hạn đơn lẻ, mẫu số tỷ lệ hỏng, số cây không xếp tháng, gộp nhóm chất liệu.
 - Bản xem thử 29/11: 0% số cây có cấu hình 5 mục đã duyệt → toàn bộ đang theo SKU; khi nhân viên nhập 53 dòng sẽ đúng tên danh mục.
 - Phôi hỏng của gậy 2 khúc chưa tách chuôi / ngọn (Sheet chỉ 1 cột hỏng Phôi) → ghi theo dòng gậy.
 - Vật tư xuất kho so định mức: cần định mức vật tư từng loại + số xuất kho tháng.

@@ -16,7 +16,7 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   let s = await p.evaluate(() => {
     const the = [...document.querySelectorAll('main .dh-the b')].map(x => x.textContent), sum = [...document.querySelectorAll('main .khvt-the > details > summary')].map(x => x.textContent);
     /* tự cộng lại "còn thiếu" chuôi từ dữ liệu để đối chiếu */
-    let c = 0, n = 0, all = 0; DH.don.forEach(o => { const p = o.pl || {}; if (!(o.thieu > 0)) return; if (KHVT_LOAI[p.loai]) all += o.thieu; if (p.loai === 'GAY' || p.loai === 'CHUOI') c += o.thieu; if (p.loai === 'GAY' || p.loai === 'NGON') n += o.thieu; });
+    let c = 0, n = 0, all = 0; DH.don.forEach(o => { const p = o.pl || {}; if (!(o.thieu > 0) || o.dung) return; if (KHVT_LOAI[p.loai]) all += o.thieu; if (p.loai === 'GAY' || p.loai === 'CHUOI') c += o.thieu; if (p.loai === 'GAY' || p.loai === 'NGON') n += o.thieu; });
     return { the, sum, c, n, all };
   });
   const so = t => Number(String(t).replace(/\D/g, ''));
@@ -32,7 +32,7 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   await p.evaluate(() => { KHVT.v = 'xuong'; khvtVe(); });
   s = await p.evaluate(() => { const sum = [...document.querySelectorAll('main .khvt-the > details > summary')].map(x => x.textContent); const K = dhTinh(); return { sum, phoi: K.X.PHOICB.tong + K.X.PHOITHO.tong, n: DH_CHANG_THU.length }; });
   ok(s.sum.length === s.n && /Phôi/.test(s.sum[0]) && /Đóng gói/.test(s.sum[6]), 'Việc từng bộ phận: 7 bộ phận theo thứ tự Phôi → Đóng gói', s.sum);
-  ok(await p.evaluate(() => { let t = 0; DH.don.forEach(o => { const p = o.pl || {}; if (!(o.thieu > 0) || p.loai === 'PK') return; if (p.loai === 'GAY' || p.loai === 'GAY1K' || p.loai === 'CHUOI' || p.loai === 'NOI') t += dhCon(o, 'PHOI', dhChuoi(p.loai, 'chuoi')); if (p.loai === 'GAY' || p.loai === 'NGON') t += dhCon(o, 'PHOI', dhChuoi(p.loai, 'ngon')); });
+  ok(await p.evaluate(() => { let t = 0; DH.don.forEach(o => { const p = o.pl || {}; if (!(o.thieu > 0) || o.dung || p.loai === 'PK') return; if (p.loai === 'GAY' || p.loai === 'GAY1K' || p.loai === 'CHUOI' || p.loai === 'NOI') t += dhCon(o, 'PHOI', dhChuoi(p.loai, 'chuoi')); if (p.loai === 'GAY' || p.loai === 'NGON') t += dhCon(o, 'PHOI', dhChuoi(p.loai, 'ngon')); });
     return Number(document.querySelector('main .khvt-the summary').textContent.split('còn ')[1].split('·')[0].replace(/\D/g, '')) === t; }), 'Phôi = chuôi + ngọn còn phải làm phôi (cùng công thức tab Đơn hàng)');
   if (ANH) await p.waitForTimeout(2500), await p.screenshot({ path: ANH + '/khvt-xuong.png' });
   // Theo tháng
