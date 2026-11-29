@@ -452,7 +452,7 @@ var CG_VL=[ [/bakelite|bakêlit/i,'#7a3a1c','url(#cgHbk)'], [/tỷ trọng cao|t
 function cgMau1(vl){ var B=CG_3D?CG_VL3:CG_VL; for(var i=0;i<B.length;i++) if(B[i][0].test(String(vl||''))) return B[i]; return CG_3D?[null,'url(#cg3xm)','url(#cg3xm)']:[null,'#e6e9ec','#e6e9ec']; }
 /* 29/11 (chủ dự án): KIỂU VẼ 3D theo ảnh mặt cắt chuôi marketing – foam lốm đốm xanh ngọc / xanh đậm, vỏ carbon xám đậm, POM / epoxy xám,
    kim loại bạc bóng, đồng vàng bóng; mỗi khối chia 2 mặt sáng – tối như vết cắt chữ V. Hình học / kích thước giữ nguyên (chỉ đổi màu). */
-var CG_3D=false;
+var CG_3D=true;   /* 29/11: chủ dự án duyệt demo – kiểu 3D là mặc định */
 var CG_VL3=[ [/bakelite|bakêlit/i,'url(#cg3bk)','url(#cg3bk)'], [/tỷ trọng cao|ty trong cao/i,'url(#cg3ft)','url(#cg3ft)'], [/đạn|cục nặng|chì|bulong/i,'url(#cg3th)','url(#cg3th)'],
   [/pom|nhựa đen|phenolic|epoxy/i,'url(#cg3po)','url(#cg3po)'], [/veneer/i,'url(#cg3cb)','url(#cg3cb)'], [/inlay/i,'#e9d9a8','#e9d9a8'],
   [/foam.*(đậm|dam|tối)/i,'url(#cg3fd)','url(#cg3fd)'], [/foam.*(nhạt|xanh)/i,'url(#cg3fx)','url(#cg3fx)'], [/carbon/i,'url(#cg3cb)','url(#cg3cb)'], [/foam/i,'url(#cg3fo)','url(#cg3fo)'],
