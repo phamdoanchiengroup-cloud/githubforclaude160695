@@ -24,3 +24,12 @@ Chủ dự án gửi 29/11 khuya (14 ảnh, lưu ở `kpi-app/anh/tham-chieu-gay
 - **12 2D chuôi mix carbon 736** (dùng nhiều nhất): pin trong khối POM ở đầu; **cục nặng dài 70, tâm cách đuôi 300**; đuôi ống cân 2 quả ren + khối giữa; "trọng lượng trước khi sơn 14.6 oz".
 - **13 2D mặt cắt ngọn 735**: đo trên ảnh (735 mm = 3300 px): **khối POM đen ≈ 59 mm** từ cổ, **lỗ ren ≈ 29 mm**, **cục nặng gạch chéo ≈ 70 mm, từ ≈ 263 đến ≈ 333 mm tính từ cổ** (tâm ≈ 300). Khác "đạn 17" (170 mm) → đã hỏi chủ dự án.
 - **14 Tip hardness**: đầu tip là chỏm cầu (vòm thấp), không vuông.
+
+## Chủ dự án chốt (29/11 khuya, sau khi hỏi) → đã sửa bộ vẽ, đã gửi demo, CHƯA đẩy lên web
+- **Đạn 17** = mép gần cổ cách cổ 170 mm (ảnh 13 là loại ngọn khác, đạn ≈ 263–333 mm). Mặc định đạn dài 70 mm.
+- **Uniloc ở chuôi**: mặt đầu chuôi có **lỗ bậc** khoét vào khối POM, pilot ren cái của ngọn cắm vào; vai pin ở đáy lỗ bậc (`cgLoBac` = pilot + 0,5).
+- **Pilot ren cái lồi 3 mm**: Uniloc, 5/16-14 và mọi loại tháo nhanh; **5/16-18 cắt phẳng** (CG_REN cột [13], ô `ngon.insert.pilot`).
+- **Tip**: vòm thấp như ảnh 14 – chỏm cầu bán kính ~9 mm (`CG_TIP_R`, `cgTipVom`).
+- Mặc định mới: không collar chuôi (`chuoi.collar.h` = 0, chỉ in họa tiết); collar ngọn = khối cổ POM / Bakelite lộ 3 mm; khối cổ chôn 59 mm (đo ảnh 13; chọn "gắn POM" thì 45); không thanh nối thép trong chuôi (2D 736).
+- Demo: `scratchpad/demo-ban-ve-gay.html` (Radial tarô thẳng + Uniloc ren cái đồng pilot 3 mm), dựng bằng `scratchpad/cg-demo.js` từ bản xem thử.
+- **Còn hỏi**: trên ảnh pin Uniloc của bản vẽ Rhino, đoạn ren nằm khoảng 21–27 mm phía trên vai pin, tức là lộ ra ngoài lỗ bậc 3,5 mm. Chủ dự án nói "ren Uniloc chìm trong đầu chuôi". Cần chốt: ren pin nằm trong lỗ bậc sâu hơn, hay ren nằm trong ren cái của ngọn.

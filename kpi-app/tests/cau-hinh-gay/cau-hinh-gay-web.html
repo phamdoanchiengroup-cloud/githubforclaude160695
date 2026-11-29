@@ -88,28 +88,28 @@ details.cg-ct>summary b{color:var(--ink)}
 var CG = { ds: [], quyen: '', chon: '', bv: null, sua: null, xemPB: 0, loc: '', me: {} };
 /* Bảng ren joint pin (tra cứu 08/11 – PoolDawg, Predator, Uni-Loc, AZBilliards; Radial là số đo của thợ, hãng không công bố).
    [nhận diện, tên, Ø pin mm, bước ren mm, profile, ghi chú] */
-var CG_REN=[ [/^3\/8-?8$|^radial$|^radial(?!.*ghost)/i,'Radial (3/8-8)',9.36,3.20,'tròn','bản vẽ Rhino: Ø9,36 · bước 3,20 · ren tròn; pin tổng 85,20 = chôn 49,35 (ren 35,25 + đoạn xẻ rãnh 14,10) + thò 35,85',35.85,49.35,'radial',0,'radial',0,0],
-  [/^3\/8-?10$/,'3/8-10',9.525,2.54,'V','10 ren/inch – phổ biến ở gậy cao cấp, custom; ren to → tarô thẳng vào cổ ngọn, không cần ren cái kim loại',19,50,'',0,'ren',0,0],
-  [/^3\/8-?11$/,'3/8-11',9.525,2.309,'V','11 ren/inch – KHÔNG lắp lẫn với 3/8-10; tarô thẳng vào cổ ngọn',19,50,'',0,'ren',0,0],
-  [/^3\/8-?14$/,'3/8-14',9.525,1.814,'V','14 ren/inch; tarô thẳng vào cổ ngọn',19,50,'',0,'ren',0,0],
-  [/^5\/16-?14$/,'5/16-14',7.938,1.814,'V','KHÔNG lắp lẫn 5/16-18; bản vẽ Rhino: pin ~79,6 (thò ~30,6 đo trên hình), ngọn dùng ren cái kim loại Ø12,10 × 27,43',30.6,49,'r1614',1,'ren',12.1,27.43],
-  [/^5\/16-?18$/,'5/16-18',7.70,1.41,'V','bản vẽ Rhino (Inox): Ø7,70 · bước 1,41; pin 76,55 = chôn 49,35 + thò 27,20 (bản Mạ: 70,55, chôn 43,35). Ren nhỏ → ngọn bắt buộc có ren cái kim loại',27.2,49.35,'r1618',1,'ren',12.1,30],
-  [/^5\/16-?18\s*qr|vqr|viking|quick\s*release/i,'5/16-18 QR (Viking tháo nhanh)',7.94,1.41,'V','pin tháo nhanh: đoạn dẫn hướng trơn + vài vòng ren; ngọn có ren cái kim loại riêng QR',24,40,'',1,'qr',12.7,26],
-  [/b-?lock|becue/i,'Becue B-Lock',9.5,2.5,'riêng','đầu khóa trụ có rãnh; ngọn có ống khóa kim loại',22,40,'',1,'qr',13,26],
-  [/mcdermott|mcd\s*qr/i,'McDermott QR',9.5,1.6,'V','mũi nhọn dẫn hướng + ren ngắn; ngọn có ren cái kim loại',26,40,'',1,'bullet',12.7,28],
-  [/united/i,'United Joint',8.5,1.6,'V','ren ngắn, cổ trơn; ngọn có ren cái kim loại',22,40,'',1,'qr',12.7,26],
-  [/wavy/i,'Wavy joint',9.5,3.0,'sóng','ren sóng tròn bước lớn; ngọn có ren cái kim loại',26,40,'',1,'wavy',13,28],
-  [/speed\s*joint|psj/i,'Speed Joint (PSJ)',8.5,2.0,'V','ren mảnh + đoạn trơn dẫn hướng; ngọn có ren cái kim loại',24,40,'',1,'qr',12.7,26],
-  [/bullet/i,'Bullet (Poison)',9.0,2.0,'V','mũi đạn nhọn dẫn hướng; ngọn có ren cái kim loại',26,40,'',1,'bullet',12.7,28],
-  [/ghost/i,'Uni-loc Ghost',11.5,3.2,'sóng','5 vòng ren tròn to, ngắn; ngọn có ren cái kim loại Uni-loc',16,35,'',1,'wavy',15,20],
-  [/speed\s*-?loc/i,'Speed-loc',9.0,0,'khóa','núm khóa hình nấm (không ren); ngọn có ống khóa kim loại',20,40,'',1,'nam',13,24],
-  [/tiger/i,'Tiger joint pin',9.5,3.2,'sóng','ren tròn bước lớn, thân dài; ngọn có ren cái kim loại',30,40,'',1,'wavy',13,32],
-  [/turbo/i,'Turbo lock',10,3.5,'sóng','ren tròn thô, ngắn; ngọn có ren cái kim loại',22,40,'',1,'wavy',14,24],
-  [/^uni-?loc\s*qr|^uni-?qr$|q-?loc/i,'Uni-loc QR',8.5,2.3,'riêng','đoạn dẫn hướng trơn dài + ren ngắn ở gốc; ngọn có ren cái kim loại Uni-loc',30,30.1,'',1,'qr',12.7,32],
-  [/vp2|longoni/i,'Longoni VP2',9.0,2.2,'V','mũi trụ dẫn hướng + ren; ngọn có ren cái kim loại',24,40,'',1,'qr',12.7,26],
-  [/uni|quick/i,'Uniloc',9.71,2.30,'riêng','bản vẽ Rhino: ren 60° Ø9,71 · bước 2,30; pin 80,80 = chôn ~30,1 (ren M8×1,25) + thò ~50,7; ngọn có ren cái kim loại Uni-loc',50.7,30.1,'uniloc',1,'ren',12.7,52] ];
+var CG_REN=[ [/^3\/8-?8$|^radial$|^radial(?!.*ghost)/i,'Radial (3/8-8)',9.36,3.20,'tròn','bản vẽ Rhino: Ø9,36 · bước 3,20 · ren tròn; pin tổng 85,20 = chôn 49,35 (ren 35,25 + đoạn xẻ rãnh 14,10) + thò 35,85',35.85,49.35,'radial',0,'radial',0,0,0],
+  [/^3\/8-?10$/,'3/8-10',9.525,2.54,'V','10 ren/inch – phổ biến ở gậy cao cấp, custom; ren to → tarô thẳng vào cổ ngọn, không cần ren cái kim loại',19,50,'',0,'ren',0,0,0],
+  [/^3\/8-?11$/,'3/8-11',9.525,2.309,'V','11 ren/inch – KHÔNG lắp lẫn với 3/8-10; tarô thẳng vào cổ ngọn',19,50,'',0,'ren',0,0,0],
+  [/^3\/8-?14$/,'3/8-14',9.525,1.814,'V','14 ren/inch; tarô thẳng vào cổ ngọn',19,50,'',0,'ren',0,0,0],
+  [/^5\/16-?14$/,'5/16-14',7.938,1.814,'V','KHÔNG lắp lẫn 5/16-18; bản vẽ Rhino: pin ~79,6 (thò ~30,6 đo trên hình), ngọn dùng ren cái kim loại Ø12,10 × 27,43',30.6,49,'r1614',1,'ren',12.1,27.43,3],
+  [/^5\/16-?18$/,'5/16-18',7.70,1.41,'V','bản vẽ Rhino (Inox): Ø7,70 · bước 1,41; pin 76,55 = chôn 49,35 + thò 27,20 (bản Mạ: 70,55, chôn 43,35). Ren nhỏ → ngọn bắt buộc có ren cái kim loại',27.2,49.35,'r1618',1,'ren',12.1,30,0],
+  [/^5\/16-?18\s*qr|vqr|viking|quick\s*release/i,'5/16-18 QR (Viking tháo nhanh)',7.94,1.41,'V','pin tháo nhanh: đoạn dẫn hướng trơn + vài vòng ren; ngọn có ren cái kim loại riêng QR',24,40,'',1,'qr',12.7,26,3],
+  [/b-?lock|becue/i,'Becue B-Lock',9.5,2.5,'riêng','đầu khóa trụ có rãnh; ngọn có ống khóa kim loại',22,40,'',1,'qr',13,26,3],
+  [/mcdermott|mcd\s*qr/i,'McDermott QR',9.5,1.6,'V','mũi nhọn dẫn hướng + ren ngắn; ngọn có ren cái kim loại',26,40,'',1,'bullet',12.7,28,3],
+  [/united/i,'United Joint',8.5,1.6,'V','ren ngắn, cổ trơn; ngọn có ren cái kim loại',22,40,'',1,'qr',12.7,26,3],
+  [/wavy/i,'Wavy joint',9.5,3.0,'sóng','ren sóng tròn bước lớn; ngọn có ren cái kim loại',26,40,'',1,'wavy',13,28,3],
+  [/speed\s*joint|psj/i,'Speed Joint (PSJ)',8.5,2.0,'V','ren mảnh + đoạn trơn dẫn hướng; ngọn có ren cái kim loại',24,40,'',1,'qr',12.7,26,3],
+  [/bullet/i,'Bullet (Poison)',9.0,2.0,'V','mũi đạn nhọn dẫn hướng; ngọn có ren cái kim loại',26,40,'',1,'bullet',12.7,28,3],
+  [/ghost/i,'Uni-loc Ghost',11.5,3.2,'sóng','5 vòng ren tròn to, ngắn; ngọn có ren cái kim loại Uni-loc',16,35,'',1,'wavy',15,20,3],
+  [/speed\s*-?loc/i,'Speed-loc',9.0,0,'khóa','núm khóa hình nấm (không ren); ngọn có ống khóa kim loại',20,40,'',1,'nam',13,24,3],
+  [/tiger/i,'Tiger joint pin',9.5,3.2,'sóng','ren tròn bước lớn, thân dài; ngọn có ren cái kim loại',30,40,'',1,'wavy',13,32,3],
+  [/turbo/i,'Turbo lock',10,3.5,'sóng','ren tròn thô, ngắn; ngọn có ren cái kim loại',22,40,'',1,'wavy',14,24,3],
+  [/^uni-?loc\s*qr|^uni-?qr$|q-?loc/i,'Uni-loc QR',8.5,2.3,'riêng','đoạn dẫn hướng trơn dài + ren ngắn ở gốc; ngọn có ren cái kim loại Uni-loc',30,30.1,'',1,'qr',12.7,32,3],
+  [/vp2|longoni/i,'Longoni VP2',9.0,2.2,'V','mũi trụ dẫn hướng + ren; ngọn có ren cái kim loại',24,40,'',1,'qr',12.7,26,3],
+  [/uni|quick/i,'Uniloc',9.71,2.30,'riêng','bản vẽ Rhino: ren 60° Ø9,71 · bước 2,30; pin 80,80 = chôn ~30,1 (ren M8×1,25) + thò ~50,7; ngọn có ren cái kim loại Uni-loc',50.7,30.1,'uniloc',1,'ren',12.7,52,3] ];
 /* Cột mới (29/11): [9] kim = 1 → ngọn BẮT BUỘC có ren cái kim loại (insert) gắn trong cổ POM / Bakelite; 0 → tarô thẳng vào cổ ngọn.
-   [10] hình vẽ khi không có ảnh Rhino ('ren' · 'qr' trơn dẫn hướng + ren ngắn · 'bullet' mũi nhọn · 'wavy' ren sóng · 'nam' núm khóa) · [11]/[12] ren cái Ø ngoài × dài mặc định.
+   [13] pilot ren cái lồi khỏi mặt collar ngọn (mm; chủ dự án 29/11: Uniloc, 5/16-14 + mọi loại tháo nhanh lồi 3, 5/16-18 cắt phẳng) – chuôi có lỗ bậc đón pilot · [10] hình vẽ khi không có ảnh Rhino ('ren' · 'qr' trơn dẫn hướng + ren ngắn · 'bullet' mũi nhọn · 'wavy' ren sóng · 'nam' núm khóa) · [11]/[12] ren cái Ø ngoài × dài mặc định.
    Nguồn: ảnh joint pin chủ dự án gửi 29/11 (PoolDawg / Predator), AZBilliards (5/16-18 ren nhỏ phải có insert; 3/8-10, Radial ren to không cần), Predator Uni-loc guide. */
 /* Ảnh joint pin cắt từ bản vẽ gốc Rhino (đã bỏ kích thước), dựng đứng: đầu ren nối ngọn ở trên. L dài, T thò, D Ø lớn nhất (mm), w/h px.
    va-cau-hinh-gay-web.py chèn dữ liệu vào giữa 2 dấu PIN. */
@@ -172,13 +172,13 @@ function cgMau(d){
      (21,37 ở joint → 16,14 cách đầu 335 → 13,87 ở đầu), gậy đánh giữ Ø mẫu cũ. */
   var nh=kieu==='NHAY'||kieu==='PHANHAY', oD=nh?[13.87,335,16.14,21.37]:[12.4,381,13.5,21.6];   /* forearm, tay cầm, sleeve (31 = collar + cap + bumper) */
   var M={ ngon:{ tip:{d:oD[0],h:9.5,vl:(d&&d.tenTip)||'Da thuộc'}, pad:{h:1.2,vl:'Sợi đen'}, ferrule:{h:4,vl:'Sứ / composite trắng',tenonD:8.4,tenonL:5},
-      ong:{vl:ong,loi:'Foam polyurethane',day:1.2,dai:719,dDau:oD[0],proDai:oD[1],dPro:oD[2],dJoint:oD[3],nutTruoc:0,nutSau:0,nutVl:'Gỗ maple'}, collar:{d:oD[3],h:12,vl:'Composite (vault plate)'}, insert:{d:18.5,l:Math.max(30,Math.ceil(((cgRenTT(ren)||[])[6]||0)+2)),vl:'Đồng thau',ren:ren} },
-    chuoi:{ collar:{d:oD[3],h:12,vl:'Thép'}, pin:(function(){ var r=cgRenTT(ren)||[]; return {ren:ren,d:r[2]||9.525,tho:r[6]||12.7,buoc:r[3]||3.175,kieu:r[4]==='tròn'?'tròn':'V',chon:r[7]||70,vl:'Thép'}; })(),
+      ong:{vl:ong,loi:'Foam polyurethane',day:1.2,dai:719,dDau:oD[0],proDai:oD[1],dPro:oD[2],dJoint:oD[3],nutTruoc:0,nutSau:0,nutVl:'Gỗ maple'}, collar:{d:oD[3],h:3,vl:'POM'}, insert:{d:18.5,l:Math.max(30,Math.ceil(((cgRenTT(ren)||[])[6]||0)+2)),vl:'Đồng thau',ren:ren} },
+    chuoi:{ collar:{d:oD[3],h:0,vl:'Không có – in họa tiết'}, pin:(function(){ var r=cgRenTT(ren)||[]; return {ren:ren,d:r[2]||9.525,tho:r[6]||12.7,buoc:r[3]||3.175,kieu:r[4]==='tròn'?'tròn':'V',chon:r[7]||70,vl:'Thép'}; })(),
       kieu:'carbon', vo:{day:1.6},
       forearm:{dai:dt[0],dDau:oD[3],dCuoi:25.6,vl:vlC==='GF'?'Glassfiber':vlC==='MIX'?'Mix carbon / glassfiber':'Carbon',tenonD:16,tenonL:30},
       wrap:{dai:dt[1],dDau:25.6,dCuoi:27.6,vl:vlC==='GF'?'Glassfiber':'Carbon'}, sleeve:{dai:dt[2],dDau:27.6,dCuoi:31.2,vl:vlC==='GF'?'Glassfiber':'Carbon'},
       veneer:{h:4,vl:'Veneer xanh'}, khoiPin:{d:16,l:75,vl:'POM đen'}, loi:{tren:'Foam xanh nhạt',duoi:'Foam xanh đậm'},
-      thanhNoi:{d:10,l:k3?0:100,vl:'Thép'}, vien:{h:2,vl:'Inlay be'},
+      thanhNoi:{d:10,l:0,vl:'Thép'}, vien:{h:2,vl:'Inlay be'},
       cap:{h:4,d:31.2,vl:'Veneer xanh'}, bumper:{h:15,d:26,vl:'Cao su',renL:12},
       ongCan:{d:18,dai:k3?Math.max(40,Math.min(ph?200:150,duoiR-(ph?35:25)-15)):150,vl:'POM đen',ren:'M12'}, qua:{so:k3&&duoiR<120?1:ph?4:2,d:12,dai:25,vl:'Đồng thau'},
       soKhuc:k3?3:2, noi:{dai:duoiR,ren:ph?'Radial dài':'Radial ngắn',tho:ph?30:20,chon:ph?35:25,pinD:9.5,insD:16,vl:'POM đen'},
@@ -186,13 +186,17 @@ function cgMau(d){
       khoang:{d:13,sau:150}, bolt:{ren:'3/8-16',dai:75,dauD:12.5,vl:'Thép'} },
     chung:{ khoiMin:510, khoiMax:595, khoiNgon:115, canBang:470, ghiChu:'' }, daDo:{}, muc:{} };
   /* 29/11: cổ ngọn POM (Bakelite chỉ MUST + vài dòng đặc biệt), ren cái kim loại theo loại pin, cục nặng mặc định không có */
-  var rt0=cgRenTT(ren)||[]; M.ngon.co={l:40,vl:/must/i.test(ten)?'Bakelite':'POM'};
-  M.ngon.can={vt:0,dai:15,d:11,vl:'Đạn kim loại'}; cgRenCai(M,rt0);
+  var rt0=cgRenTT(ren)||[]; M.ngon.co={l:59,vl:/must/i.test(ten)?'Bakelite':'POM'}; M.ngon.collar.vl=M.ngon.co.vl;   /* 29/11: collar ngọn chính là khối cổ, lộ 3 mm; khối chôn sâu ~59 mm (2D ngọn 735) */
+  M.ngon.can={vt:0,dai:70,d:11,vl:'Đạn kim loại'}; cgRenCai(M,rt0);
   return cgApSku(M,SP,k3,d); }
 /* Ren cái ở cổ ngọn theo loại pin: kim = 1 → ren cái kim loại (insert) lắp trong khối cổ; 0 → tarô thẳng vào khối cổ POM / Bakelite */
 function cgRenCai(M,rt,kimEp){ var n=M.ngon; if(!rt||!rt.length) return; var kim=kimEp!=null?kimEp:!!rt[9]; n.insert.kieu=kim?'Ren cái kim loại':'Tarô thẳng vào cổ ngọn';
+  n.insert.pilot=kim?(rt[13]||0):0;
   if(kim){ n.insert.d=rt[11]||12.7; n.insert.l=Math.max(rt[12]||0,Math.ceil((rt[6]||0)+2)); if(!/đồng|thép|inox|nhôm|kim/i.test(n.insert.vl||'')) n.insert.vl='Đồng thau'; if(n.co) n.co.l=Math.max(cgN(n.co.l),Math.ceil(n.insert.l+3)); }
   else { n.insert.l=Math.max(Math.ceil((rt[6]||0)+2),20); } }
+/* 29/11: pilot ren cái lồi (mm) và lỗ bậc ở đầu chuôi đón pilot (sâu = pilot + 0,5); vai pin nằm ở đáy lỗ bậc */
+function cgPilot(n){ return cgKim(n)?cgN(n.insert&&n.insert.pilot):0; }
+function cgLoBac(t){ var p=cgPilot(t.ngon); return p>0?p+0.5:0; }
 function cgKim(n){ return /kim/i.test(String((n&&n.insert&&n.insert.kieu)||'')); }
 /* Độ sâu lỗ ren ở cổ ngọn (tính từ mặt cổ): ren cái kim loại → dài ren cái; tarô thẳng → lỗ tarô sâu (cùng ô ngon.insert.l) */
 function cgRenSau(n){ return cgN(n.insert.l); }
@@ -245,14 +249,14 @@ function cgApMuc(t,muc){ var m=t.muc||(t.muc={}), dd=t.daDo||{}, n=t.ngon, c=t.c
       dat('chuoi.forearm.dai',Math.round(cgN(c.forearm.dai)*f)); dat('chuoi.wrap.dai',Math.round(cgN(c.wrap.dai)*f)); dat('chuoi.sleeve.dai',Math.round((h.dai-khac-cgN(c.forearm.dai)-cgN(c.wrap.dai))*10)/10); } }
   if(muc==='ren'&&m.ren){ var rt=cgRenTT(m.ren); dat('chuoi.pin.ren',m.ren); dat('ngon.insert.ren',m.ren);
     if(rt){ if(rt[2]) dat('chuoi.pin.d',rt[2]); if(rt[3]) dat('chuoi.pin.buoc',rt[3]); if(rt[6]) dat('chuoi.pin.tho',rt[6]); if(rt[7]) dat('chuoi.pin.chon',rt[7]); dat('chuoi.pin.kieu',rt[4]||'V');
-      var cu={d:n.insert.d,l:n.insert.l,vl:n.insert.vl,kieu:n.insert.kieu}, cuCo=(n.co||{}).l; cgRenCai(t,rt,dd[cgK('ngon.insert.kieu')]?cgKim(n):null);   /* người đo đã chốt kiểu ren cái → giữ kiểu, chỉ cập nhật số */
-      ['d','l','vl','kieu'].forEach(function(k){ if(dd[cgK('ngon.insert.'+k)]) n.insert[k]=cu[k]; }); if(dd[cgK('ngon.co.l')]&&n.co) n.co.l=cuCo; } }
+      var cu={d:n.insert.d,l:n.insert.l,vl:n.insert.vl,kieu:n.insert.kieu,pilot:n.insert.pilot}, cuCo=(n.co||{}).l; cgRenCai(t,rt,dd[cgK('ngon.insert.kieu')]?cgKim(n):null);   /* người đo đã chốt kiểu ren cái → giữ kiểu, chỉ cập nhật số */
+      ['d','l','vl','kieu'].forEach(function(k){ if(dd[cgK('ngon.insert.'+k)]) n.insert[k]=cu[k]; }); if(dd[cgK('ngon.co.l')]&&n.co) n.co.l=cuCo; if(dd[cgK('ngon.insert.pilot')]) n.insert.pilot=cu.pilot; } }
   if(muc==='phip'&&m.phip) dat('ngon.ferrule.vl',m.phip);
   if(muc==='tip'&&m.tip) dat('ngon.tip.vl',m.tip);
-  if(muc==='co'&&m.co) dat('ngon.co.vl',m.co);
+  if(muc==='co'&&m.co){ dat('ngon.co.vl',m.co); dat('ngon.collar.vl',m.co); }
   if(muc==='can'&&m.can){ n.co=n.co||{}; n.can=n.can||{};
-    if(m.can==='17'){ dat('ngon.can.vt',170); dat('ngon.can.dai',30); dat('ngon.can.vl','Đạn kim loại'); if(/tỷ trọng cao/i.test(n.ong.loi)) dat('ngon.ong.loi','Foam polyurethane'); }
-    else if(m.can==='pom'){ dat('ngon.can.vt',cgN(n.co.l)||40); dat('ngon.can.dai',15); dat('ngon.can.vl','Đạn kim loại'); if(/tỷ trọng cao/i.test(n.ong.loi)) dat('ngon.ong.loi','Foam polyurethane'); }
+    if(m.can==='17'){ dat('ngon.can.vt',170); dat('ngon.can.dai',70); dat('ngon.can.vl','Đạn kim loại'); if(/tỷ trọng cao/i.test(n.ong.loi)) dat('ngon.ong.loi','Foam polyurethane'); }
+    else if(m.can==='pom'){ dat('ngon.co.l',45); dat('ngon.can.vt',cgN(n.co.l)||45); dat('ngon.can.dai',15); dat('ngon.can.vl','Đạn kim loại'); if(/tỷ trọng cao/i.test(n.ong.loi)) dat('ngon.ong.loi','Foam polyurethane'); }
     else { dat('ngon.can.vt',0); dat('ngon.ong.loi','Foam tỷ trọng cao'); }
     var ds=cgDoan(t), xc=ds.xJoint-cgN(n.can.vt)-cgN(n.can.dai)/2, lg=cgDTai(ds,xc)-2*cgN(n.ong.day);
     if(cgN(n.can.vt)>0&&lg>2) dat('ngon.can.d',Math.round((lg-0.4)*10)/10); }
@@ -280,12 +284,12 @@ var CG_TRUONG = [
   ['Ngọn – ống', [['ngon.ong.vl','Ống vật liệu','','s'],['ngon.ong.loi','Lõi','','s'],['ngon.ong.day','Thành ống dày','mm'],['ngon.ong.dai','Ống dài','mm'],['ngon.ong.dDau','Ø đầu ống','mm'],
     ['ngon.ong.proDai','Pro taper dài','mm'],['ngon.ong.dPro','Ø cuối pro taper','mm'],['ngon.ong.dJoint','Ø tại joint','mm'],
     ['ngon.ong.nutTruoc','Nút bịt đầu lõi dài (0 = không)','mm'],['ngon.ong.nutSau','Nút bịt cuối lõi dài (0 = không)','mm'],['ngon.ong.nutVl','Nút bịt vật liệu','','s']]],
-  ['Ngọn – cổ ngọn + cục nặng', [['ngon.co.vl','Cổ ngọn vật liệu (POM / Bakelite)','','s'],['ngon.co.l','Khối cổ ngọn dài (tính từ mặt cổ)','mm'],
-    ['ngon.insert.kieu','Ren cái (kim loại / tarô thẳng)','','s'],
+  ['Ngọn – cổ ngọn + cục nặng', [['ngon.co.vl','Cổ ngọn vật liệu (POM / Bakelite)','','s'],['ngon.co.l','Khối cổ ngọn chôn sâu (tính từ mặt cổ)','mm'],
+    ['ngon.insert.kieu','Ren cái (kim loại / tarô thẳng)','','s'],['ngon.insert.pilot','Ren cái: pilot lồi khỏi mặt collar (0 = cắt phẳng)','mm'],
     ['ngon.can.vt','Cục nặng: mép gần cổ cách mặt cổ (0 = không có)','mm'],['ngon.can.dai','Cục nặng dài','mm'],['ngon.can.d','Cục nặng Ø','mm'],['ngon.can.vl','Cục nặng vật liệu','','s']]],
-  ['Ngọn – joint', [['ngon.collar.d','Collar ngọn Ø','mm'],['ngon.collar.h','Collar ngọn dày','mm'],['ngon.collar.vl','Collar ngọn vật liệu','','s'],
+  ['Ngọn – joint', [['ngon.collar.d','Collar ngọn Ø','mm'],['ngon.collar.h','Collar ngọn lộ ra (phần khối cổ POM / Bakelite thò khỏi ống)','mm'],['ngon.collar.vl','Collar ngọn vật liệu','','s'],
     ['ngon.insert.d','Ren cái kim loại Ø ngoài','mm'],['ngon.insert.l','Ren cái dài / lỗ tarô sâu (từ mặt cổ)','mm'],['ngon.insert.vl','Ren cái vật liệu','','s'],['ngon.insert.ren','Ren trong cổ ngọn','','s']]],
-  ['Chuôi – joint', [['chuoi.collar.d','Collar chuôi Ø','mm'],['chuoi.collar.h','Collar chuôi dày','mm'],['chuoi.collar.vl','Collar chuôi vật liệu','','s'],
+  ['Chuôi – joint', [['chuoi.collar.d','Ø đầu chuôi (mặt joint)','mm'],['chuoi.collar.h','Collar chuôi dày (0 = không có, chỉ in họa tiết)','mm'],['chuoi.collar.vl','Collar chuôi vật liệu','','s'],
     ['chuoi.pin.ren','Pin ren','','s'],['chuoi.pin.d','Pin Ø','mm'],['chuoi.pin.tho','Pin thò','mm'],['chuoi.pin.chon','Pin chôn trong chuôi','mm'],['chuoi.pin.buoc','Bước ren','mm'],['chuoi.pin.kieu','Profile ren (V / tròn)','','s'],['chuoi.pin.vl','Pin vật liệu','','s']]],
   ['Chuôi – thân', [['chuoi.kieu','Kiểu chuôi (carbon / gỗ)','','s'],['chuoi.soKhuc','Số khúc cả cây (2 / 3)','khúc'],['chuoi.forearm.dai','Forearm dài','mm'],['chuoi.forearm.dDau','Forearm Ø đầu','mm'],['chuoi.forearm.dCuoi','Forearm Ø cuối','mm'],['chuoi.forearm.vl','Forearm vật liệu','','s'],
     ['chuoi.vo.day','Vỏ chuôi dày (thành)','mm'],
@@ -490,7 +494,7 @@ function cgCoNgon(ds,t,cx,Y,k,a,b){
   h+=seg(xr0,xe2,rT,rT,fCo,kim?rI:rp);
   /* collar ngọn: lỗ theo ren cái */
   var sC=cgTim(ds,'collarN'); if(sC) h+=seg(sC.x0,sC.x1,function(){return cgN(n.collar.d)/2*k},function(){return cgN(n.collar.d)/2*k},cgMau1(n.collar.vl)[2],kim?rI:rp);
-  if(kim) h+=seg(xr,xj,function(){return rI},function(){return rI},cgMau1(n.insert.vl||'Đồng thau')[2],rp);
+  var pl=cgPilot(n); if(kim) h+=seg(xr,xj+pl,function(){return rI},function(){return rI},cgMau1(n.insert.vl||'Đồng thau')[2],rp);
   /* vạch ren trong (trên thành lỗ ren) */
   var bu=cgN(c.pin.buoc)||3.175, hh=Math.max(2,Math.min(4,bu*k*0.4));
   for(var v=xj-bu;v>xr+0.5;v-=bu){ if(v<a||v>b) continue; h+=cgL(cx-rp,Y(v),cx-rp-hh,Y(v)+bu*Math.abs(Y(1)-Y(0))*0.5,{w:.45})+cgL(cx+rp,Y(v),cx+rp+hh,Y(v)+bu*Math.abs(Y(1)-Y(0))*0.5,{w:.45}); }
@@ -499,11 +503,19 @@ function cgCoNgon(ds,t,cx,Y,k,a,b){
   if(vt>0&&cd>0){ var c0=xj-vt-cd, c1=xj-vt, rc=function(v){ return Math.min(cgN(cn.d)/2*k||rT(v),rT(v)); };
     h+=seg(c0,c1,rc,rc,cgMau1(cn.vl||'Đạn kim loại')[2]);
     if(c1>a&&c0<b) LB.push({x:cx+rc((c0+c1)/2)*0.5,y:Y(cl((c0+c1)/2)),t:(cn.vl||'Cục nặng')+' Ø'+cgF(cn.d)+' × '+cgF(cd)}); }
-  if(xc0<b&&xe2>a) LB.push({x:cx+(rT(cl((xc0+xr0)/2))+(kim?rI:rp))/2,y:Y(cl((xc0+xe2)/2)),t:'Cổ ngọn '+(co.vl||'POM')+' dài '+cgF(co.l)});
-  if(kim) LB.push({x:cx+(rp+rI)/2,y:Y(cl(xr+Math.min(8,sau/3))),t:'Ren cái kim loại '+(n.insert.vl||'')+' Ø'+cgF(n.insert.d)+' × '+cgF(n.insert.l)});
+  if(xc0<b&&xe2>a) LB.push({x:cx+(rT(cl((xc0+xr0)/2))+(kim?rI:rp))/2,y:Y(cl((xc0+xe2)/2)),t:'Khối cổ '+(co.vl||'POM')+' chôn '+cgF(co.l)});
+  if(kim) LB.push({x:cx+(rp+rI)/2,y:Y(cl(xr+Math.min(8,sau/3))),t:'Ren cái '+(n.insert.vl||'')+' Ø'+cgF(n.insert.d)+' × '+cgF(n.insert.l)+(pl>0?' · pilot '+cgF(pl):' · phẳng')});
   LB.push({x:cx+rp,y:Y(cl(xj-Math.min(sau*0.6,10))),t:(kim?'Ren trong ':'Ren tarô thẳng vào '+(co.vl||'POM')+' ')+(n.insert.ren||c.pin.ren)});
-  if(sC&&sC.x1>a&&sC.x0<b) LB.push({x:cx+cgN(n.collar.d)/2*k*0.8,y:Y(cl((sC.x0+sC.x1)/2)),t:'Collar ngọn '+n.collar.vl});
-  return {h:h,LB:LB,xc0:xc0,xr:xr}; }
+  if(sC&&sC.x1>a&&sC.x0<b&&cgN(n.collar.h)>0) LB.push({x:cx+cgN(n.collar.d)/2*k*0.8,y:Y(cl((sC.x0+sC.x1)/2)),t:'Collar ngọn = khối cổ '+(co.vl||'POM')+' lộ '+cgF(n.collar.h)});
+  return {h:h,LB:LB,xc0:xc0,xr:xr,pl:pl}; }
+/* 29/11 (chủ dự án): đầu tip bo vòm thấp (chỏm cầu bán kính ~9 mm – cỡ đồng dime), không vẽ vuông. sT = đoạn tip, r = bán kính tip trên hình (px) */
+var CG_TIP_R=9;
+function cgTipVom(cx,Y,sT,r,fill){ var dmm=sT.d0||12.5, R=Math.max(CG_TIP_R,dmm/2+0.01), sa=Math.min(R-Math.sqrt(R*R-dmm*dmm/4),(sT.x1-sT.x0)*0.6), y0=Y(sT.x0), ys=Y(sT.x0+sa), y1=Y(sT.x1), cy=2*y0-ys;
+  return '<path d="M'+(cx-r).toFixed(1)+' '+y1.toFixed(1)+' L'+(cx-r).toFixed(1)+' '+ys.toFixed(1)+' Q'+cx.toFixed(1)+' '+cy.toFixed(1)+' '+(cx+r).toFixed(1)+' '+ys.toFixed(1)+' L'+(cx+r).toFixed(1)+' '+y1.toFixed(1)+' Z" fill="'+fill+'" stroke="#16202a" stroke-width=".7"/>'; }
+function cgSeg2(cx,Y,k,v0,v1,dOut,dIn,fill){ return cgDai2(cx,Y(v0),Y(v1),dOut/2*k,dOut/2*k,fill,dIn/2*k); }
+/* Lỗ bậc ở mặt đầu chuôi (đón pilot ren cái) – vẽ màu nền trắng đè lên khối giữ pin */
+function cgVeLoBac(t,cx,Y,k,a,b){ var lb=cgLoBac(t); if(!lb) return ''; var xj=cgDoan(t).xJoint, r=(cgN(t.ngon.insert.d)/2+0.2)*k, v0=Math.max(a,xj), v1=Math.min(b,xj+lb); if(v1<=v0) return '';
+  return '<rect x="'+(cx-r).toFixed(1)+'" y="'+Y(v0).toFixed(1)+'" width="'+(2*r).toFixed(1)+'" height="'+(Y(v1)-Y(v0)).toFixed(1)+'" fill="#fbfcfd" stroke="#16202a" stroke-width=".6"/>'; }
 var CG_KX=3;   /* đường kính phóng 3× ở hình ngọn / chuôi */
 /* Tỉ lệ chung cho ngọn và chuôi (cùng 1 trang): px / mm theo trục */
 function cgSy(t,Hve){ var L=cgDai(t); return (Hve||980)/Math.max(L.ngon,L.chuoi,1); }
@@ -596,12 +608,12 @@ function cgKhuc(t,phan,o){
   h+=cgT(xe,18,'HÌNH NGOÀI',{a:'middle',s:12,w:700})+cgT(xs,18,'MẶT CẮT DỌC',{a:'middle',s:12,w:700});
   h+=cgT(xe,32,'Ø phóng '+cgF(kp)+'×',{a:'middle',s:10,c:'#4c5966'})+cgT(xs,32,'qua trục',{a:'middle',s:10,c:'#4c5966'});
   /* --- hình ngoài --- */
-  doan.forEach(function(s){ h+=cgDai2(xe,Y(s.x0),Y(s.x1),R(s.d0),R(s.d1),cgMau1(s.vl)[1]); });
+  doan.forEach(function(s){ h+=s.k==='tip'?cgTipVom(xe,Y,s,R(s.d0),cgMau1(s.vl)[1]):cgDai2(xe,Y(s.x0),Y(s.x1),R(s.d0),R(s.d1),cgMau1(s.vl)[1]); });
   h+=cgL(xe,top-14,xe,Y(b)+14,{d:'10 3 2 3',w:.5,c:'#6b7785'})+cgL(xs,top-14,xs,Y(b)+14,{d:'10 3 2 3',w:.5,c:'#6b7785'});
   /* --- mặt cắt --- */
   if(phan==='ngon'){
     var sT=cgTim(ds,'tip'), sP=cgTim(ds,'pad'), sF=cgTim(ds,'ferrule'), xo=ds.xOng, xe2=ds.xJoint-cgN(n.collar.h), w=cgN(n.ong.day), xi=xe2-cgN(n.insert.l), rpin=cgN(c.pin.d)/2*0.92;
-    h+=cgDai2(xs,Y(sT.x0),Y(sT.x1),R(sT.d0),R(sT.d1),cgMau1(sT.vl)[2])+cgDai2(xs,Y(sP.x0),Y(sP.x1),R(sP.d0),R(sP.d1),'#1d2126')+cgDai2(xs,Y(sF.x0),Y(sF.x1),R(sF.d0),R(sF.d1),'#f4f4f2');
+    h+=cgTipVom(xs,Y,sT,R(sT.d0),cgMau1(sT.vl)[2])+cgDai2(xs,Y(sP.x0),Y(sP.x1),R(sP.d0),R(sP.d1),'#1d2126')+cgDai2(xs,Y(sF.x0),Y(sF.x1),R(sF.d0),R(sF.d1),'#f4f4f2');
     /* lõi (từ sau tenon ferrule tới khối cổ), tenon ferrule, thành ống; cổ ngọn + ren cái + cục nặng: cgCoNgon (29/11) */
     var tl=xo+cgN(n.ferrule.tenonL), CN=cgCoNgon(ds,t,xs,Y,kx,-1e9,1e9), xi=CN.xc0;
     h+=cgDai2(xs,Y(xo),Y(tl),R(cgDTai(ds,xo))-w*kx,R(cgDTai(ds,tl))-w*kx,cgMau1(n.ong.loi)[2]);
@@ -631,11 +643,12 @@ function cgKhuc(t,phan,o){
     var rp=cgN(c.pin.d)/2*kx, yP=Y(x0)-(PA?PA.T:cgN(c.pin.tho))*sy;
     if(cgCb(c)){
       h+=cgNgoaiCb(ds,c,xe,Y,kx);
-      h+=PA?cgVePin(PA,xe,Y,kx,-1e9,x0,x0):cgPinVec(c,xe,Y,kx,-1e9,x0,x0);
-      h+=cgDai2(xs,Y(sCC.x0),Y(sCC.x1),R(sCC.d0),R(sCC.d1),cgMau1(c.collar.vl)[2],rp);
-      var TB=cgTrongCb(ds,c,xs,Y,kx,x0,ds.tong); h+=TB.h;
-      h+=PA?cgVePin(PA,xs,Y,kx,-1e9,1e9,x0):'<rect x="'+(xs-rp).toFixed(1)+'" y="'+yP.toFixed(1)+'" width="'+(2*rp).toFixed(1)+'" height="'+(Y(x0+cgN(c.pin.chon))-yP).toFixed(1)+'" fill="url(#cgHth)" stroke="#16202a" stroke-width=".7"/>';
-      LB=[{x:xs+rp*0.6,y:yP+4,t:'Pin '+c.pin.vl+' '+c.pin.ren+' · Ø'+cgF(c.pin.d)+' · ren '+(c.pin.kieu||'V')},{x:xs,y:Y(x0+cgN(c.pin.chon)*0.8),t:'Pin chôn '+cgF(c.pin.chon)+' (tổng '+cgF(cgN(c.pin.chon)+cgN(c.pin.tho))+')'},{x:xs+R(c.collar.d)*0.7,y:Y(sCC.x0+cgN(c.collar.h)/2),t:'Collar '+c.collar.vl+' Ø'+cgF(c.collar.d)+' × '+cgF(c.collar.h)}].concat(TB.LB);
+      var xv=x0+cgLoBac(t);   /* vai pin ở đáy lỗ bậc (Uniloc / ren cái có pilot) */
+      h+=PA?cgVePin(PA,xe,Y,kx,-1e9,x0,xv):cgPinVec(c,xe,Y,kx,-1e9,x0,xv);
+      if(cgN(c.collar.h)>0) h+=cgDai2(xs,Y(sCC.x0),Y(sCC.x1),R(sCC.d0),R(sCC.d1),cgMau1(c.collar.vl)[2],rp);
+      var TB=cgTrongCb(ds,c,xs,Y,kx,x0,ds.tong); h+=TB.h+cgVeLoBac(t,xs,Y,kx,-1e9,1e9);
+      h+=PA?cgVePin(PA,xs,Y,kx,-1e9,1e9,xv):cgPinVec(c,xs,Y,kx,-1e9,1e9,xv);
+      LB=[{x:xs+rp*0.6,y:yP+4,t:'Pin '+c.pin.vl+' '+c.pin.ren+' · Ø'+cgF(c.pin.d)+' · ren '+(c.pin.kieu||'V')},{x:xs,y:Y(x0+cgN(c.pin.chon)*0.8),t:'Pin chôn '+cgF(c.pin.chon)+' (tổng '+cgF(cgN(c.pin.chon)+cgN(c.pin.tho))+')'},(cgN(c.collar.h)>0?{x:xs+R(c.collar.d)*0.7,y:Y(sCC.x0+cgN(c.collar.h)/2),t:'Collar '+c.collar.vl+' Ø'+cgF(c.collar.d)+' × '+cgF(c.collar.h)}:null),(cgLoBac(t)?{x:xs+(cgN(t.ngon.insert.d)/2)*kx,y:Y(x0+cgLoBac(t)/2),t:'Lỗ bậc đón pilot Ø'+cgF(cgN(t.ngon.insert.d)+0.4)+' sâu '+cgF(cgLoBac(t))}:null)].concat(TB.LB);
       var e=ds.tong;
     } else {
     /* pin thò lên trên (cả ở hình ngoài) */
@@ -715,7 +728,7 @@ function cgCT(t,loai){
   h+=cgL(cx,top-16,cx,Y(b)+16,{d:'10 3 2 3',w:.5,c:'#6b7785'});
   if(loai==='A'){
     var sT=cgTim(ds,'tip'), sP=cgTim(ds,'pad'), sF=cgTim(ds,'ferrule'), xo=ds.xOng, tl=xo+cgN(n.ferrule.tenonL), w=cgN(n.ong.day);
-    h+=cgDai2(cx,Y(sT.x0),Y(sT.x1),R(sT.d0),R(sT.d1),cgMau1(sT.vl)[2])+cgDai2(cx,Y(sP.x0),Y(sP.x1),R(sP.d0),R(sP.d1),'#1d2126')+cgDai2(cx,Y(sF.x0),Y(sF.x1),R(sF.d0),R(sF.d1),'#f4f4f2');
+    h+=cgTipVom(cx,Y,sT,R(sT.d0),cgMau1(sT.vl)[2])+cgDai2(cx,Y(sP.x0),Y(sP.x1),R(sP.d0),R(sP.d1),'#1d2126')+cgDai2(cx,Y(sF.x0),Y(sF.x1),R(sF.d0),R(sF.d1),'#f4f4f2');
     h+=cgDai2(cx,Y(xo),Y(b),R(cgDTai(ds,xo)),R(cgDTai(ds,b)),cgMau1(n.ong.vl)[2],R(cgDTai(ds,xo))-w*sc,R(cgDTai(ds,b))-w*sc);
     h+=cgDai2(cx,Y(xo),Y(tl),R(n.ferrule.tenonD),R(n.ferrule.tenonD),'#f4f4f2');
     h+=cgDai2(cx,Y(xo),Y(tl),R(cgDTai(ds,xo))-w*sc,R(cgDTai(ds,tl))-w*sc,cgMau1(n.ong.loi)[2],R(n.ferrule.tenonD));
@@ -732,18 +745,19 @@ function cgCT(t,loai){
     h+=cgDai2(cx,Y(a),Y(xi),R(cgDTai(ds,a))-w2*sc,R(cgDTai(ds,xi))-w2*sc,cgMau1(n.ong.loi)[2]);
     h+=CN.h;
     h+=cgDai2(cx,Y(a),Y(xe2),R(cgDTai(ds,a)),R(cgDTai(ds,xe2)),cgMau1(n.ong.vl)[2],R(cgDTai(ds,a))-w2*sc,R(cgDTai(ds,xe2))-w2*sc);
-    h+=cgDai2(cx,Y(xj),Y(xj+cgN(c.collar.h)),R(c.collar.d),R(c.collar.d),cgMau1(c.collar.vl)[2],rp);
-    var TC=null; if(cgCb(c)){ TC=cgTrongCb(ds,c,cx,Y,sc,xj+cgN(c.collar.h),b); h+=TC.h; }
+    if(cgN(c.collar.h)>0) h+=cgDai2(cx,Y(xj),Y(xj+cgN(c.collar.h)),R(c.collar.d),R(c.collar.d),cgMau1(c.collar.vl)[2],rp);
+    var TC=null; if(cgCb(c)){ TC=cgTrongCb(ds,c,cx,Y,sc,xj+cgN(c.collar.h),b); h+=TC.h+cgVeLoBac(t,cx,Y,sc,a,b); }
     else h+=cgDai2(cx,Y(xj+cgN(c.collar.h)),Y(b),R(c.forearm.dDau),R(cgDTai(ds,b)),cgMau1(c.forearm.vl)[2],rp);
-    var PC=cgPinAnh(c), p0=xj-(PC?PC.T:cgN(c.pin.tho)), pe=Math.min(b,xj+cgN(c.pin.chon)); h+=PC?cgVePin(PC,cx,Y,sc,a,b,xj):cgPinVec(c,cx,Y,sc,a,b,xj);
+    var xv=xj+cgLoBac(t), PC=cgPinAnh(c), p0=xv-(PC?PC.T:cgN(c.pin.tho)), pe=Math.min(b,xv+cgN(c.pin.chon)); h+=PC?cgVePin(PC,cx,Y,sc,a,b,xv):cgPinVec(c,cx,Y,sc,a,b,xv);
+    if(CN.pl>0) h+=cgSeg2(cx,Y,sc,xj,xj+CN.pl,cgN(n.insert.d),cgN(c.pin.d)*0.92,cgMau1(n.insert.vl||'Đồng thau')[2]);   /* pilot ren cái vẽ lại trên lỗ bậc */
     var bu=cgN(c.pin.buoc)||3.175;
     var xD2=cx-R(n.collar.d)-20;
-    h+=cgKTDoc(xD2,Y(xi),Y(xj),'cổ '+(n.co&&n.co.vl||'POM')+' '+cgF(xj-xi),10)+(cgKim(n)?cgKTDoc(cx+R(cgDTai(ds,xi))+16,Y(CN.xr),Y(xj),'ren cái '+cgF(n.insert.l),10):'')+cgKTDoc(xD2+14,Y(xe2),Y(xj),cgF(n.collar.h),9)+cgKTDoc(xD2,Y(xj),Y(xj+cgN(c.collar.h)),cgF(c.collar.h),10)+cgKTDoc(xD2-26,Y(p0),Y(xj),'pin thò '+cgF(c.pin.tho),10);
+    h+=cgKTDoc(xD2,Y(xi),Y(xj),'cổ '+(n.co&&n.co.vl||'POM')+' '+cgF(xj-xi),10)+(cgKim(n)?cgKTDoc(cx+R(cgDTai(ds,xi))+16,Y(CN.xr),Y(xj),'ren cái '+cgF(n.insert.l),10):'')+cgKTDoc(xD2+14,Y(xe2),Y(xj),cgF(n.collar.h),9)+(cgN(c.collar.h)>0?cgKTDoc(xD2,Y(xj),Y(xj+cgN(c.collar.h)),cgF(c.collar.h),10):'')+cgKTDoc(xD2-26,Y(p0),Y(xv),'pin thò '+cgF(c.pin.tho),10);
     h+=cgKTNgang(cx,Y(a)-8,rj,'Ø'+cgF(n.ong.dJoint))+(cgKim(n)?cgKTNgang(cx,Y(CN.xr)-6,R(n.insert.d),'Ø'+cgF(n.insert.d)):'')+cgKTNgang(cx,Y(b)+12,R(cgDTai(ds,b)),'Ø'+cgF(cgDTai(ds,b)));
-    LB=[{x:cx+rj-w2*sc/2,y:Y(a+4),t:n.ong.vl+' · thành '+cgF(n.ong.day)},(xi-a>6?{x:cx,y:Y((a+xi)/2),t:'Lõi '+n.ong.loi}:null)].concat(CN.LB,[{x:cx+R(c.collar.d)*0.8,y:Y(xj+cgN(c.collar.h)/2),t:'Collar chuôi '+c.collar.vl},
+    LB=[{x:cx+rj-w2*sc/2,y:Y(a+4),t:n.ong.vl+' · thành '+cgF(n.ong.day)},(xi-a>6?{x:cx,y:Y((a+xi)/2),t:'Lõi '+n.ong.loi}:null)].concat(CN.LB,[(cgN(c.collar.h)>0?{x:cx+R(c.collar.d)*0.8,y:Y(xj+cgN(c.collar.h)/2),t:'Collar chuôi '+c.collar.vl}:null),(cgLoBac(t)?{x:cx+R(cgN(n.insert.d)),y:Y(xj+cgLoBac(t)/2),t:'Lỗ bậc đầu chuôi đón pilot · sâu '+cgF(cgLoBac(t))}:null),
       {x:cx+rp*0.5,y:Y(xj+cgN(c.collar.h)+6),t:'Pin '+c.pin.ren+' Ø'+cgF(c.pin.d)+' · bước '+cgF(c.pin.buoc)+' · ren '+(c.pin.kieu||'V')}].concat(TC?TC.LB:[{x:cx+R(c.forearm.dDau)*0.8,y:Y(b-6),t:'Forearm '+c.forearm.vl}]));
     if(TC&&cgN(c.khoiPin.l)>0) h+=cgKTDoc(xD2,Y(TC.m.xv),Y(Math.min(b,TC.m.xk)),'khối pin '+cgF(c.khoiPin.l),10)+cgKTNgang(cx,Y(Math.min(b,TC.m.xk))-4,R(c.khoiPin.d),'Ø'+cgF(c.khoiPin.d),10);
-    if(TC) h+=cgKTDoc(xD2-26,Y(xj),Y(pe),'pin chôn '+cgF(c.pin.chon),10);
+    if(TC) h+=cgKTDoc(xD2-26,Y(xv),Y(pe),'pin chôn '+cgF(c.pin.chon),10);
   } else if(loai==='B'){
     if(cgCb(c)){ var TBb=cgTrongCb(ds,c,cx,Y,sc,a,b); h+=TBb.h; LB=TBb.LB.filter(function(q){return /^Vỏ|^Lõi|^Khối/.test(q.t)}); }
     else { var pts=[],pts2=[]; for(var u=a;u<=b+1e-6;u+=(b-a)/40){ pts.push([cx-R(cgDTai(ds,u)),Y(u)]); pts2.push([cx+R(cgDTai(ds,u)),Y(u)]); } h+=cgP(pts.concat(pts2.reverse()),cgMau1(c.wrap.vl)[2],{w:.7}); }
