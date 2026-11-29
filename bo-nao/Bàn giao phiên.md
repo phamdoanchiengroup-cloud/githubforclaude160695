@@ -7,15 +7,11 @@ Chỉ giữ khoảng 2 tuần gần nhất (từ 16/11). Phần cũ hơn (15/11 
 
 
 
-## 29/11 – BÀN GIAO SANG PHIÊN MỚI: VIỆC 4 – BÁO CÁO BUỔI SÁNG QUA GMAIL (chủ dự án đã chốt, KHÔNG hỏi lại)
-Trạng thái: việc 1–3 xong + push (da50211, mục dưới). Chưa sửa code web.
-Chủ dự án chốt 29/11 (xem [[Quyết định – Đơn hàng]] mục "Báo cáo buổi sáng"):
-- **Nâng cấp email đơn hàng sẵn có** (không làm lịch Claude): `kpi-app/Code.gs` `EMAIL_DON_HANG_8H` → `dhGuiEmail_` (nguồn ở script vá, tìm `DH_EMAIL_HAM`, `dhCaiEmail_`, `batTatEmailDonHang`, `guiThuEmailDonHang`). Chủ dự án ĐANG nhận email này đúng Gmail mình (`Session.getEffectiveUser`) – giữ người nhận.
-- **Giờ 7h30, thứ 2 – thứ 7** (CN không gửi). Trigger hiện `atHour(8).everyDays(1)` → đổi `atHour(7).nearMinute(30)` + trong hàm bỏ qua Chủ nhật (theo giờ VN), và cài lại trigger cũ đã có trên máy chủ (xóa trigger cũ, tạo mới – vd. khi chạy `dhCaiEmail_` đổi cờ phiên bản).
-- **Nội dung = báo cáo đầy đủ gửi Giám đốc sản xuất** (bản PDF ở Đơn hàng › Báo cáo lãnh đạo, `dhBCPDF` / `dhBCPDFVe` trong `tests/quy-trinh/quy-trinh-web.html` – chạy ở trình duyệt). Dạng: **thân email** (tóm tắt điều hành + đơn trễ / sắp hạn, đọc nhanh trên điện thoại) **+ PDF đính kèm đầy đủ** như bản GĐSX, số chốt **đến hết hôm qua**. Cần dựng phần tạo HTML báo cáo ở máy chủ (dùng chung nguồn số với web, tránh lệch số) → PDF bằng `Utilities.newBlob(html,'text/html').getAs('application/pdf')`.
-- Tính năng lớn: hỏi chuyên gia (vd. `quan-ly-van-hanh` nội dung báo cáo), kiểm thử, rồi dặn chủ dự án bấm 2-CAP-NHAT.bat + bấm "Gửi thử" email trên web.
+## 29/11 – VIỆC 4 XONG: EMAIL 7h30 KÈM BÁO CÁO GĐSX (đã push, chờ 2-CAP-NHAT.bat)
+- Làm ngay trong phiên (chủ dự án không muốn chuyển phiên). Chi tiết + tên hàm: [[KPI Báo cáo tháng]] mục "Email buổi sáng 7h30". Quyết định: [[Quyết định – Đơn hàng]].
+- Chờ chủ dự án: 2-CAP-NHAT.bat → Gửi thử ngay → xem PDF có đẹp không (chưa đo được ở máy ảo), số có khớp web không.
 
-## 29/11 (phiên trước) – ĐÃ LÀM VIỆC 1, 2, 3
+## 29/11 – ĐÃ LÀM VIỆC 1, 2, 3
 - Việc 1 + 2: ghi vào CLAUDE.md (chuyển phiên trước khi bị tóm tắt; việc sửa được thì làm luôn, chỉ hỏi khi đổi dữ liệu thật / gửi ra ngoài / quyền – lương – điểm / 2 nghĩa) + [[Quyết định của chủ dự án]] mục Cách làm việc.
 - Việc 3: Quyết định chia 4 file trong `bo-nao/Quyết định/` (file gốc chỉ còn Cách làm việc + mục lục); Bàn giao phần 15/11 trở về trước → [[Bàn giao phiên – lưu trữ đến 15-11]]; Nhật ký chưa có mục nào cũ hơn 2 tuần (mục cũ nhất 17/11) nên giữ nguyên. Đã kiểm: không mất dòng nào, không liên kết hỏng, bản đồ đăng lại.
 

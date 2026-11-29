@@ -7725,7 +7725,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '28/11/2026 23:12';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '29/11/2026 07:26';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -10246,26 +10246,34 @@ var DH_EMAIL_HAM = 'EMAIL_DON_HANG_8H';
 function dhEmailTT_() { try { var p = PropertiesService.getScriptProperties(); return { bat: p.getProperty('DH_EMAIL_TAT') !== '1', lan: p.getProperty('DH_EMAIL_LAN') || '' }; } catch (e) { return { bat: true, lan: '' }; } }
 function dhCaiEmail_() {
   var p = PropertiesService.getScriptProperties();
-  if (p.getProperty('DH_EMAIL_TAT') === '1' || p.getProperty('DH_EMAIL_CAI') === '1') return;
-  if (!ScriptApp.getProjectTriggers().some(function(t) { return t.getHandlerFunction() === DH_EMAIL_HAM; }))
-    ScriptApp.newTrigger(DH_EMAIL_HAM).timeBased().atHour(8).everyDays(1).inTimezone(TZ_VN).create();
-  p.setProperty('DH_EMAIL_CAI', '1');
+  if (p.getProperty('DH_EMAIL_TAT') === '1' || p.getProperty('DH_EMAIL_CAI') === '730') return;
+  var L = LockService.getScriptLock(); if (!L.tryLock(10000)) return;   // 29/11: nhiều người mở web cùng lúc không cài 2 lịch
+  try {
+    if (p.getProperty('DH_EMAIL_TAT') === '1' || p.getProperty('DH_EMAIL_CAI') === '730') return;
+    ScriptApp.getProjectTriggers().forEach(function(t) { if (t.getHandlerFunction() === DH_EMAIL_HAM) ScriptApp.deleteTrigger(t); });   // 29/11: bỏ lịch 8h cũ
+    ScriptApp.newTrigger(DH_EMAIL_HAM).timeBased().atHour(7).nearMinute(30).everyDays(1).inTimezone(TZ_VN).create();   // 29/11 (chủ dự án): 7h30
+    p.setProperty('DH_EMAIL_CAI', '730');
+  } finally { L.releaseLock(); }
 }
 function batTatEmailDonHang(token, bat) {
   var q = qtQuyen_(token); if (q.loi) return q.loi;
   var p = PropertiesService.getScriptProperties();
   if (bat) { p.deleteProperty('DH_EMAIL_TAT'); p.deleteProperty('DH_EMAIL_CAI'); try { dhCaiEmail_(); } catch (e) { return sach_({ ok: false, msg: 'Không cài được lịch gửi: ' + (e && e.message || e) }); } }
   else { p.setProperty('DH_EMAIL_TAT', '1'); try { ScriptApp.getProjectTriggers().forEach(function(t) { if (t.getHandlerFunction() === DH_EMAIL_HAM) ScriptApp.deleteTrigger(t); }); } catch (e) {} }
-  ghiLog_(q.me, 'Email đơn hàng 8h', bat ? 'bật' : 'tắt', '', '');
-  return sach_({ ok: true, msg: bat ? 'Đã bật email 8h sáng thứ 2 – thứ 7.' : 'Đã tắt email 8h.', email: dhEmailTT_() });
+  ghiLog_(q.me, 'Email đơn hàng 7h30', bat ? 'bật' : 'tắt', '', '');
+  return sach_({ ok: true, msg: bat ? 'Đã bật email 7h30 sáng thứ 2 – thứ 7.' : 'Đã tắt email 7h30.', email: dhEmailTT_() });
 }
 function guiThuEmailDonHang(token) {
   var q = qtQuyen_(token); if (q.loi) return q.loi;
-  try { var to = dhGuiEmail_(true); return sach_({ ok: true, msg: 'Đã gửi thử tới ' + to + '.' }); }
+  try { dhCaiEmail_(); } catch (eC) {}   // 29/11: chuyển lịch 8h cũ sang 7h30
+  try { var to = dhGuiEmail_(true); return sach_({ ok: true, msg: 'Đã gửi thử tới ' + to + ' (kèm báo cáo đầy đủ PDF + HTML).' }); }
   catch (e) { return sach_({ ok: false, msg: 'Không gửi được: ' + (e && e.message || e) }); }
 }
 function EMAIL_DON_HANG_8H(e) {
   if (!noiBo_(e)) return chanWeb_('EMAIL_DON_HANG_8H');
+  var P = PropertiesService.getScriptProperties(), hnG = homNayVN_(), L = LockService.getScriptLock();   // 29/11: lỡ có 2 lịch cùng chạy thì chỉ 1 lần gửi
+  if (!L.tryLock(5000)) return;
+  try { if (P.getProperty('DH_EMAIL_GIU') === hnG || P.getProperty('DH_EMAIL_LAN') === hnG) return; P.setProperty('DH_EMAIL_GIU', hnG); } finally { L.releaseLock(); }
   try { dhGuiEmail_(false); } catch (x) { try { ghiLog_({ tk: 'HE_THONG', ten: 'Hệ thống' }, 'Email đơn hàng lỗi', String(x && x.message || x).slice(0, 200), '', ''); } catch (x2) {} }
 }
 function dhGuiEmail_(thu) {
@@ -10313,8 +10321,11 @@ function dhGuiEmail_(thu) {
     top.map(function(g) { return '<tr style="border-top:1px solid #e1e7e6"><td style="padding:5px 4px;font-weight:600">' + e(g.ma) + '</td><td>' + e(g.kenh) + (g.nguoiDat ? ' · ' + e(g.nguoiDat) : '') + '</td><td style="text-align:right">' + ng(g.dl) + '</td><td style="text-align:right;color:#b42a25">' + g.tre + ' ngày</td><td style="text-align:right;padding-right:4px;font-weight:600">' + so(g.thieu) + '</td></tr>'; }).join('') + '</table>' : '<div style="font-size:12.5px;color:#5b6670">Không có đơn trễ.</div>');
   try { var btpS = dhBTPDoc_(); h += dhHanChuanEmail_(d.don.map(function(o) { var x = {}; for (var k in o) x[k] = o[k]; var tc = plChuan_(o.ten); x.pl = pc[tc] || (pc[tc] = plPhanLoai_(o.ten, o.ghiChu, sua['K:' + tc])); dhP2Loai_(x); x.btp = dhBTP_(o.ten, x.pl, btpS).ds; return x; }), cs, e, so, thu); } catch (eHC) {}   // 14/11: hạn chuẩn bộ phận
   if (typeof dpEmail_ === 'function') h += dpEmail_(e, so);   // 08/11: điều phối (nút cổ chai, dòng chảy, sức khỏe dữ liệu)
-  h += '</div><div style="background:#f1f5f4;padding:10px 20px;font-size:11px;color:#5b6670;text-align:center">Gửi tự động 8h sáng thứ 2 – thứ 7 (trừ ngày lễ) · Sheet đọc lúc ' + e(d.luc) + ' · Đóng gói theo nhật ký KPI' + (url ? ' · <a href="' + e(url) + '" style="color:#0b7a73">Mở web KPI</a>' : '') + '<br>Tắt / bật ở web: Đơn hàng → Sản xuất → Công suất &amp; deadline → ⚙</div></div>';
-  MailApp.sendEmail({ to: to, subject: (thu ? '[Thử] ' : '') + 'Báo cáo sản xuất ' + ng(hn) + ' · ' + tre.length + ' đơn trễ · Đóng gói ' + (homQua ? so(dg[homQua]) : 0) + ' sp', htmlBody: h, name: 'Hệ thống KPI sản xuất' });
+  h += '</div><div style="background:#f1f5f4;padding:10px 20px;font-size:11px;color:#5b6670;text-align:center">Gửi tự động 7h30 sáng thứ 2 – thứ 7 (trừ ngày lễ) · Sheet đọc lúc ' + e(d.luc) + ' · Đóng gói theo nhật ký KPI' + (url ? ' · <a href="' + e(url) + '" style="color:#0b7a73">Mở web KPI</a>' : '') + '<br>Tắt / bật ở web: Đơn hàng → Sản xuất → Công suất &amp; deadline → ⚙</div></div>';
+  var dk = { tep: [], loi: '' }; try { dk = bcsDinhKem_(hn); } catch (eBC) { dk.loi = 'Không tạo được báo cáo đầy đủ: ' + (eBC && eBC.message || eBC); }   // 29/11
+  var ghiDK = dk.tep.length ? '<b>Báo cáo đầy đủ</b> (như bản gửi Giám đốc sản xuất, số chốt tới hết hôm qua): file PDF đính kèm; file .html mở bằng trình duyệt để xem / in đẹp nhất.' + (dk.giay != null ? ' <span style="color:#5b6670">(tạo trong ' + dk.giay + ' giây)</span>' : '') + (dk.loi ? ' <span style="color:#b42a25">' + e(dk.loi) + '</span>' : '') : '<span style="color:#b42a25">' + e(dk.loi) + '</span>';
+  h = h.replace('<div style="padding:16px 20px">', '<div style="padding:16px 20px"><div style="font-size:12.5px;background:#f1f5f4;border-left:3px solid #0b7a73;border-radius:6px;padding:8px 10px;margin:0 8px 6px">' + ghiDK + '</div>');
+  MailApp.sendEmail({ to: to, subject: (thu ? '[Thử] ' : '') + 'Báo cáo sản xuất ' + ng(hn) + ' · ' + tre.length + ' đơn trễ · Đóng gói ' + (homQua ? so(dg[homQua]) : 0) + ' sp', htmlBody: h, attachments: dk.tep, name: 'Hệ thống KPI sản xuất' });
   if (!thu) p.setProperty('DH_EMAIL_LAN', hn);
   return to;
 }
@@ -14597,4 +14608,83 @@ function dhNgayDoan_(ds) {
     var tot = null; a.forEach(function(z) { if (!tot || Math.abs(z[0] - k[1]) < Math.abs(tot[0] - k[1])) tot = z; });
     if (tot && Math.abs(tot[0] - k[1]) <= 2000) { o.ngayDat = tot[1]; o.ngayDoan = 1; }
   });
+}
+
+/* ===== 29/11 (chủ dự án): EMAIL BUỔI SÁNG 7h30 (thứ 2 – thứ 7) KÈM BÁO CÁO ĐẦY ĐỦ NHƯ BẢN GỬI GIÁM ĐỐC SẢN XUẤT =====
+   Thân email giữ bản tóm tắt cũ (dhGuiEmail_); đính kèm PDF + bản HTML của "Báo cáo lãnh đạo" (Đơn hàng › Báo cáo lãnh đạo › Mở bản PDF).
+   Để số KHỚP web: máy chủ chạy lại ĐÚNG mã báo cáo của web (mảnh QuyTrinh.html: dhBC / dhBCPDFVe) trên đúng dữ liệu
+   các hàm web đang gọi (layDonHangXuong, layDonHoanThien, layDongGoiNgay, layThayDoiDon) – không viết lại công thức. */
+function bcsPhienChu_() {
+  var tk = doc_('TaiKhoan').filter(function(x) { return String(x.VaiTro).trim() === 'OWNER' && String(x.TrangThai).trim() === 'Đang dùng'; })[0];
+  if (!tk) throw new Error('Không thấy tài khoản chủ sở hữu đang dùng.');
+  var t = taoPhien_(tk), o = JSON.parse(docChuoiPhien_(t));   // phiên tạm của máy chủ, xóa ngay sau khi đọc xong
+  o.hanDen = new Date().getTime() + 600000; var s = JSON.stringify(o);   // lỡ bị ngắt giữa chừng: phiên tự hết hạn sau 10 phút
+  try { CacheService.getScriptCache().put('P_' + t, s, 600); } catch (e) {}
+  try { PropertiesService.getScriptProperties().setProperty('P_' + t, s); } catch (e) {}
+  return t;
+}
+function bcsXoaPhien_(t) {
+  try { CacheService.getScriptCache().remove('P_' + t); } catch (e) {}
+  try { PropertiesService.getScriptProperties().deleteProperty('P_' + t); } catch (e) {}
+}
+/* Dữ liệu y như trình duyệt nhận (qua JSON) khi bấm "Mở bản PDF" */
+function bcsDuLieu_() {
+  var t = bcsPhienChu_(), j = function(x) { return x == null ? x : JSON.parse(JSON.stringify(x)); }, r = {};
+  try {
+    r.don = j(layDonHangXuong(t, false));
+    if (!r.don || !r.don.ok) throw new Error((r.don && r.don.msg) || 'Không đọc được Sheet đơn hàng.');
+    r.ht = j(layDonHoanThien(t, false));
+    r.dg = j(layDongGoiNgay(t, 200));
+    try { r.td = j(layThayDoiDon(t)); } catch (e) { r.td = null; }
+  } finally { bcsXoaPhien_(t); }
+  return r;
+}
+/* Chạy mã báo cáo của web trong vùng riêng (không có trình duyệt) -> chuỗi HTML báo cáo */
+function bcsVeBaoCao_(R, src) {
+  src = src || HtmlService.createHtmlOutputFromFile('QuyTrinh').getContent();
+  var a = src.indexOf('<script>'), b = src.lastIndexOf('</script>');
+  if (a < 0 || b < a) throw new Error('Không đọc được mã báo cáo (QuyTrinh).');
+  var js = src.slice(a + 8, b), out = [];
+  var rong = function() { return null; }, el = function() {
+    var o = { style: { setProperty: rong }, classList: { add: rong, remove: rong, toggle: rong, contains: function() { return false; } }, dataset: {},
+      appendChild: function(x) { return x; }, insertBefore: function(x) { return x; }, removeChild: rong, remove: rong, setAttribute: rong, getAttribute: rong,
+      addEventListener: rong, removeEventListener: rong, querySelector: rong, querySelectorAll: function() { return []; }, closest: rong,
+      getBoundingClientRect: function() { return { top: 0, left: 0, width: 0, height: 0 }; } };
+    return o; };
+  var doc = el(); doc.getElementById = rong; doc.createElement = el; doc.createTextNode = el; doc.body = el(); doc.head = el(); doc.documentElement = el();
+  var E = { document: doc, localStorage: { getItem: rong, setItem: rong, removeItem: rong }, navigator: { userAgent: '' }, location: { href: '' },
+    setTimeout: rong, clearTimeout: rong, setInterval: rong, clearInterval: rong, requestAnimationFrame: rong,
+    matchMedia: function() { return { matches: false, addEventListener: rong, addListener: rong }; },
+    esc: function(s) { return String(s == null ? '' : s).replace(/[&<>"'`]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]; }); },
+    toast: rong, call: rong, ME: { laOwner: true } };
+  E.window = E;
+  var ten = Object.keys(E);
+  var chay = new Function(ten.join(','), js + '\n;return function(R, w) {' +
+    ' DH = R.don; dhHanMoi_(R.don); DH.dongMap = {}; ((R.don.nhan || {}).dong || []).forEach(function(d) { DH.dongMap[d[0]] = d; });' +
+    ' dhHTMo(R.ht); if (R.ht && R.ht.ok) DHHT = R.ht;' +
+    ' if (R.dg && R.dg.ok) DHDG = R.dg;' +
+    ' DHTD = (R.td && R.td.ok) ? R.td : null;' +
+    ' dhBCPDFVe(w); };');
+  var ve = chay.apply(null, ten.map(function(k) { return E[k]; }));
+  ve(R, { document: { open: rong, close: rong, write: function(s) { out.push(s); } } });
+  var h = out.join('');
+  if (h.length < 2000) throw new Error('Báo cáo tạo ra rỗng.');
+  /* bản gửi đi: bỏ dải "sửa trước khi in" và ô sửa tay của bản web */
+  return h.replace(/ contenteditable(="[^"]*")?/g, '');
+}
+/* Trình chuyển PDF của Apps Script không hiểu grid / flex: thêm CSS dự phòng cho bản PDF (bản HTML giữ nguyên) */
+var BCS_CSS_PDF = '<style>.cu{display:none!important}' +
+  '.so,.nx,.qd,.xg,.hai{display:block!important}.so>div,.qd>div{display:inline-block!important;width:31%!important;margin:0 1% 6px 0;vertical-align:top}' +
+  '.nx>div,.hai>div{display:inline-block!important;width:48%!important;margin:0 1% 6px 0;vertical-align:top}.xg>div{display:inline-block!important;width:31%!important;margin:0 1% 6px 0;vertical-align:top}' +
+  '.hb .r{display:block!important;margin:2px 0}.hb .r>span{display:inline-block;vertical-align:middle}.hb .r>span:first-child{width:36%}.hb .bar{width:38%}.hb .r>span.s{width:24%}' +
+  '.hb .bar>span{display:block!important;white-space:nowrap;font-size:0}.hb .bar i{display:inline-block!important}' +
+  '.cot,.cot2{display:block!important;white-space:nowrap;font-size:0}.cot>div,.cot2>div{display:inline-block!important;vertical-align:bottom}</style>';
+function bcsDinhKem_(hn) {
+  var t0 = new Date().getTime();
+  var h = bcsVeBaoCao_(bcsDuLieu_()).replace('</style>', '.cu{display:none!important}</style>'), ten = 'Bao-cao-san-xuat-' + hn, kq = { tep: [], loi: '' };
+  try { kq.tep.push(HtmlService.createHtmlOutput(h.replace('</style>', '</style>' + BCS_CSS_PDF)).getAs('application/pdf').setName(ten + '.pdf')); }
+  catch (e) { kq.loi = 'Không tạo được PDF: ' + (e && e.message || e); }
+  kq.tep.push(Utilities.newBlob(h, 'text/html', ten + '.html'));
+  kq.giay = Math.round((new Date().getTime() - t0) / 1000);   // thời gian tạo báo cáo (theo dõi giới hạn 6 phút)
+  return kq;
 }

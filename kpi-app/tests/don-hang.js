@@ -242,16 +242,24 @@ console.log('\n4h. Đơn hoàn thiện đọc trực tiếp tab HT + Đóng gói
   ok(dg.ok && ma.length > 0 && Object.keys(dg.ngay).length > 10 && Object.values(dg.ngay).every(v => v > 0), 'Đóng gói theo ngày từ nhật ký KPI (bước xuất Đóng gói: ' + ma.length + ' mã công đoạn, ' + Object.keys(dg.ngay).length + ' ngày)', [ma, Object.keys(dg.ngay).length]);
   const cs = c.dhCongSuat_(); ok(cs.nghi.some(n => n[0] === '2026-09-01' && /lịch KPI/.test(n[1])), 'ngày nghỉ lấy thêm từ bảng NgayLe của web KPI (01/09/2026)'); }
 
-console.log('\n4i. Email báo cáo 8h (chỉ chủ sở hữu) (07/11)');
+console.log('\n4i. Email báo cáo 7h30 (chỉ chủ sở hữu) (07/11; 29/11: 7h30 + đính kèm báo cáo GĐSX)');
 { c.__mail = []; let r = c.__goi('guiThuEmailDonHang', Tadm); ok(!r.ok, 'ban điều hành không gửi thử được');
+  const __phTruoc = new Set(Object.keys(c.PropertiesService.getScriptProperties().getProperties()).filter(k => k.indexOf('P_') === 0));
   r = c.__goi('guiThuEmailDonHang', Town); const m = c.__mail[0] || {};
   ok(r.ok && c.__mail.length === 1 && /^\[Thử\]/.test(m.subject) && /8 ĐƠN TRỌNG ĐIỂM/.test(m.htmlBody) && /THEO KÊNH/.test(m.htmlBody) && /POD – Ecomstone/.test(m.htmlBody), 'gửi thử: tiêu đề [Thử], có 6 số, theo kênh (đủ 8 kênh), 8 đơn trọng điểm', [r.msg, m.subject]);
+  { const tep = m.attachments || [], pdf = tep.find(t => t.__type === 'application/pdf'), ht = tep.find(t => /\.html$/.test((t.getName && t.getName()) || t.__ten || t.ten || ''));
+    const hb = ht ? String(ht.__html || (ht.getDataAsString ? ht.getDataAsString() : '')) : '';
+    ok(pdf && /^Bao-cao-san-xuat-\d{4}-\d\d-\d\d\.pdf$/.test(pdf.getName()) && ht && /Định nghĩa/.test(hb) && !/ contenteditable[=">]/.test(hb) && /\.cu\{display:none/.test(hb) && /Báo cáo đầy đủ/.test(m.htmlBody) && /7h30/.test(m.htmlBody),
+      '29/11: email kèm PDF + HTML báo cáo đầy đủ (bản GĐSX), thân email báo có file, chân ghi 7h30', [[/Định nghĩa/.test(hb), / contenteditable[=">]/.test(hb), /Báo cáo đầy đủ/.test(m.htmlBody), /7h30/.test(m.htmlBody)], tep.map(t => (t.getName && t.getName()) || t.__ten), hb.length, (m.htmlBody.match(/Không tạo được[^<]*/) || [''])[0]]);
+    ok(!Object.keys(c.PropertiesService.getScriptProperties().getProperties()).some(k => k.indexOf('P_') === 0 && !__phTruoc.has(k)), '29/11: phiên tạm của máy chủ đã xóa sau khi tạo báo cáo'); }
+  { c.__trigger = [{ id: 'cu8h', ham: 'EMAIL_DON_HANG_8H' }]; c.__lich = []; c.__goi('batTatEmailDonHang', Town, true);
+    ok(!c.__trigger.some(t => t.id === 'cu8h') && c.__lich.length === 1 && c.__lich[0].gio === 7 && c.__lich[0].phut === 30, '29/11: bật email → xóa lịch 8h cũ, cài lịch 7h30', c.__lich); }
   if (process.env.MAIL_OUT) fs.writeFileSync(process.env.MAIL_OUT, '<meta charset="utf-8">' + (m.htmlBody || ''));
   r = c.__goi('batTatEmailDonHang', Town, false); ok(r.ok && r.email.bat === false, 'tắt email');
   r = c.__goi('batTatEmailDonHang', Town, true); ok(r.ok && r.email.bat === true, 'bật lại email');
   c.__trigger = [{ id: 'tEmail', ham: 'EMAIL_DON_HANG_8H' }]; c.__mail = [];
   c.EMAIL_DON_HANG_8H({ triggerUid: 'tEmail' }); const n1 = c.__mail.length; c.EMAIL_DON_HANG_8H({ triggerUid: 'tEmail' });
-  ok(c.__mail.length === n1 && n1 <= 1, 'trigger 8h: mỗi ngày gửi tối đa 1 lần (chủ nhật / ngày lễ không gửi)', [n1, c.__mail.length]);
+  ok(c.__mail.length === n1 && n1 <= 1, 'trigger 7h30: mỗi ngày gửi tối đa 1 lần (chủ nhật / ngày lễ không gửi)', [n1, c.__mail.length]);
   ok(!(c.EMAIL_DON_HANG_8H({}) || {}).ok || c.__mail.length === n1, 'gọi không qua trigger: bị chặn'); }
 
 if (process.env.DH) {

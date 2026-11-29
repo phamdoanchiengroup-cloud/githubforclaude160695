@@ -138,7 +138,7 @@ function tao(fileCode, duLieu, gioHienTai) {
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256', MD5: 'md5' }, Charset: { UTF_8: 'utf8' },
       computeDigest: (a, s) => Array.from(crypto.createHash(a).update(s, 'utf8').digest()).map(b => (b > 127 ? b - 256 : b)),
-      newBlob: (d, type) => { const buf = typeof d === 'string' ? Buffer.from(d, 'utf8') : Buffer.from(d.map(b => b & 255)); return blob(buf); },
+      newBlob: (d, type, ten) => { const buf = typeof d === 'string' ? Buffer.from(d, 'utf8') : Buffer.from(d.map(b => b & 255)), b = blob(buf); b.__type = type; b.__ten = ten || ''; b.getName = () => b.__ten; b.setName = n => { b.__ten = n; return b; }; return b; },
       gzip: b => blob(zlib.gzipSync(b.__buf)),
       ungzip: b => blob(zlib.gunzipSync(b.__buf)),
       base64Encode: x => Buffer.from(Array.isArray(x) ? x.map(b => b & 255) : x).toString('base64'),
@@ -176,7 +176,7 @@ function tao(fileCode, duLieu, gioHienTai) {
       createHtmlOutput: html => ({ getContent: () => html, getAs: type => { const b = blob(Buffer.from(html, 'utf8')); b.__html = html; b.__type = type; b.__ten = ''; b.setName = n => { b.__ten = n; return b; }; b.getName = () => b.__ten; return b; } }) },
     MailApp: { sendEmail: o => { (ctx.__mail = ctx.__mail || []).push(o); }, getRemainingDailyQuota: () => 100 },
     // ctx.__trigger: danh sách trigger đã cài [{id, ham}]
-    ScriptApp: { getProjectTriggers: () => (ctx.__trigger || []).map(t => ({ getUniqueId: () => t.id, getHandlerFunction: () => t.ham })), deleteTrigger() {}, newTrigger: (ham) => { const b = { forSpreadsheet: () => b, onEdit: () => b, onChange: () => b, timeBased: () => b, atHour: () => b, everyDays: () => b, everyMinutes: () => b, everyHours: () => b, onMonthDay: () => b, inTimezone: () => b, create: () => b }; return b; } },
+    ScriptApp: { getProjectTriggers: () => (ctx.__trigger || []).map(t => ({ getUniqueId: () => t.id, getHandlerFunction: () => t.ham, __t: t })), deleteTrigger(x) { if (x && x.__t) ctx.__trigger = (ctx.__trigger || []).filter(t => t !== x.__t); }, newTrigger: (ham) => { const b = { forSpreadsheet: () => b, onEdit: () => b, onChange: () => b, timeBased: () => b, atHour: h => { b.__gio = h; return b; }, nearMinute: m => { b.__phut = m; return b; }, everyDays: () => b, everyMinutes: () => b, everyHours: () => b, onMonthDay: () => b, inTimezone: () => b, create: () => { (ctx.__lich = ctx.__lich || []).push({ ham, gio: b.__gio, phut: b.__phut }); return b; } }; return b; } },
     DriveApp: (() => {   // Drive giả: thư mục + tệp trong bộ nhớ
       const thuMuc = [];
       const it = a => { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; };
