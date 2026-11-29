@@ -92,7 +92,7 @@ function tiChen(){
       var ds=(TI.d.khen||[]).filter(function(k){return k.toi});
       if(!ds.length)return;
       var d2=document.createElement('div'); d2.id='tiKhen';
-      d2.innerHTML='<b>👏 Bạn được khen</b>'+ds.slice(0,3).map(function(k){return '<div style="margin-top:4px">'+tiE(k.ly)+' <span style="color:var(--ink3);font-size:12px">– '+tiE(k.ai)+', '+tiNg(k.luc)+'</span></div>'}).join('');
+      d2.innerHTML='<b>👏 Bạn được khen</b>'+ds.slice(0,3).map(function(k){return '<div style="margin-top:4px">'+tiE(k.ly)+' <span style="color:var(--ink3);font-size:12px">– '+tiE(k.ai)+', '+tiE(tiNg(k.luc))+'</span></div>'}).join('');
       var r2=mm.querySelector(':scope > .ptitle'); if(r2) r2.insertAdjacentElement('afterend',d2); else mm.insertBefore(d2,mm.firstChild);
       var kk='ti_khen_'+ds[0].luc; if(!tiLS(kk)){tiLS(kk,'1');tiPhaoGiay(60)}
     });
@@ -115,15 +115,15 @@ function tiVeKhoi(){
     h+='<details class="card"'+(xs.some(function(z){return z.phaKL})?' open':'')+'><summary>🔥 Chuỗi ngày đạt & kỷ lục <span class="ti-nho">'+(top&&top.chuoi?tiE(top.ten.replace(/^Xưởng /,''))+' '+top.chuoi+' ngày liền':'tính tới '+tiNg(C.den))+'</span></summary>'+
       '<div class="ti-nho" style="margin-top:6px">Ngày đạt = sản lượng bước xuất ≥ trung bình 30 ngày làm trước đó của chính xưởng. Kỷ lục = ngày cao nhất 120 ngày.</div><div class="ti-luoi">'+
       xs.map(function(z){return '<div><b>'+tiE(z.ten.replace(/^Xưởng /,''))+'</b>'+tiNg(z.hqN)+': '+tiSo(z.hq)+' sp <span class="ti-nho">(TB '+tiSo(z.tb30)+')</span><br><span class="ti-lua">🔥 '+z.chuoi+' ngày</span> · dài nhất '+z.dai+
-        '<br><span class="ti-cup">🏆 '+tiSo(z.kl)+'</span> <span class="ti-nho">'+tiNg(z.klN)+'</span>'+(z.phaKL?'<br><span class="ti-huy">🎉 Vừa phá kỷ lục</span>':'')+tiHuy(z.chuoi)+'</div>'}).join('')+'</div></details>';
+        '<br><span class="ti-cup">🏆 '+tiSo(z.kl)+'</span> <span class="ti-nho">'+tiE(tiNg(z.klN))+'</span>'+(z.phaKL?'<br><span class="ti-huy">🎉 Vừa phá kỷ lục</span>':'')+tiHuy(z.chuoi)+'</div>'}).join('')+'</div></details>';
   } else if(C.loi) h+='<div class="ti-nho">Chưa tính được chuỗi ngày đạt: '+tiE(C.loi)+'</div>';
   var gc=D_.giaoCa||[], moi={}; gc.forEach(function(r){if(!moi[r.x])moi[r.x]=r});
   var gcs=Object.keys(moi).map(function(k){return moi[k]});
   h+='<details class="card"'+(gcs.some(function(r){return String(r.luc).slice(0,10)>=D_.hn&&r.vd})?' open':'')+'><summary>📝 Giao ca <span class="ti-nho">'+(gcs.length?'mới nhất '+gcs.length+' xưởng':'chưa ai ghi 7 ngày qua')+'</span> <span class="ti-chip" onclick="event.preventDefault();tiGiaoCa()">+ Ghi</span></summary><div class="ti-ds">'+
-    (gcs.length?gcs.map(function(r){return '<div><b>'+tiE(r.tx)+'</b> <span class="ti-nho">'+tiE(r.ai)+' · '+tiNg(r.luc)+' '+String(r.luc).slice(11,16)+'</span>'+(r.vd?'<br>⚠️ '+tiE(r.vd):'')+(r.vdo?'<br>⏳ '+tiE(r.vdo):'')+(r.can?'<br>➡️ '+tiE(r.can):'')+'</div>'}).join(''):'<div class="ti-nho">Cuối ca ghi 3 dòng: vấn đề · việc dở · cần ca sau làm.</div>')+'</div></details>';
+    (gcs.length?gcs.map(function(r){return '<div><b>'+tiE(r.tx)+'</b> <span class="ti-nho">'+tiE(r.ai)+' · '+tiE(tiNg(r.luc)+' '+String(r.luc).slice(11,16))+'</span>'+(r.vd?'<br>⚠️ '+tiE(r.vd):'')+(r.vdo?'<br>⏳ '+tiE(r.vdo):'')+(r.can?'<br>➡️ '+tiE(r.can):'')+'</div>'}).join(''):'<div class="ti-nho">Cuối ca ghi 3 dòng: vấn đề · việc dở · cần ca sau làm.</div>')+'</div></details>';
   var kh=D_.khen||[];
   h+='<details class="card"><summary>👏 Lời khen <span class="ti-nho">'+kh.length+' lời trong 30 ngày</span> <span class="ti-chip" onclick="event.preventDefault();tiKhenHop()">+ Khen</span></summary><div class="ti-ds">'+
-    (kh.length?kh.slice(0,8).map(function(k){return '<div><b>'+tiE(k.ten)+'</b> <span class="ti-nho">'+tiE(k.tx)+'</span><br>'+tiE(k.ly)+' <span class="ti-nho">– '+tiE(k.ai)+', '+tiNg(k.luc)+'</span></div>'}).join(''):'<div class="ti-nho">Khen tại chỗ khi ai làm tốt – lời khen hiện trên web của người đó (không cộng điểm KPI).</div>')+'</div></details>';
+    (kh.length?kh.slice(0,8).map(function(k){return '<div><b>'+tiE(k.ten)+'</b> <span class="ti-nho">'+tiE(k.tx)+'</span><br>'+tiE(k.ly)+' <span class="ti-nho">– '+tiE(k.ai)+', '+tiE(tiNg(k.luc))+'</span></div>'}).join(''):'<div class="ti-nho">Khen tại chỗ khi ai làm tốt – lời khen hiện trên web của người đó (không cộng điểm KPI).</div>')+'</div></details>';
   return h;
 }
 function tiHuy(n){var m=[[30,'🥇 30 ngày'],[20,'🥈 20 ngày'],[10,'🥉 10 ngày'],[5,'⭐ 5 ngày']].filter(function(x){return n>=x[0]})[0];return m?'<br><span class="ti-huy">'+m[1]+'</span>':''}
@@ -324,7 +324,7 @@ function tiBaoViec(bat){ if(bat&&!confirm('Bật email báo việc cần quyết
   document.addEventListener('touchstart',function(e){ if(window.tabHienTai!=='duyetsl')return; tr=e.target.closest&&e.target.closest('#main tr'); if(!tr||e.target.closest('input,button,select'))return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
   document.addEventListener('touchend',function(e){ if(!tr||window.tabHienTai!=='duyetsl')return; var dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0, t=tr; tr=null;
     if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;
-    var r=t, ck=null; for(var i=0;i<40&&r;i++){ck=r.querySelector('.sl-tick');if(ck)break;r=r.nextElementSibling}
+    var ck=t.querySelector('.sl-tick'); if(!ck&&t.querySelector('input[id^="slr_"]')){var r=t.nextElementSibling;for(var i=0;i<40&&r&&!ck;i++){ck=r.querySelector('.sl-tick');if(!ck&&!r.querySelector('input[id^="slr_"]'))break;r=r.nextElementSibling}}   /* chỉ dòng sản lượng → ô chọn của chính người đó */
     if(!ck)return; ck.checked=dx>0; try{slTick()}catch(x){}
     t.classList.add(dx>0?'ti-vuot':'ti-vuot-bo'); setTimeout(function(){t.classList.remove('ti-vuot','ti-vuot-bo')},500);
     if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){} },{passive:true});

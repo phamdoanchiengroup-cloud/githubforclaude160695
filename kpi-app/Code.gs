@@ -7725,7 +7725,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '29/11/2026 07:55';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '29/11/2026 08:00';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -14704,6 +14704,7 @@ function tiSheet_(ten, cot) {
   return sh;
 }
 function tiChu_(v, n) { v = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim(); if (/^[=+\-@]/.test(v)) v = "'" + v; return v.slice(0, n || 300); }   // chặn công thức khi ghi Sheet
+function tiNgay_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ_VN, 'yyyy-MM-dd HH:mm') : String(v == null ? '' : v); }   // Sheet có thể tự đổi chữ thành ngày
 function tiGio_() { return Utilities.formatDate(new Date(), TZ_VN, 'yyyy-MM-dd HH:mm'); }
 function tiMe_(token) { var me = docPhien_(token); return me ? { me: me } : { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) }; }
 function tiQuanLy_(me) { return me.vaiTro === 'ADMIN' || me.vaiTro === 'TP'; }
@@ -14723,7 +14724,7 @@ function tiGhiGiaoCa(token, p) {
   var q = tiMe_(token); if (q.loi) return q.loi; var me = q.me; p = p || {};
   if (!tiQuanLy_(me)) return sach_({ ok: false, msg: 'Chỉ trưởng / phó phòng và ban điều hành ghi giao ca.' });
   var x = me.vaiTro === 'TP' ? String(me.xuong || '') : tiChu_(p.xuong, 20);
-  if (!x) return sach_({ ok: false, msg: 'Chọn xưởng.' });
+  if (!x || !docAnToan_('PhongBan').some(function(r) { return String(r.MaXuong) === x; })) return sach_({ ok: false, msg: 'Chọn xưởng.' });
   var vd = tiChu_(p.vanDe), vdo = tiChu_(p.viecDo), can = tiChu_(p.canCaSau);
   if (!vd && !vdo && !can) return sach_({ ok: false, msg: 'Ghi ít nhất 1 dòng.' });
   var l = LockService.getScriptLock(); l.waitLock(20000);
@@ -14787,12 +14788,12 @@ function tiTuan_(ngay, v) {
 
 /* ---------- Đọc 1 lần cho Tổng quan / Việc hôm nay / TV ---------- */
 function layTienIch(token, tv) {
-  var q = tiMe_(token); if (q.loi) return q.loi; var me = q.me, hn = homNayVN_(), ql = tiQuanLy_(me);
+  var q = tiMe_(token); if (q.loi) return q.loi; var me = q.me, hn = homNayVN_(), ql = tiQuanLy_(me); tv = !!tv && ql;   // TV chỉ cho quản lý
   var o = { ok: true, hn: hn, ghim: tiGhimDoc_(me.tk), baoViec: me.laOwner ? PropertiesService.getScriptProperties().getProperty('TI_BAO_VIEC') === '1' : null };
   var tu7 = congNgay_(hn, -7), tu31 = congNgay_(hn, -31), xm = String(me.xuong || '');
-  var thay = function(r) { return ql ? (me.vaiTro === 'ADMIN' || String(r.MaXuong) === xm) : String(r.MaNV) === String(me.maNV) || String(r.MaXuong) === xm; };
-  o.khen = docAnToan_('LoiKhen').filter(function(r) { return String(r.Ngay) >= tu31 && thay(r); }).map(function(r) { return { luc: String(r.Luc), ai: r.NguoiKhen, ma: String(r.MaNV), ten: r.HoTen, x: String(r.MaXuong), tx: tenXuong_(r.MaXuong), ly: r.LyDo, toi: String(r.MaNV) === String(me.maNV) }; }).reverse().slice(0, 60);
-  if (ql || tv) o.giaoCa = docAnToan_('GiaoCa').filter(function(r) { return String(r.Ngay) >= tu7 && (me.vaiTro === 'ADMIN' || String(r.MaXuong) === xm); }).map(function(r) { return { luc: String(r.Luc), x: String(r.MaXuong), tx: tenXuong_(r.MaXuong), ai: r.NguoiGhi, vd: r.VanDe, vdo: r.ViecDo, can: r.CanCaSau }; }).reverse().slice(0, 40);
+  var thay = function(r) { return ql ? (me.vaiTro === 'ADMIN' || String(r.MaXuong) === xm) : String(r.MaNV) === String(me.maNV); };   // CN chỉ thấy lời khen của chính mình
+  o.khen = docAnToan_('LoiKhen').filter(function(r) { return tiNgay_(r.Ngay).slice(0, 10) >= tu31 && thay(r); }).map(function(r) { return { luc: tiNgay_(r.Luc), ai: r.NguoiKhen, ma: String(r.MaNV), ten: r.HoTen, x: String(r.MaXuong), tx: tenXuong_(r.MaXuong), ly: r.LyDo, toi: String(r.MaNV) === String(me.maNV) }; }).reverse().slice(0, 60);
+  if (ql || tv) o.giaoCa = docAnToan_('GiaoCa').filter(function(r) { return tiNgay_(r.Ngay).slice(0, 10) >= tu7 && (me.vaiTro === 'ADMIN' || String(r.MaXuong) === xm); }).map(function(r) { return { luc: tiNgay_(r.Luc), x: String(r.MaXuong), tx: tenXuong_(r.MaXuong), ai: r.NguoiGhi, vd: r.VanDe, vdo: r.ViecDo, can: r.CanCaSau }; }).reverse().slice(0, 40);
   if (ql || tv) { try { var C = tiChuoi_(); o.chuoi = { den: C.den, x: Object.keys(C.x).filter(function(X) { return me.vaiTro === 'ADMIN' || tv || X === xm; }).map(function(X) { var z = C.x[X]; z.ma = X; return z; }) }; } catch (e) { o.chuoi = { loi: String(e && e.message || e) }; } }
   if (me.vaiTro === 'ADMIN' || tv) { try { o.homQua = tiHomQua_(o.chuoi); } catch (e2) { o.homQua = null; } }
   return sach_(o);
@@ -14806,8 +14807,8 @@ function tiHomQua_(chuoi) {
   var dai = x.slice().sort(function(a, b) { return b.chuoi - a.chuoi; })[0]; if (dai && dai.chuoi >= 3) cau.push(dai.ten.replace(/^Xưởng /, '') + ' đang có chuỗi ' + dai.chuoi + ' ngày liền đạt.');
   try { var d = dhDocDon_(false), tre = {}, thieu = 0; d.don.forEach(function(o) { if (o.dung || !(o.thieu > 0) || !o.dl || o.dl >= hn) return; tre[o.maDon + '|' + o.tab] = 1; thieu += o.thieu; });
     var n = Object.keys(tre).length; cau.push(n ? n + ' đơn đang trễ hạn, còn thiếu ' + thieu + ' sản phẩm.' : 'Không có đơn trễ hạn.'); } catch (e) {}
-  var hq = congNgay_(hn, -1), kh = docAnToan_('LoiKhen').filter(function(r) { return String(r.Ngay) === hq; }).length; if (kh) cau.push('Hôm qua có ' + kh + ' lời khen.');
-  var gc = docAnToan_('GiaoCa').filter(function(r) { return String(r.Ngay) === hq && String(r.VanDe || '').trim(); }); if (gc.length) cau.push(gc.length + ' xưởng ghi vấn đề khi giao ca: ' + gc.map(function(r) { return tenXuong_(r.MaXuong).replace(/^Xưởng /, ''); }).join(', ') + '.');
+  var hq = congNgay_(hn, -1), kh = docAnToan_('LoiKhen').filter(function(r) { return tiNgay_(r.Ngay).slice(0, 10) === hq; }).length; if (kh) cau.push('Hôm qua có ' + kh + ' lời khen.');
+  var gc = docAnToan_('GiaoCa').filter(function(r) { return tiNgay_(r.Ngay).slice(0, 10) === hq && String(r.VanDe || '').trim(); }); if (gc.length) cau.push(gc.length + ' xưởng ghi vấn đề khi giao ca: ' + gc.map(function(r) { return tenXuong_(r.MaXuong).replace(/^Xưởng /, ''); }).join(', ') + '.');
   return cau;
 }
 
@@ -14822,6 +14823,7 @@ function layTraLoi(token, cau) {
   var X = null; DH_XUONG_TT.forEach(function(m) { var t = tiBoDau_(tenXuong_(m)).replace(/^xuong /, ''); if (!X && t && c.indexOf(t) >= 0) X = m; });
   if (!X && /dong goi/.test(c)) X = 'DG';
   if (X && /san luong|lam duoc|bao nhieu|ra|dong goi|ky luc|chuoi/.test(c)) {
+    if (q.me.vaiTro === 'TP' && X !== String(q.me.xuong || '')) return sach_({ ok: true, tl: ['Trưởng / phó phòng xem sản lượng xưởng mình ở Tổng quan.'] });
     var C = tiChuoi_(), z = C.x[X]; if (!z) return sach_({ ok: true, tl: ['Chưa có số sản lượng của ' + tenXuong_(X) + '.'] });
     return sach_({ ok: true, tl: [z.ten + ' ngày ' + ng(z.hqN) + ': ' + so(z.hq) + ' sp (TB 30 ngày ' + so(z.tb30) + ').', 'Tuần trước (' + ng(z.tuan.tu) + '–' + ng(z.tuan.den) + '): ' + so(z.tuan.nay) + ' sp, tuần trước nữa ' + so(z.tuan.truoc) + ' sp.', 'Chuỗi ngày đạt: ' + z.chuoi + ' ngày · kỷ lục 120 ngày: ' + so(z.kl) + ' sp (' + ng(z.klN) + ').'], tab: 'dash' });
   }
