@@ -223,3 +223,19 @@ function duyetDanhMucCauHinh(token, id, dongY) {
   ghiLog_(Q.me, (dongY ? 'Duyệt' : 'Từ chối') + ' danh mục cấu hình gậy', r.Loai, '', String(r.HanhDong) + ' ' + String(r.Ma).slice(0, 100) + ' của ' + r.NguoiLuu);
   return sach_({ ok: true, msg: dongY ? 'Đã duyệt.' : 'Đã từ chối.', dm: cgDmDs_() });
 }
+
+/* 29/11 (chủ dự án: bấm 📐 ở bảng đơn hàng chờ lâu): 1 lượt trả danh sách dòng gậy + bản hiệu lực / chờ duyệt của MỌI dòng có bản đo
+   (vài KB / dòng). Web tải ngầm khi mở trang Đơn hàng (4 tài khoản có quyền) rồi bấm 📐 là vẽ ngay; vẫn gọi layCauHinhGay ngầm để ghi nhật ký xem. */
+function layCauHinhGayTatCa(token) {
+  var Q = cgQuyen_(token); if (Q.loi) return Q.loi;
+  var ds = layDsCauHinhGay(token); if (!ds || !ds.ok) return ds;
+  var json = function(r) { try { return r && r.DuLieu ? JSON.parse(r.DuLieu) : null; } catch (e) { return null; } };
+  var gon = function(r) { return { id: r.Id, pb: Number(r.PhienBan) || 0, tt: r.TrangThai, nguoi: r.NguoiLuu, luc: r.ThoiDiemLuu, duyet: r.NguoiDuyet, lucDuyet: r.ThoiDiemDuyet }; };
+  var ban = {};
+  cgDoc_().forEach(function(r) {
+    var m = String(r.MaDong), o = ban[m] = ban[m] || {};
+    if (r.TrangThai === 'Hiệu lực') o.hieuLuc = { tt: gon(r), dl: json(r) };
+    else if (r.TrangThai === 'Chờ duyệt' && Q.q !== 'xem') o.choDuyet = { tt: gon(r), dl: json(r) };
+  });
+  return sach_({ ok: true, quyen: ds.quyen, ds: ds.ds, dm: ds.dm, dmTip: ds.dmTip, ban: ban, luc: Date.now() });
+}

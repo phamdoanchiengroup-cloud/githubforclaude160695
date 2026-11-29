@@ -20,11 +20,11 @@ R("kp.forEach(function(o){ phanLoai[o.loai]++; });", "kp.forEach(function(o){ va
 R("tlTot: kp.length ? (phanLoai['S'] + phanLoai['A+'] + phanLoai['A']) / kp.length * 100 : null,", "tlTot: kp.length ? phanLoai['A'] / kp.length * 100 : null,")
 R("bcO_('Tỷ lệ xếp loại S/A+/A',", "bcO_('Tỷ lệ xếp loại A',")
 R("Xếp loại: S ≥ 95, A+ ≥ 90, A ≥ 85, B ≥ 80, C ≥ 70, D &lt; 70.", "Xếp loại: A ≥ 90, B 80–89, C 70–79, D &lt; 70 (Thiếu công: đi làm dưới 50% ngày công).")
-R("""Thanh phân loại: <span style="color:' + BC_MAU_LOAI.S + '">■</span> S <span style="color:' + BC_MAU_LOAI['A+'] + '">■</span> A+ <span style="color:' + BC_MAU_LOAI.A + '">■</span> A """,
+if "Thanh phân loại: <span" in s: R("""Thanh phân loại: <span style="color:' + BC_MAU_LOAI.S + '">■</span> S <span style="color:' + BC_MAU_LOAI['A+'] + '">■</span> A+ <span style="color:' + BC_MAU_LOAI.A + '">■</span> A """,
   """Thanh phân loại: <span style="color:' + BC_MAU_LOAI.A + '">■</span> A """)
 R("sp · Tỷ lệ S/A+/A: <b>", "sp · Tỷ lệ loại A: <b>")
 R("bac = { 'S': 6, 'A+': 5, 'A': 4, 'B': 3, 'C': 2, 'D': 1 };", "bac = { 'A': 4, 'B': 3, 'C': 2, 'D': 1 };   // 23/11: 4 bậc")
-R("<th style=\"width:15%\">Phân loại S → D</th>", "<th style=\"width:15%\">Phân loại A → D</th>")
+if "Phân loại S → D</th>" in s: R("<th style=\"width:15%\">Phân loại S → D</th>", "<th style=\"width:15%\">Phân loại A → D</th>")
 # hàm dùng chung + chuyển dữ liệu đã lưu (1 lần)
 R("  try { kmTran150T9_(); } catch (eT9) {}", "  try { kmTran150T9_(); } catch (eT9) {}\n  try { xl4Chuyen_(); } catch (eX4) {}   // 23/11: đổi loại đã lưu sang thang 4 bậc (1 lần)")
 _k = s.rfind('function kmTran150T9_()')

@@ -30,9 +30,9 @@ R("bcO_('Tỷ lệ xếp loại A',", "bcO_('Tỷ lệ xếp loại A+/A',")
 R("sp · Tỷ lệ loại A: <b>", "sp · Tỷ lệ A+/A: <b>")
 R("Xếp loại: A ≥ 90, B 80–89, C 70–79, D &lt; 70 (Thiếu công: đi làm dưới 50% ngày công).",
   "Xếp loại công nhân theo thứ hạng trong xưởng: KPI &lt; 70 → C; trong số ≥ 70, 1/2/3 người đầu (xưởng &lt;10 / 10–15 / &gt;15 người) → A+, cùng số người cuối → B, còn lại A; Thiếu công: đi làm dưới 50% ngày công; 50–80% ngày công hạ 1 bậc. TP / PP: A+ ≥ 90, A 80–89, B 70–79, C &lt; 70.")
-R("""Thanh phân loại: <span style="color:' + BC_MAU_LOAI.A + '">■</span> A """, """Thanh phân loại: <span style="color:' + BC_MAU_LOAI['A+'] + '">■</span> A+ <span style="color:' + BC_MAU_LOAI.A + '">■</span> A """)
+if "Thanh phân loại: <span" in s: R("""Thanh phân loại: <span style="color:' + BC_MAU_LOAI.A + '">■</span> A """, """Thanh phân loại: <span style="color:' + BC_MAU_LOAI['A+'] + '">■</span> A+ <span style="color:' + BC_MAU_LOAI.A + '">■</span> A """)
 R("bac = { 'A': 4, 'B': 3, 'C': 2, 'D': 1 };   // 23/11: 4 bậc", "bac = { 'A+': 4, 'A': 3, 'B': 2, 'C': 1, 'D': 1 };   // 28/11: A+/A/B/C")
-R("<th style=\"width:15%\">Phân loại A → D</th>", "<th style=\"width:15%\">Phân loại A+ → C</th>")
+if "Phân loại A → D</th>" in s: R("<th style=\"width:15%\">Phân loại A → D</th>", "<th style=\"width:15%\">Phân loại A+ → C</th>")
 # hạng: phá hòa theo Chất lượng → Sản lượng → An toàn → Tuân thủ (giống xếp loại)
 R("""    if (b.tong !== a.tong) return b.tong - a.tong;
     if (b.cl   !== a.cl)   return b.cl   - a.cl;
@@ -165,12 +165,7 @@ function xhChuyen_() {   // 1 lần: KPIThang tháng ≥ T9 xếp lại theo th�
 
 """ + s[_k:]
 # ---- 28/11 (chủ dự án): PDF báo cáo tháng hiện ĐẦY ĐỦ mọi công nhân theo từng xưởng, KPI cao → thấp
-R("""  h += bcComHtml_(du.com || [], (du.ql.length ? (loi.length ? 11 : 10) : (loi.length ? 10 : 9)));
-  return bcThead_(h + bcPhuongPhap_(du) + '</body></html>');""", """  var soMuc = du.ql.length ? (loi.length ? 11 : 10) : (loi.length ? 10 : 9);
-  h += bcComHtml_(du.com || [], soMuc);
-  if ((du.com || []).length) soMuc++;
-  h += bcDayDuHtml_(du, soMuc);   // 28/11: bảng KPI đầy đủ từng xưởng
-  return bcThead_(h + bcPhuongPhap_(du) + '</body></html>');""")
+R("  /* CHỖ CHÈN BẢNG KPI ĐẦY ĐỦ */\n", "  h += bcDayDuHtml_(du, ++so);   // 28/11: bảng KPI đầy đủ từng xưởng (29/11: bỏ cơm trưa, số mục tự đếm)\n")
 R("  var ds = du.kpi.filter(function(o){ return o.MaXuong === mx; }).sort(function(a,b){ return a.hang - b.hang; });",
   "  var ds = du.kpi.filter(function(o){ return o.MaXuong === mx; }).sort(function(a,b){ return xhSoSanh_(a, b) || (a.hang || 999) - (b.hang || 999); });   // 28/11: đủ mọi công nhân, KPI cao → thấp")
 R("function bcBangKPI_(ds, du, coXuong) {", """function bcDayDuHtml_(du, so) {   // 28/11: mỗi xưởng 1 bảng, đủ mọi công nhân, KPI cao → thấp

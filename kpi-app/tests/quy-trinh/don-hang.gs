@@ -1736,9 +1736,13 @@ function tkNgayLam_(thang) {   // ngày làm của tháng tới hôm nay: thứ 
 }
 function layThongKe(token, thang, lamMoi) {
   var q = tkQuyen_(token); if (q.loi) return q.loi;   // 16/11 tối: + Giám đốc C019 (chỉ xem)
+  return sach_(tkTinh_(thang, lamMoi));
+}
+/* 29/11: phần tính của Thống kê tách riêng (không kiểm quyền) – báo cáo tháng PDF dùng chung để số khớp trang Thống kê */
+function tkTinh_(thang, lamMoi) {
   thang = /^\d{4}-\d{2}$/.test(String(thang || '')) ? String(thang) : kyVN_();
   var khoa = 'TK_v1_' + thang;
-  if (!lamMoi) { var c = dhCacheLay_(khoa); if (c) return sach_(c); }
+  if (!lamMoi) { var c = dhCacheLay_(khoa); if (c) return c; }
   var kq = { ok: true, thang: thang, homNay: homNayVN_(), chuaChot: thang >= kyVN_(), luc: Utilities.formatDate(new Date(), TZ_VN, 'HH:mm dd/MM') };
   var tenX = {}; docAnToan_('PhongBan').forEach(function(p) { tenX[p.MaXuong] = p.TenXuong; });
   var thuTu = DH_XUONG_TT.filter(function(m) { return tenX[m]; }); Object.keys(tenX).forEach(function(m) { if (thuTu.indexOf(m) < 0) thuTu.push(m); });
@@ -1895,7 +1899,7 @@ function layThongKe(token, thang, lamMoi) {
   });
   if (loi.length) kq.loi = loi;
   dhCacheGhi_(khoa, kq, kq.chuaChot ? 600 : 3600);
-  return sach_(kq);
+  return kq;
 }
 
 /* ===== 15/11 (chủ dự án): NOTE cho từng mã hàng = cột "LOẠI PHÔI" trong Sheet đơn (C067 vốn ghi chú ở cột này).

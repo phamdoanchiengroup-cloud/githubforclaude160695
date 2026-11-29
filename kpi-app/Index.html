@@ -5828,9 +5828,9 @@ function ptdmSua(maCD, tenCD, dinhMucCu){
     if(r.ok)reload(function(){ptdmChay();});   // tải lại + phân tích lại để thấy thay đổi
   });
 }
-function ptdmChay(){
-  var box=$('ptdm_kq'); if(box)box.innerHTML='<div class="pdesc">Đang phân tích…</div>';
-  call('phanTichDinhMuc',[ptdmKy.kieu, ptdmKy.giaTri],function(r){
+function ptdmChay(lamMoi){
+  var box=$('ptdm_kq'); if(box)box.innerHTML='<div class="pdesc">'+(lamMoi?'Đang tính lại theo số mới nhất (có thể mất 30–60 giây)…':'Đang phân tích…')+'</div>';
+  call('phanTichDinhMuc',[ptdmKy.kieu, ptdmKy.giaTri, !!lamMoi],function(r){
     if(!r||!r.ok){ if(box)box.innerHTML='<div class="alert a-bd">'+esc((r&&r.msg)||'Lỗi phân tích')+'</div>'; return; }
     ptdmVe(r);
   });
@@ -5840,6 +5840,8 @@ function ptdmVe(r){
   if(r) ptdmKq=r;
   var dsAll=(ptdmKq&&ptdmKq.ds)||[];
   var h='';
+  /* 29/11: bản tính sẵn mỗi giờ (lịch chạy ngầm) – ghi giờ tính + nút tính lại */
+  if(ptdmKq&&ptdmKq.tinhSan) h+='<div class="pdesc" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 10px">Số tính sẵn lúc <b>'+esc(ptdmKq.tinhSan.luc)+'</b>'+(ptdmKq.tinhSan.phut>0?' ('+ptdmKq.tinhSan.phut+' phút trước)':'')+' · web tự tính lại mỗi giờ (7h–21h) và ngay khi định mức đổi.<button class="btn sm" type="button" onclick="ptdmChay(1)">↻ Tính lại ngay</button></div>';
   if(!dsAll.length){
     box.innerHTML='<div class="alert a-wn">Kỳ này chưa có dữ liệu sản lượng đã chốt để phân tích.</div>';
     return;
@@ -8872,7 +8874,7 @@ function chiXemDon(){
 </script>
 <script>
 /* ===== 19. PHẦN GIAO DIỆN TẢI SAU (12/10) – SoDo.html, HoatAnh.html: chỉ tải khi cần, nhớ lại theo phiên bản ===== */
-var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "a31dbbe7db", "CauHinhGay": "be47092cff8d5e1e", "DonBan": "241a1368d6949c68"};
+var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "0e8e270399", "CauHinhGay": "be47092cff8d5e1e", "DonBan": "241a1368d6949c68"};
 var __manh={da:{},cho:{}};
 function ganManh_(nd){
   var js=[], ngoai=String(nd).replace(/<script>([\s\S]*?)<\/script>/g,function(_,x){js.push(x);return ''});
@@ -9794,7 +9796,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '29/11/2026 13:18';
+var KPI_BAN = '29/11/2026 14:00';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -11131,7 +11133,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='043c1affde', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='aedb1bc7d3', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;

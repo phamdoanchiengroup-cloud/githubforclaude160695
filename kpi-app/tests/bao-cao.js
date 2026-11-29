@@ -27,7 +27,7 @@ r = c.layBaoCaoThang(tTP, '2026-09', khac, 'html');
 const tenTP = c.tenXuong_(tp.MaXuong);
 ok(r.ok && chu(r.html).indexOf('Báo cáo tháng') >= 0 && chu(r.html).indexOf(tenTP.replace(/^Xưởng\s*/i, '')) >= 0 && chu(r.html).indexOf('So sánh các xưởng') < 0, 'TP xin xưởng khác vẫn chỉ nhận báo cáo xưởng mình (' + tenTP + ')');
 const html = c.layBaoCaoThang(tOwner, '2026-09', '', 'html').html;
-ok(/So sánh các xưởng/.test(html) && /10 công nhân dẫn đầu/.test(html) && /KPI quản lý/.test(html), 'ban điều hành: báo cáo toàn nhà máy đủ các mục');
+ok(/Vắng mặt theo xưởng/.test(html) && /Người vắng nhiều nhất/.test(html) && /Điểm trung bình 4 phần/.test(html) && /Người cần chú ý/.test(html) && /KPI quản lý/.test(html) && /Thâm niên/.test(html) && !/So sánh các xưởng|10 công nhân|Sản lượng theo ngày|dưới 85%|Suất ăn trưa/.test(html), 'ban điều hành: báo cáo toàn nhà máy đủ các mục (29/11: + vắng mặt, vắng nhiều, điểm 4 phần, cần chú ý, thâm niên; bỏ so sánh xưởng, top 10, SL theo ngày, CĐ < 85%, cơm)');
 r = c.layBaoCaoThang(tOwner, '2026-09', '', 'pdf');
 ok(r.ok && /^Bao-cao-KPI-2026-09-Toan-nha-may\.pdf$/.test(r.ten) && r.b64.length > 1000, 'tải PDF: có tên tệp và nội dung', r.ten);
 r = c.layBaoCaoThang(tTP, '2026-09', '', 'pdf');

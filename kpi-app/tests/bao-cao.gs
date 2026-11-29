@@ -141,7 +141,7 @@ function bcDuLieu_(ky) {
   var tre = docAnToan_('PhatNhapTre').filter(function(r){ return ngayVN_(r.Ngay).slice(0,7) === ky; });
 
   // ---- Nhân sự
-  var tenNV = {}; doc_('NhanSu').forEach(function(x){ tenNV[x.MaNV] = x.HoTen; });   // gồm cả người đã nghỉ việc
+  var tenNV = {}, vaoNV = {}; doc_('NhanSu').forEach(function(x){ tenNV[x.MaNV] = x.HoTen; if (x.NgayVaoLam) vaoNV[x.MaNV] = ngayVN_(x.NgayVaoLam); });   // gồm cả người đã nghỉ việc
   var nsX = {};
   dt.nhansu.forEach(function(x){
     var o = nsX[x.MaXuong] || (nsX[x.MaXuong] = { tong:0, cn:0, moi:0 });
@@ -157,9 +157,68 @@ function bcDuLieu_(ky) {
     return nsX[mx] || sl.X[mx] || k.ds.some(function(o){ return o.MaXuong === mx; });
   });
   return { ky:ky, kyT:kyT, tenX:tenX, dsX:dsX, tenNV:tenNV, kpi:k.ds, kpiT:kpiT, kpiTds:kT.ds, chinhThuc:k.chinhThuc,
-           sl:sl, slT:slT, cc:cc, ccT:ccT, vp:vp, vpT:vpT, duSo:duSo, tre:tre, ns:nsX, ql:ql, com:bcCom_(ky), lapLuc:new Date() };
+           sl:sl, slT:slT, cc:cc, ccT:ccT, vp:vp, vpT:vpT, duSo:duSo, tre:tre, ns:nsX, ql:ql, vaoNV:vaoNV, tk:bcThongKe_(ky), lapLuc:new Date() };
 }
 
+/* 29/11 (chủ dự án): 4 mục lấy từ Thống kê – vắng mặt theo xưởng, người vắng nhiều nhất, điểm TB 4 phần + xu hướng, người cần chú ý (tkTinh_ = cùng số trang Thống kê) */
+function bcThongKe_(ky) { try { return typeof tkTinh_ === 'function' ? tkTinh_(ky) : null; } catch (e) { return null; } }
+/* Thâm niên tới cuối tháng báo cáo: "2 năm 3 th" / "5 th" / "< 1 th" */
+function bcThamNien_(vao, ky) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(vao || ''))) return '–';
+  var y = Number(ky.slice(0,4)), m = Number(ky.slice(5,7)), t = (y - Number(vao.slice(0,4))) * 12 + m - Number(vao.slice(5,7));
+  if (t < 1) return '&lt; 1 th'; var n = Math.floor(t / 12), th = t % 12; return (n ? n + ' năm' : '') + (n && th ? ' ' : '') + (th ? th + ' th' : '');
+}
+function bcTenXg_(du, mx) { return String(du.tenX[mx] || mx).replace(/^Xưởng\s+/i, ''); }
+/* Vắng mặt theo xưởng (+ dòng tổng) */
+function bcVangXuong_(du, mx) {
+  var dd = du.tk && du.tk.dd; if (!dd) return '<p class="nho">Chưa tính được số liệu điểm danh.</p>';
+  var nl = (du.tk.ngayLam || []).length, xs = (du.tk.xuong || []).map(function(x){ return x[0]; }).filter(function(m){ return dd.x[m] && dd.x[m].nguoi && (!mx || m === mx); });
+  if (!xs.length) return '<p class="nho">Không có số liệu.</p>';
+  var T = { nguoi:0, tb:0, cong:0, vang:0, p:0, nkl:0, nua:0, muon:0 }, so = function(v, n){ return bcSo_(v, n); };
+  var h = '<table class="bang"><tr><th>Xưởng</th><th class="r">Người</th><th class="r">TB đi làm / ngày</th><th class="r">Công KH</th><th class="r">Công vắng</th><th class="r">% vắng</th><th class="r">Phép</th><th class="r">Không lương / không phép</th><th class="r">Nửa ngày</th><th class="r">Đi muộn (lượt)</th></tr>';
+  xs.forEach(function(m, i){ var o = dd.x[m], p = o.cong ? o.vang / o.cong * 100 : 0;
+    T.nguoi += o.nguoi; T.tb += o.tbDiLam || 0; T.cong += o.cong; T.vang += o.vang; T.p += o.p; T.nkl += o.nkl; T.nua += o.nua; T.muon += o.muon;
+    h += '<tr' + (i % 2 ? ' class="chan"' : '') + '><td>' + bcE_(bcTenXg_(du, m)) + '</td><td class="r">' + o.nguoi + '</td><td class="r">' + (o.tbDiLam == null ? '–' : so(o.tbDiLam,1)) + '</td><td class="r">' + so(o.cong,0) + '</td><td class="r">' + so(o.vang,1) + '</td>' +
+      '<td class="r" style="font-weight:bold;color:' + (p >= 8 ? '#c0392b' : p >= 5 ? '#b7791f' : '#1e7f5c') + '">' + so(p,1) + '%</td><td class="r">' + so(o.p,1) + '</td><td class="r"' + (o.nkl ? ' style="color:#c0392b;font-weight:bold"' : '') + '>' + so(o.nkl,1) + '</td><td class="r">' + so(o.nua,1) + '</td><td class="r">' + (o.muon || '–') + '</td></tr>'; });
+  if (xs.length > 1) h += '<tr><td><b>Tổng</b></td><td class="r"><b>' + T.nguoi + '</b></td><td class="r"><b>' + so(T.tb,1) + '</b></td><td class="r"><b>' + so(T.cong,0) + '</b></td><td class="r"><b>' + so(T.vang,1) + '</b></td><td class="r"><b>' + (T.cong ? so(T.vang / T.cong * 100,1) + '%' : '–') + '</b></td><td class="r"><b>' + so(T.p,1) + '</b></td><td class="r"><b>' + so(T.nkl,1) + '</b></td><td class="r"><b>' + so(T.nua,1) + '</b></td><td class="r"><b>' + (T.muon || '–') + '</b></td></tr>';
+  return h + '</table><p class="nho">' + nl + ' ngày làm (thứ 2 – thứ 7, trừ ngày lễ). Công KH = số người đang làm × số ngày làm. Công vắng: cả ngày 1, nửa ngày 0,5, đi muộn theo giờ; không tính nghỉ lễ, thai sản. % vắng dưới 5% tốt, từ 8% đỏ. Cùng số với Thống kê › Điểm danh.</p>';
+}
+/* Người vắng nhiều nhất tháng */
+function bcVangNhieu_(du, mx) {
+  var dd = du.tk && du.tk.dd; if (!dd) return '<p class="nho">Chưa tính được số liệu điểm danh.</p>';
+  var ds = (dd.top || []).filter(function(p){ return !mx || p.mx === mx; });
+  if (!ds.length) return '<p class="nho">Không có ai vắng trong tháng.</p>';
+  return '<table class="bang"><tr><th>Họ tên</th>' + (mx ? '' : '<th>Xưởng</th>') + '<th class="r">Công vắng</th><th class="r">Trong đó không lương / không phép</th><th class="r">Số lần</th></tr>' +
+    ds.map(function(p, i){ return '<tr' + (i % 2 ? ' class="chan"' : '') + '><td>' + bcE_(p.ten) + '</td>' + (mx ? '' : '<td>' + bcE_(bcTenXg_(du, p.mx)) + '</td>') + '<td class="r">' + bcSo_(p.vang,1) + '</td><td class="r"' + (p.nkl ? ' style="color:#c0392b;font-weight:bold"' : '') + '>' + (p.nkl ? bcSo_(p.nkl,1) : '–') + '</td><td class="r">' + p.lan + '</td></tr>'; }).join('') +
+    '</table><p class="nho">Không tính nghỉ lễ, thai sản. Nghỉ phép năm nhiều chưa chắc là vấn đề – xem cột không lương / không phép.</p>';
+}
+/* Điểm trung bình 4 phần + xu hướng (KPI đã chốt) */
+function bcDiem4_(du, mx) {
+  var K = du.tk && du.tk.kpi; if (!K || !K.ky) return '<p class="nho">Chưa có KPI đã chốt.</p>';
+  var kx = K.theoKy[K.ky] || {}, xs = (du.tk.xuong || []).map(function(x){ return x[0]; }).filter(function(m){ return kx[m] && (!mx || m === mx); });
+  if (!xs.length) return '<p class="nho">Chưa có KPI đã chốt.</p>';
+  var h = '<table class="bang"><tr><th>Xưởng</th><th class="r">Người</th><th class="r">Hiệu suất SL</th><th class="r">Chất lượng</th><th class="r">Tuân thủ</th><th class="r">An toàn</th><th class="r">Tổng KPI</th><th>Xu hướng ' + K.dsKy.map(function(k){ return k.slice(5); }).join(' → ') + '</th></tr>';
+  xs.forEach(function(m, i){ var o = kx[m], c4 = [o.hs / o.n, o.cl / o.n, o.tt / o.n, o.at / o.n], mn = Math.min.apply(null, c4);
+    var tr = K.dsKy.map(function(k){ var z = (K.theoKy[k] || {})[m]; return z && z.n ? z.tong / z.n : null; });
+    h += '<tr' + (i % 2 ? ' class="chan"' : '') + '><td>' + bcE_(bcTenXg_(du, m)) + '</td><td class="r">' + o.n + '</td>' +
+      c4.map(function(v){ return '<td class="r"' + (v === mn && v < 95 ? ' style="color:#b7791f;font-weight:bold"' : '') + '>' + bcSo_(v,1) + '</td>'; }).join('') +
+      '<td class="r"><b>' + bcSo_(o.tong / o.n,1) + '</b></td><td>' + tr.map(function(v){ return v == null ? '–' : bcSo_(v,1); }).join(' → ') + '</td></tr>'; });
+  return h + '</table><p class="nho">KPI đã chốt tháng ' + K.ky.slice(5) + '/' + K.ky.slice(0,4) + '. Ô vàng = phần thấp nhất của xưởng (khi dưới 95) – chỗ cần cải thiện trước. Xu hướng = tổng KPI trung bình các tháng gần nhất.</p>';
+}
+/* Người cần chú ý: tụt ≥ 2 bậc, D hai tháng liền, lên ≥ 2 bậc */
+function bcChuY_(du, mx) {
+  var K = du.tk && du.tk.kpi; if (!K || !K.ky) return '<p class="nho">Chưa có KPI đã chốt.</p>';
+  var loc = function(a){ return (a || []).filter(function(p){ return !mx || p.mx === mx; }); }, tut = loc(K.tut), d2 = loc(K.d2), len = loc(K.len);
+  var ds = tut.map(function(p){ return [p, '<b style="color:#c0392b">Tụt ' + bcE_(p.tu) + ' → ' + bcE_(p.den) + '</b>']; })
+    .concat(d2.map(function(p){ return [p, '<b style="color:#c0392b">D hai tháng liền</b>']; }))
+    .concat(len.map(function(p){ return [p, '<b style="color:#1e7f5c">Lên ' + bcE_(p.tu) + ' → ' + bcE_(p.den) + '</b>']; }));
+  if (!ds.length) return '<p class="nho">Không có ai tụt / lên từ 2 bậc hoặc loại D hai tháng liền.</p>';
+  var n = ds.length; ds = ds.slice(0, 40);
+  return '<p class="nho">Tháng ' + K.ky.slice(5) + ' so với tháng ' + String(K.kyTruoc || '').slice(5) + ': ' + tut.length + ' tụt ≥ 2 bậc, ' + d2.length + ' loại D hai tháng, ' + len.length + ' lên ≥ 2 bậc.</p>' +
+    '<table class="bang"><tr><th>Họ tên</th>' + (mx ? '' : '<th>Xưởng</th>') + '<th>Thay đổi</th><th class="r">Tổng KPI</th></tr>' +
+    ds.map(function(x, i){ var p = x[0]; return '<tr' + (i % 2 ? ' class="chan"' : '') + '><td>' + bcE_(p.ten) + '</td>' + (mx ? '' : '<td>' + bcE_(bcTenXg_(du, p.mx)) + '</td>') + '<td>' + x[1] + '</td><td class="r">' + bcSo_(p.tong,1) + '</td></tr>'; }).join('') +
+    '</table>' + (n > 40 ? '<p class="nho">… và ' + (n - 40) + ' người khác (xem Thống kê › KPI).</p>' : '') + '<p class="nho">Tụt từ 2 bậc hoặc D hai tháng liền: trưởng xưởng nên nói chuyện riêng tìm nguyên nhân. Lên từ 2 bậc: nên ghi nhận, khen kịp thời.</p>';
+}
 /* Suất ăn trưa của tháng theo xưởng (module cơm trưa); lỗi / chưa dùng thì trả mảng rỗng */
 function bcCom_(ky) { try { return typeof comBaoCao_ === 'function' ? comBaoCao_(ky) : []; } catch (e) { return []; } }
 function bcComHtml_(ds, so) {
@@ -287,12 +346,12 @@ function bcTomTatHtml_(t, du) {
 }
 function bcBangKPI_(ds, du, coXuong) {
   var h = '<table class="bang"><tr><th class="c">' + (coXuong ? 'Hạng trong xưởng' : 'Hạng') + '</th><th>Mã</th><th>Họ tên</th>' + (coXuong ? '<th>Xưởng</th>' : '') +
-    '<th class="r">Sản lượng %</th><th class="r">Chất lượng</th><th class="r">Tuân thủ</th><th class="r">An toàn</th><th class="r">KPI</th><th class="c">Loại</th>' + (du.duSo ? '<th class="r">So tháng trước</th>' : '') + '<th class="r">Số sp</th></tr>';
+    '<th class="r">Sản lượng %</th><th class="r">Chất lượng</th><th class="r">Tuân thủ</th><th class="r">An toàn</th><th class="r">KPI</th><th class="c">Loại</th>' + (du.duSo ? '<th class="r">So tháng trước</th>' : '') + '<th class="r">Thâm niên</th></tr>';
   ds.forEach(function(o, i){ var cu = du.duSo ? du.kpiT[o.MaNV] : null;
     h += '<tr' + (i % 2 ? ' class="chan"' : '') + '><td class="c">' + (o.hang || i+1) + '</td><td>' + bcE_(o.MaNV) + '</td><td>' + bcE_(o.HoTen) + '</td>' + (coXuong ? '<td>' + bcE_(du.tenX[o.MaXuong] || o.MaXuong) + '</td>' : '') +
       '<td class="r">' + bcSo_(o.sl,1) + '</td><td class="r">' + bcSo_(o.cl,1) + '</td><td class="r">' + bcSo_(o.tt,0) + '</td><td class="r">' + bcSo_(o.at,0) + '</td>' +
       '<td class="r"><b>' + bcSo_(o.tong,1) + '</b></td><td class="c" style="color:#ffffff;background:' + BC_MAU_LOAI[o.loai] + ';font-weight:bold">' + o.loai + '</td>' +
-      (du.duSo ? '<td class="r">' + (cu ? bcLech_(o.tong, cu.tong, 1, '') : '<span style="color:#8a949c">mới</span>') + '</td>' : '') + '<td class="r">' + bcSo_(o.spl) + '</td></tr>'; });
+      (du.duSo ? '<td class="r">' + (cu ? bcLech_(o.tong, cu.tong, 1, '') : '<span style="color:#8a949c">mới</span>') + '</td>' : '') + '<td class="r">' + bcThamNien_((du.vaoNV || {})[o.MaNV], du.ky) + '</td></tr>'; });
   return h + '</table>';
 }
 function bcBangCD_(dsCD, du, coXuong) {
@@ -318,40 +377,26 @@ function bcHtmlTong_(du) {
   h += bcDau_(du, '', 'Báo cáo tháng toàn nhà máy');
   h += '<h2>1. Tóm tắt</h2>' + bcTomTatHtml_(t, du);
   h += '<h2>2. Nhận định chính</h2>' + bcNhanDinhHtml_(bcNhanDinh_(du, ''));
-  // So sánh xưởng
-  var bx = du.dsX.map(function(mx){ var x = bcTomTat_(du, mx); x.mx = mx; x.ql = du.ql.filter(function(q){ return q.MaXuong === mx && q.vaiTro === 'TP'; })[0]; return x; })
-    .filter(function(x){ return x.soNguoi || x.sl; }).sort(function(a,b){ return (b.kpiTB||0) - (a.kpiTB||0); });
-  h += '<h2>3. So sánh các xưởng</h2><table class="bang"><tr><th class="c">#</th><th>Xưởng</th><th class="r">Người</th><th class="r">KPI TB</th><th style="width:15%">Phân loại A+ → D</th>' + (du.duSo ? '<th class="r">So tháng trước</th>' : '') + '<th class="r">Sản lượng</th><th class="r">Lỗi KCS</th><th class="r">Chuyên cần</th><th class="r">Vi phạm</th><th class="r">KPI trưởng phòng</th></tr>';
-  bx.forEach(function(x, i){
-    h += '<tr' + (i % 2 ? ' class="chan"' : '') + '><td class="c">' + (i+1) + '</td><td><b>' + bcE_(du.tenX[x.mx] || x.mx) + '</b></td><td class="r">' + x.soNguoi + '</td>' +
-      '<td class="r"><b style="color:' + (x.kpiTB >= 90 ? '#1e7f5c' : x.kpiTB >= 80 ? '#b7791f' : '#c0392b') + '">' + bcSo_(x.kpiTB,1) + '</b></td><td>' + bcChongLoai_(x.phanLoai, x.soNguoi) + '</td>' +
-      (du.duSo ? '<td class="r">' + bcLech_(x.kpiTB, x.kpiTBT, 1, '') + '</td>' : '') + '<td class="r">' + bcSo_(x.sl) + '</td><td class="r">' + (x.tlLoi === null ? '–' : bcSo_(x.tlLoi,2) + '%') + '</td>' +
-      '<td class="r">' + (x.cc === null ? '–' : bcSo_(x.cc,1) + '%') + '</td><td class="r">' + x.vp + '</td><td class="r">' + (x.ql ? bcSo_(x.ql.tong,1) : '–') + '</td></tr>'; });
-  h += '</table><p class="nho">Thanh phân loại: <span style="color:' + BC_MAU_LOAI['A+'] + '">■</span> A+ <span style="color:' + BC_MAU_LOAI.A + '">■</span> A <span style="color:' + BC_MAU_LOAI.B + '">■</span> B <span style="color:' + BC_MAU_LOAI.C + '">■</span> C <span style="color:' + BC_MAU_LOAI.D + '">■</span> D. Xếp theo KPI trung bình.</p>';
+  var so = 2;   /* 29/11 (chủ dự án): bỏ so sánh xưởng, sản lượng theo ngày, top 10 / 10 cần hỗ trợ, công đoạn dưới 85%, cơm trưa; thêm 4 mục Thống kê */
   // Phân loại toàn nhà máy
-  h += '<h2>4. Phân bố xếp loại toàn nhà máy</h2><table class="bang"><tr>' + BC_LOAI.map(function(l){ return '<th class="c" style="background:' + BC_MAU_LOAI[l] + ';border-color:' + BC_MAU_LOAI[l] + '">' + l + '</th>'; }).join('') + '</tr><tr>' +
+  h += '<h2>' + (++so) + '. Phân bố xếp loại toàn nhà máy</h2><table class="bang"><tr>' + BC_LOAI.map(function(l){ return '<th class="c" style="background:' + BC_MAU_LOAI[l] + ';border-color:' + BC_MAU_LOAI[l] + '">' + l + '</th>'; }).join('') + '</tr><tr>' +
     BC_LOAI.map(function(l){ return '<td class="c"><b style="font-size:13pt">' + t.phanLoai[l] + '</b><br><span class="nho">' + (t.soNguoi ? bcSo_(t.phanLoai[l]/t.soNguoi*100,1) : '0') + '%</span></td>'; }).join('') + '</tr></table>';
-  h += '<div class="trang"></div><h2>5. Sản lượng theo ngày</h2>' + bcCotNgay_(t.ngay, du.ky);
-  // Top/bottom
-  var ds = du.kpi.slice().sort(function(a,b){ return b.tong - a.tong; });
-  h += '<h2>6. 10 công nhân dẫn đầu</h2>' + bcBangKPI_(ds.slice(0,10), du, true);
-  h += '<h2>7. 10 công nhân cần hỗ trợ</h2>' + bcBangKPI_(ds.slice(-10).reverse(), du, true);
-  // Công đoạn cần chú ý
-  var cd = Object.keys(du.sl.CD).map(function(m){ return du.sl.CD[m]; }).filter(function(c){ return c.hs !== null && c.gio >= 40; });
-  var yeu = cd.filter(function(c){ return c.hs < 85; }).sort(function(a,b){ return b.gio - a.gio; }).slice(0,12);
-  h += '<div class="trang"></div><h2>8. Công đoạn dưới 85% định mức (nhiều giờ nhất)</h2>' + bcBangCD_(yeu, du, true);
+  h += '<h2>' + (++so) + '. Điểm trung bình 4 phần và xu hướng</h2>' + bcDiem4_(du, '');
+  h += '<h2>' + (++so) + '. Người cần chú ý</h2>' + bcChuY_(du, '');
+  h += '<div class="trang"></div><h2>' + (++so) + '. Vắng mặt theo xưởng</h2>' + bcVangXuong_(du, '');
+  h += '<h2>' + (++so) + '. Người vắng nhiều nhất tháng</h2>' + bcVangNhieu_(du, '');
   var loi = Object.keys(du.sl.CD).map(function(m){ return du.sl.CD[m]; }).filter(function(c){ return c.loi > 0; }).sort(function(a,b){ return b.loi - a.loi; }).slice(0,8);
-  if (loi.length) h += '<h2>9. Công đoạn nhiều hàng lỗi nhất</h2>' + bcBangCD_(loi, du, true);
+  if (loi.length) h += '<h2>' + (++so) + '. Công đoạn nhiều hàng lỗi nhất</h2>' + bcBangCD_(loi, du, true);
   // KPI quản lý
   if (du.ql.length) {
-    h += '<h2>' + (loi.length ? 10 : 9) + '. KPI quản lý (trưởng / phó phòng)</h2><table class="bang"><tr><th>Họ tên</th><th>Chức vụ</th><th>Xưởng</th><th class="r">Hiệu suất xưởng</th><th class="r">Tỷ lệ đạt</th><th class="r">Vận hành</th><th class="r">Nề nếp</th><th class="r">KPI quản lý</th><th class="c">Loại</th></tr>';
+    h += '<h2>' + (++so) + '. KPI quản lý (trưởng / phó phòng)</h2><table class="bang"><tr><th>Họ tên</th><th>Chức vụ</th><th>Xưởng</th><th class="r">Hiệu suất xưởng</th><th class="r">Tỷ lệ đạt</th><th class="r">Vận hành</th><th class="r">Nề nếp</th><th class="r">KPI quản lý</th><th class="c">Loại</th></tr>';
     du.ql.slice().sort(function(a,b){ return b.tong - a.tong; }).forEach(function(q, i){ var l = loaiKPI_(q.tong);
       h += '<tr' + (i % 2 ? ' class="chan"' : '') + '><td>' + bcE_(q.HoTen) + '</td><td>' + (q.vaiTro === 'TP' ? 'Trưởng phòng' : 'Phó phòng') + '</td><td>' + bcE_(du.tenX[q.MaXuong] || q.MaXuong) + '</td>' +
         '<td class="r">' + bcSo_(q.hsXuong,1) + '</td><td class="r">' + bcSo_(q.tlDat,1) + '</td><td class="r">' + bcSo_(q.vanHanh,1) + '</td><td class="r">' + bcSo_(q.neNep,1) + '</td>' +
         '<td class="r"><b>' + bcSo_(q.tong,1) + '</b></td><td class="c" style="color:#fff;background:' + BC_MAU_LOAI[l] + ';font-weight:bold">' + l + '</td></tr>'; });
     h += '</table>';
   }
-  h += bcComHtml_(du.com || [], (du.ql.length ? (loi.length ? 11 : 10) : (loi.length ? 10 : 9)));
+  /* CHỖ CHÈN BẢNG KPI ĐẦY ĐỦ */
   return bcThead_(h + bcPhuongPhap_(du) + '</body></html>');
 }
 
@@ -368,25 +413,28 @@ function bcHtmlXuong_(du, mx) {
   h += '<h2>3. Phân loại công nhân</h2>' + bcChongLoai_(t.phanLoai, t.soNguoi) + '<p class="nho">' + BC_LOAI.map(function(l){ return l + ': <b>' + t.phanLoai[l] + '</b>'; }).join(' · ') + '</p>';
   var ds = du.kpi.filter(function(o){ return o.MaXuong === mx; }).sort(function(a,b){ return a.hang - b.hang; });
   h += '<h2>4. KPI từng công nhân</h2>' + (ds.length ? bcBangKPI_(ds, du, false) : '<p class="nho">Chưa có KPI.</p>');
-  h += '<div class="trang"></div><h2>5. Sản lượng theo ngày</h2>' + bcCotNgay_(t.ngay, du.ky);
+  var so = 4;   /* 29/11: bỏ sản lượng theo ngày + cơm trưa; thêm 4 mục Thống kê */
+  h += '<h2>' + (++so) + '. Điểm trung bình 4 phần và xu hướng</h2>' + bcDiem4_(du, mx);
+  h += '<h2>' + (++so) + '. Người cần chú ý</h2>' + bcChuY_(du, mx);
+  h += '<h2>' + (++so) + '. Vắng mặt theo xưởng</h2>' + bcVangXuong_(du, mx);
+  h += '<h2>' + (++so) + '. Người vắng nhiều nhất tháng</h2>' + bcVangNhieu_(du, mx);
   var cd = Object.keys(du.sl.CD).map(function(m){ return du.sl.CD[m]; }).filter(function(c){ return c.MaXuong === mx; }).sort(function(a,b){ return b.gc - a.gc || b.sl - a.sl; });
-  h += '<h2>6. 15 công đoạn đóng góp nhiều giờ chuẩn nhất</h2>' + bcBangCD_(cd.slice(0, 15), du, false) +
+  h += '<div class="trang"></div><h2>' + (++so) + '. 15 công đoạn đóng góp nhiều giờ chuẩn nhất</h2>' + bcBangCD_(cd.slice(0, 15), du, false) +
     (cd.length > 15 ? '<p class="nho">Còn ' + (cd.length - 15) + ' công đoạn khác (xem chi tiết ở trang Phân tích định mức trên web).</p>' : '');
   // Chuyên cần
   var cc = Object.keys(du.cc.nguoi).map(function(m){ return du.cc.nguoi[m]; }).filter(function(n){ return n.MaXuong === mx && (n.cp + n.kp + n.muon + n.nua); })
     .sort(function(a,b){ return (b.kp*3 + b.cp + b.muon*.5) - (a.kp*3 + a.cp + a.muon*.5); });
-  h += '<h2>7. Chuyên cần</h2>' + (cc.length ? '<table class="bang"><tr><th>Họ tên</th><th>Mã</th><th class="r">Vắng có phép</th><th class="r">Vắng không phép</th><th class="r">Đi muộn</th><th class="r">Nửa ngày</th></tr>' +
+  h += '<h2>' + (++so) + '. Chuyên cần</h2>' + (cc.length ? '<table class="bang"><tr><th>Họ tên</th><th>Mã</th><th class="r">Vắng có phép</th><th class="r">Vắng không phép</th><th class="r">Đi muộn</th><th class="r">Nửa ngày</th></tr>' +
     cc.map(function(n, i){ return '<tr' + (i % 2 ? ' class="chan"' : '') + '><td>' + bcE_(du.tenNV[n.MaNV] || n.MaNV) + '</td><td>' + bcE_(n.MaNV) + '</td><td class="r">' + (n.cp || '–') + '</td><td class="r"' + (n.kp ? ' style="color:#c0392b;font-weight:bold"' : '') + '>' + (n.kp || '–') + '</td><td class="r">' + (n.muon || '–') + '</td><td class="r">' + (n.nua || '–') + '</td></tr>'; }).join('') + '</table>'
     : '<p class="nho">Không có ngày vắng / đi muộn nào được chấm trong tháng.</p>');
   // Vi phạm
   var vp = du.vp.filter(function(v){ return v.MaXuong === mx; }).sort(function(a,b){ return a.ngay.localeCompare(b.ngay); });
-  h += '<h2>8. Vi phạm nề nếp</h2>' + (vp.length ? '<table class="bang"><tr><th>Ngày</th><th>Họ tên</th><th>Lỗi</th><th>Ghi chú</th></tr>' +
+  h += '<h2>' + (++so) + '. Vi phạm nề nếp</h2>' + (vp.length ? '<table class="bang"><tr><th>Ngày</th><th>Họ tên</th><th>Lỗi</th><th>Ghi chú</th></tr>' +
     vp.map(function(v, i){ return '<tr' + (i % 2 ? ' class="chan"' : '') + '><td>' + v.ngay.slice(8) + '/' + v.ngay.slice(5,7) + '</td><td>' + bcE_(du.tenNV[v.MaNV] || v.MaNV) + '</td><td>' + bcE_(v.ten) + '</td><td>' + bcE_(v.ghiChu) + '</td></tr>'; }).join('') + '</table>'
     : '<p class="nho">Không có vi phạm.</p>');
   var ql = du.ql.filter(function(q){ return q.MaXuong === mx; });
-  if (ql.length) h += '<h2>9. KPI quản lý</h2><table class="bang"><tr><th>Họ tên</th><th>Chức vụ</th><th class="r">Hiệu suất xưởng</th><th class="r">Tỷ lệ đạt</th><th class="r">Vận hành</th><th class="r">Nề nếp</th><th class="r">KPI quản lý</th></tr>' +
+  if (ql.length) h += '<h2>' + (++so) + '. KPI quản lý</h2><table class="bang"><tr><th>Họ tên</th><th>Chức vụ</th><th class="r">Hiệu suất xưởng</th><th class="r">Tỷ lệ đạt</th><th class="r">Vận hành</th><th class="r">Nề nếp</th><th class="r">KPI quản lý</th></tr>' +
     ql.map(function(q){ return '<tr><td>' + bcE_(q.HoTen) + '</td><td>' + (q.vaiTro === 'TP' ? 'Trưởng phòng' : 'Phó phòng') + '</td><td class="r">' + bcSo_(q.hsXuong,1) + '</td><td class="r">' + bcSo_(q.tlDat,1) + '</td><td class="r">' + bcSo_(q.vanHanh,1) + '</td><td class="r">' + bcSo_(q.neNep,1) + '</td><td class="r"><b>' + bcSo_(q.tong,1) + '</b></td></tr>'; }).join('') + '</table>';
-  h += bcComHtml_((du.com || []).filter(function(x){ return x.mx === mx; }), ql.length ? 10 : 9);
   return bcThead_(h + bcPhuongPhap_(du) + '</body></html>');
 }
 

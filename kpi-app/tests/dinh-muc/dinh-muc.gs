@@ -45,8 +45,8 @@ function dmLamTron_(n) {                                  // sai số làm tròn
   return Math.max(buoc, Math.round(Math.round(n / buoc) * buoc * 100) / 100);
 }
 
-function phanTichDinhMucGoc_(token, kieu, giaTri) {
-  var me = docPhien_(token);
+function phanTichDinhMucGoc_(token, kieu, giaTri, meEp) {   // 29/11: meEp = tính thay chủ sở hữu (bản tính sẵn mỗi giờ)
+  var me = meEp || docPhien_(token);
   if (!me) return sach_({ ok:false, hetHan:true, msg:'Phiên đăng nhập đã hết hạn.' });
   if (!me.laOwner && me.vaiTro !== 'TP')
     return sach_({ ok:false, msg:'Không có quyền xem phân tích định mức.' });
@@ -224,6 +224,10 @@ function phanTichDinhMucGoc_(token, kieu, giaTri) {
       if (sau[nv] && sau[nv] !== truoc[nv]) { so2++; var kk = truoc[nv] + ' → ' + sau[nv]; chuyen[kk] = (chuyen[kk] || 0) + 1; }
     });
     doiHang = { soNguoi: Object.keys(truoc).length, soDoi: so2, chuyen: chuyen };
+    var mxNV = {}; dsNV.forEach(function(x) { mxNV[x.MaNV] = x.MaXuong; });   // 29/11: tách theo xưởng cho trưởng phòng (bản tính sẵn)
+    var doiHangX = {}; Object.keys(truoc).forEach(function(nv) { var mx = mxNV[nv], o = doiHangX[mx] || (doiHangX[mx] = { soNguoi: 0, soDoi: 0, chuyen: {} }); o.soNguoi++;
+      if (sau[nv] && sau[nv] !== truoc[nv]) { o.soDoi++; var kk = truoc[nv] + ' → ' + sau[nv]; o.chuyen[kk] = (o.chuyen[kk] || 0) + 1; } });
+    doiHang.x = doiHangX;
   }
 
   var thuTuXuong = {}; doc_('PhongBan').forEach(function(p, i) { thuTuXuong[p.MaXuong] = i; });

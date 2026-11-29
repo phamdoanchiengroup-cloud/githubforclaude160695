@@ -3022,16 +3022,40 @@ function theoCount(ds,tab){ var n=0; (ds||[]).forEach(function(o){ if(dhTabK(o.t
 /* 14/11 tối (chủ dự án): cột Cấu hình chỉ còn nút bản vẽ, cột nhỏ nhất; chỉ hiện với 4 mã NV có quyền xem bản vẽ (ME.cg) */
 function dhCoBV(){ return !!(window.ME&&ME.cg); }
 function dhCfgO(o){ var p=o.pl||{}, dg=p.dong&&DH.dongMap&&DH.dongMap[p.dong];
+  if(dg&&!DH_CG.hen&&dhCoBV()){ DH_CG.hen=1; setTimeout(function(){ dhCgTaiTruoc(); },1500); }   /* 29/11: tải ngầm bản vẽ */
   return (dg&&/^(GAY|CHUOI|NGON)$/.test(dg[2]))?'<button class="dh-bv" type="button" title="Bản vẽ: '+esc(dg[1])+'" aria-label="Bản vẽ '+esc(dg[1])+'" data-m="'+esc(p.dong)+'" onclick="event.stopPropagation();dhCgXem(this.dataset.m)">📐</button>':''; }
+/* 29/11 (chủ dự án: bấm 📐 chờ lâu): tải ngầm bộ vẽ CauHinhGay.html + số đo MỌI dòng (layCauHinhGayTatCa) ngay khi bảng đơn hàng có nút 📐;
+   bấm 📐 vẽ ngay từ bản tải sẵn (dưới 10 phút), đồng thời gọi layCauHinhGay ngầm để ghi nhật ký xem + cập nhật nếu có bản mới. */
+var DH_CG={ds:null,ban:null,luc:0,dangTai:0};
+function dhCgTaiTruoc(xong){
+  if(!dhCoBV()) return; if(DH_CG.dangTai){ if(xong)(DH_CG.cho=DH_CG.cho||[]).push(xong); return; }
+  DH_CG.dangTai=1; if(xong)(DH_CG.cho=DH_CG.cho||[]).push(xong);
+  var het=function(){ DH_CG.dangTai=0; var c=DH_CG.cho||[]; DH_CG.cho=[]; c.forEach(function(f){ try{f()}catch(e){} }); };
+  taiManh('CauHinhGay',function(){ call('layCauHinhGayTatCa',[],function(r){ if(r&&r.ok){ DH_CG.ds=r.ds; DH_CG.ban=r.ban||{}; DH_CG.luc=Date.now(); DH_CG.dm=r.dm; DH_CG.dmTip=r.dmTip; } het(); }); });
+}
+function dhCgVeVao(k,ma,dong,b,ten){
+  var t=b?cgDu(b.dl,dong):cgMau(dong);
+  k.innerHTML='<div style="font-weight:700;margin-bottom:6px">'+esc(dong.ten||ma)+' · '+esc(ten)+'</div>'+(cgLa1K(t)?cgThan1K(t):
+    cgKhuc(t,'ngon')+cgKhuc(t,'chuoi')+'<div class="cg-dung3"><div><h5>A · ĐẦU NGỌN</h5>'+cgCT(t,'A')+'</div><div><h5>C · JOINT</h5>'+cgCT(t,'C')+'</div>'+(cgK3(t.chuoi)?'<div><h5>K · KHỚP GIỮA</h5>'+cgCT(t,'B')+'</div>':'')+'<div><h5>D · ĐUÔI</h5>'+cgCT(t,'D')+'</div></div>'); }
 function dhCgXem(ma){
   var o=document.createElement('div'); o.className='cg-phong dh-cgp'; o.innerHTML='<button type="button" aria-label="Đóng">✕</button><div class="cg-phong-in"><div class="pdesc">Đang tải bản vẽ…</div></div>';
   o.onclick=function(e){ if(e.target===o||e.target.tagName==='BUTTON') o.remove(); }; document.body.appendChild(o);
-  var ve=function(){ call('layCauHinhGay',[ma,0],function(r){ var k=o.querySelector('.cg-phong-in'); if(!k) return;
-    if(!r||!r.ok){ k.innerHTML='<div class="alert a-bd">'+esc((r&&r.msg)||'Không tải được bản vẽ.')+'</div>'; return; }
-    var d=r.dong, b=r.hieuLuc||r.choDuyet, t=b?cgDu(b.dl,d):cgMau(d);
-    k.innerHTML='<div style="font-weight:700;margin-bottom:6px">'+esc(d.ten||ma)+' · '+(r.hieuLuc?'bản hiệu lực v'+r.hieuLuc.tt.pb:(r.choDuyet?'bản chờ duyệt':'mẫu tham khảo – chưa đo'))+'</div>'+
-      cgKhuc(t,'ngon')+cgKhuc(t,'chuoi')+'<div class="cg-dung3"><div><h5>A · ĐẦU NGỌN</h5>'+cgCT(t,'A')+'</div><div><h5>C · JOINT</h5>'+cgCT(t,'C')+'</div>'+(cgK3(t.chuoi)?'<div><h5>K · KHỚP GIỮA</h5>'+cgCT(t,'B')+'</div>':'')+'<div><h5>D · ĐUÔI</h5>'+cgCT(t,'D')+'</div></div>'; }); };
-  if(window.__cgDaNap) ve(); else taiManh('CauHinhGay',function(ok,msg){ if(ok&&window.__cgDaNap) ve(); else { var k=o.querySelector('.cg-phong-in'); if(k) k.innerHTML='<div class="alert a-bd">'+esc(msg||'Không tải được bản vẽ.')+'</div>'; } });
+  var k0=function(){ return o.querySelector('.cg-phong-in'); }, daVe='';
+  var nhan=function(hl,cho){ return hl?'bản hiệu lực v'+hl.tt.pb:(cho?'bản chờ duyệt':'mẫu tham khảo – chưa đo'); };
+  /* bộ vẽ dùng CG.ds để ghép file SKU – nạp danh sách dòng nếu tab Cấu hình gậy chưa mở */
+  var ganDs=function(){ if(window.CG&&!CG.ds.length&&DH_CG.ds){ CG.ds=DH_CG.ds; CG.dm=DH_CG.dm||[]; CG.dmTip=DH_CG.dmTip||[]; } };
+  var veNhanh=function(){ var k=k0(); if(!k||!DH_CG.ds||Date.now()-DH_CG.luc>600000) return false;
+    var dong=DH_CG.ds.filter(function(d){return d.ma===ma})[0]; if(!dong) return false; ganDs();
+    var b=DH_CG.ban[ma]||{}, x=b.hieuLuc||b.choDuyet; dhCgVeVao(k,ma,dong,x,nhan(b.hieuLuc,b.choDuyet)); daVe=JSON.stringify(x||null); return true; };
+  var veMayChu=function(){ call('layCauHinhGay',[ma,0],function(r){ var k=k0(); if(!k) return;
+    if(!r||!r.ok){ if(!daVe) k.innerHTML='<div class="alert a-bd">'+esc((r&&r.msg)||'Không tải được bản vẽ.')+'</div>'; return; }
+    var b=r.hieuLuc||r.choDuyet; if(DH_CG.ban){ DH_CG.ban[ma]={hieuLuc:r.hieuLuc,choDuyet:r.choDuyet}; }
+    if(daVe&&daVe===JSON.stringify(b||null)) return;   /* đã vẽ đúng bản này từ bản tải sẵn */
+    ganDs(); dhCgVeVao(k,ma,r.dong,b,nhan(r.hieuLuc,r.choDuyet)); }); };
+  var chay=function(){ veNhanh(); veMayChu(); };
+  if(window.__cgDaNap&&DH_CG.ds&&Date.now()-DH_CG.luc<=600000) chay();
+  else if(window.__cgDaNap) { if(!veNhanh()) dhCgTaiTruoc(function(){ veNhanh(); }); veMayChu(); }
+  else taiManh('CauHinhGay',function(ok,msg){ if(ok&&window.__cgDaNap) chay(); else { var k=k0(); if(k) k.innerHTML='<div class="alert a-bd">'+esc(msg||'Không tải được bản vẽ.')+'</div>'; } });
 }
 /* 14/11 tối (chủ dự án): nhập theo bộ phận hiện ở BẢNG NỔI thay vì chèn dưới dòng */
 function dhBNoi(){ try{ var nv=document.querySelector('.dh-nav'), hd=document.querySelector('header'); if(nv) document.documentElement.style.setProperty('--dhnav',(nv.offsetHeight+(hd?hd.offsetHeight:0)+14)+'px'); }catch(e){}   /* bảng vừa khung nhìn dưới thanh lọc dính -> tiêu đề bảng luôn thấy */
@@ -4097,6 +4121,8 @@ function tkVeTD(){
   var R=TKTD, ds=R.ngay.slice(0,TKTDN), moc=R.moc, h='';
   if(R.tt4) h+='<div class="dh-ghi">Tăng tốc đăng nhập (08/11): đọc gộp Sheets API <b>'+({bat:'đang bật',chuaKhop:'đã có dịch vụ – đang chờ máy chủ tự kiểm tra (trong 1 ngày)',chuaCo:'chưa có dịch vụ – chạy 2-CAP-NHAT.bat bản mới'}[R.tt4.sheetsApi]||'?')+'</b> · lịch giữ nóng nhật ký <b>'+(R.tt4.lich?'đang chạy (5 phút/lần, 6h–22h)':'chưa cài – mở web bằng tài khoản chủ sở hữu để tự cài')+'</b></div>';   /* 08/11 đợt 4 */
   h+='<div class="dh-ghi">Số đo <b>thật</b> từ máy của người dùng (gồm cả đường truyền mạng), gửi về tự động. Chọn: '+[1,7,14].map(function(n){return '<button type="button" class="btn sm'+(TKTDN===n?' pri':'')+'" onclick="TKTDN='+n+';tkVe()">'+(n===1?'Hôm nay':n+' ngày')+'</button>'}).join(' ')+' · Nhật ký sản xuất hiện có <b>'+qtSo(R.nhatKyDong,0)+'</b> dòng'+(R.nkDem?' · bản nhớ dùng chung đang có':'')+'</div>';
+  /* 29/11: chủ sở hữu xuất số đo ra sheet TocDoWeb để Claude tải về phân tích */
+  if(window.ME&&ME.laOwner) h+='<div class="dh-ghi"><button type="button" class="btn sm" onclick="var b=this;b.disabled=true;call(\'xuatTocDoSheet\',[],function(r){b.disabled=false;toast((r&&r.msg)||\'Lỗi\',!!(r&&r.ok));})">⇩ Xuất số đo ra Sheet "TocDoWeb"</button> – ghi 14 ngày gần nhất vào Sheet CSDL KPI để phân tích phần nào chậm.</div>';
   if(!ds.length) return h+'<div class="card"><div class="dh-ghi">Chưa có số đo. Sau khi cập nhật web, mọi người dùng vài giờ là có số.</div></div>';
   /* 1. trải nghiệm theo vai trò */
   var vt={}; ds.forEach(function(n){ Object.keys(n.o.v||{}).forEach(function(k){ vt[k.split('|')[1]]=1; }); });
