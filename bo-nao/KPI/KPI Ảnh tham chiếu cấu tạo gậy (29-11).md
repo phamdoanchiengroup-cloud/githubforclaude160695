@@ -33,3 +33,9 @@ Chủ dự án gửi 29/11 khuya (14 ảnh, lưu ở `kpi-app/anh/tham-chieu-gay
 - Mặc định mới: không collar chuôi (`chuoi.collar.h` = 0, chỉ in họa tiết); collar ngọn = khối cổ POM / Bakelite lộ 3 mm; khối cổ chôn 59 mm (đo ảnh 13; chọn "gắn POM" thì 45); không thanh nối thép trong chuôi (2D 736).
 - Demo: `scratchpad/demo-ban-ve-gay.html` (Radial tarô thẳng + Uniloc ren cái đồng pilot 3 mm), dựng bằng `scratchpad/cg-demo.js` từ bản xem thử.
 - **Còn hỏi**: trên ảnh pin Uniloc của bản vẽ Rhino, đoạn ren nằm khoảng 21–27 mm phía trên vai pin, tức là lộ ra ngoài lỗ bậc 3,5 mm. Chủ dự án nói "ren Uniloc chìm trong đầu chuôi". Cần chốt: ren pin nằm trong lỗ bậc sâu hơn, hay ren nằm trong ren cái của ngọn.
+
+## Phân tích lại đầu chuôi + Uniloc (29/11 khuya, chủ dự án: "vẽ chưa đúng" – ảnh 05 + ảnh 03)
+- Đo trên ảnh 05 (Ø chuôi 21,5 = 107 px): đầu chuôi là **khối POM chiếm hết lòng vỏ**, dài ≈ 50 mm; mặt đầu có **lỗ bậc Ø ≈ 13,7, sâu ≈ 16 mm**; vai pin ở đáy lỗ. Ren tròn của pin chạy từ mặt chuôi xuống trong lỗ (≈ 16 mm chìm + ≈ 21 mm lộ = 37 ≈ "thò 35,85" bản vẽ Rhino); thân ren nhỏ phía dưới ≈ 29 mm chôn trong POM. Không veneer ở đầu.
+- Ảnh 03 (Raven Uniloc): mặt chuôi có vòng ngoài đen + lỗ bậc, chỉ thấy **pin trơn**; ren Uniloc nằm trong lỗ. Theo ảnh pin Rhino (ren cách vai 21–27 mm) → lỗ bậc **sâu 24**, ren pin ngang mặt chuôi, ăn vào pilot 3 mm của ren cái đồng ngọn.
+- Đuôi (ảnh 05): **ống POM thành dày** gần sát vỏ, ren trong suốt, 2 quả cân đồng (1 ngắn, 1 dài), bumper cao su tròn vặn vào; không veneer cap. Cục nặng giữa: thanh tròn nhỏ (~Ø8) dài ~70 ở ranh 2 lớp foam.
+- Web: CG_REN cột [14] lỗ bậc (Radial 16, Uniloc 24, loại có pilot = pilot + 0,5), ô `chuoi.loBac.sau / d`, `chuoi.khoiCan.d`; mặc định veneer đầu 0, khối pin Ø18 × (lỗ bậc + chôn + 5, ≥ 50), cap 0, bumper Ø = Ø đáy − 0,5, ống cân Ø24.
