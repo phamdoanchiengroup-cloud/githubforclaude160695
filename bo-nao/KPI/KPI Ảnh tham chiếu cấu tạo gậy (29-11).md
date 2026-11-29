@@ -51,3 +51,9 @@ Chủ dự án gửi 29/11 khuya (14 ảnh, lưu ở `kpi-app/anh/tham-chieu-gay
 - Radial: **đúng, không sửa nữa**.
 - Uniloc: đoạn ren trên của pin phải **chìm trong chuôi** → vai pin chìm **29 mm** dưới mặt chuôi (đo ảnh pin Rhino: ren ở 22–27 mm trên vai), lỗ bậc vẫn 10 mm, dưới đó lỗ thẳng Ø pin + 0,4 tới vai. Ô `chuoi.pin.chim` (CG_CHIM: Uniloc 29, loại khác = đáy lỗ bậc).
 - Ống quả cân POM đen dài **80** (gậy 2 khúc). Khối giữ pin bằng **epoxy AB đen** (không phải POM).
+
+## Góp ý lần 5 (29/11 khuya) – đã sửa, demo lần 5
+- Ren cái kim loại dài **30–35** (Uniloc 33; công thức: max(30, bảng, phần pin lộ + 2), tối đa 35).
+- Ống quả cân POM đen: ren **5/8-11** (quả cân Ø15,9), **khít lòng vỏ chuôi** – `cgLongOngCan` / `cgOngKhit` (Ø = lòng vỏ tại đầu ống); kiểm tra dùng cùng công thức.
+- Uniloc: **bước ren đầu tiên ngang mặt chuôi**, các bước còn lại chìm → vai pin chìm **25** (CG_CHIM). Kiểm tra "pin lộ khỏi mặt chuôi" = thò − chìm.
+- Đạn ngọn = **bulong lục giác chìm** (vẽ lỗ lục giác + vạch ren); cục nặng gắn POM cổ ngọn = **bulong M16**. Cục nặng chuôi = **sắt Ø12**.
