@@ -78,3 +78,9 @@ Phần "KPI và sản xuất" tách từ [[Quyết định của chủ dự án]
 - (09/11) File SKU dùng cho Cấu hình gậy theo **cách A** (điền sẵn mẫu + kiểm tra chéo); **không vẽ Nối**; chiều rộng file in = chu vi chuôi. – [[KPI Cấu hình gậy – bản vẽ kỹ thuật (08-11)]]
 
 - 16/11: Học từ ERPNext – **làm cả 3 phần**: báo cáo hàng hỏng + giờ công làm lại (TP/PP chỉ thấy bộ phận mình, ban điều hành thấy hết, có trong báo cáo tháng + PDF lãnh đạo); hạn chuẩn từng bộ phận lùi từ deadline (chỉ cảnh báo, không chặn; **có email 8h**); dự báo đơn theo kênh. – [[KPI Học hỏi ERPNext (16-11)]]
+
+## Cấu hình gậy theo 5 mục + bán thành phẩm (chốt 29/11)
+- **Kiểm soát cấu hình gậy theo 5 mục chính: loại chuôi · loại ngọn · loại ren · loại phíp · loại tip.** Mỗi dòng sản phẩm (EVO 1, Retro 2, EVO 3, EVO 4, Z-Pure, Z-Nitro…) dùng chung **1 cấu hình**. Thiết kế lại form + bản vẽ tab Cấu hình gậy cho phù hợp. – [[KPI Cấu hình gậy – bản vẽ kỹ thuật (08-11)]]
+- Loại chuôi / ngọn = mã bán thành phẩm trong 2 file chủ dự án gửi 29/11 (18 chuôi, 41 ngọn). Nhân viên điền cấu hình từng dòng vào `Cau-hinh-dong-san-pham-can-dien.xlsx` (gửi lại 30/11 – 01/12).
+- Mọi dòng Rhino có ký hiệu **RHI** trong SKU dùng chuôi **Ø đáy 30.8**; dòng khác tùy chọn. Số "747" trong mô tả SKU gậy = **dài ngọn**. EVO 4: chủ dự án kiểm lại sau.
+

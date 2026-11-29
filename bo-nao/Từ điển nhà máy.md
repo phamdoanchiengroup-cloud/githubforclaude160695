@@ -36,3 +36,10 @@ Tên gọi trong xưởng / trên web để phiên sau hiểu đúng câu chủ 
 ## Công cụ
 - **2-CAP-NHAT.bat** = cập nhật web bằng clasp trên máy chủ dự án. **Qoder** = AI trên máy chủ dự án làm việc nhỏ.
 - **Sheet cầu nối** = bản IMPORTRANGE chỉ đọc để Claude lấy số thật ([[Liên kết và công cụ]]).
+
+## Mã bán thành phẩm chuôi / ngọn (chủ dự án giải thích 29/11)
+- **Mã chuôi** `Vật liệu/Ø đáy/Ø đầu/dài/oz` – vd. `Mix carbon/30.8/20.9/736/14.0-14.2`: Ø đáy chuôi 30.8 (RHI dùng 30.8) hoặc 31.3; Ø đầu 20.9 (bọc da) / 21.3 (tay trơn); dài 736 (Glass 740 = 1480/2, 725 = 1450/2; nhảy 280-150, 330-130… = khúc trên – đuôi rời); **14.0-14.2 = khối lượng phôi chuôi (oz) khi xưởng Phôi thô giao sang Sơn**. "nối 4''/6''/8''" = tay nối.
+- **Mã ngọn** `Vật liệu/kiểu côn/Ø tip/Ø cổ/dài[/đạn 17/collar]`: ngọn chia 2 đoạn – từ cổ Ø21.5 lên giữa là **côn**, từ giữa lên đỉnh là côn (**COCO = conical taper**) hoặc trụ (**CYCO = protaper**, "cylinder-conical"); **SJR1 / SJR2** = ngọn gậy nhảy; **G** = ngọn glassfiber 12.5; 1480-2 / 1450-2 = ngọn glass 740 / 725.
+- **Đạn (cục nặng ngọn)**: ốc ren hoặc cục kim loại giữa lõi ngọn để tăng khối lượng + chỉnh cân bằng; nhà máy đặt ở **170 mm tính từ cổ ngọn Ø21.5 lên** ("đạn 17").
+- **POM / Bakelite** ở cổ ngọn = vật liệu lắp vào cổ để taro ren cái. Đa số **POM**; **Bakelite** chỉ dòng gậy + ngọn **MUST** và vài dòng dealer / OEM đặc biệt.
+
