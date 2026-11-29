@@ -57,3 +57,8 @@ Chủ dự án gửi 29/11 khuya (14 ảnh, lưu ở `kpi-app/anh/tham-chieu-gay
 - Ống quả cân POM đen: ren **5/8-11** (quả cân Ø15,9), **khít lòng vỏ chuôi** – `cgLongOngCan` / `cgOngKhit` (Ø = lòng vỏ tại đầu ống); kiểm tra dùng cùng công thức.
 - Uniloc: **bước ren đầu tiên ngang mặt chuôi**, các bước còn lại chìm → vai pin chìm **25** (CG_CHIM). Kiểm tra "pin lộ khỏi mặt chuôi" = thò − chìm.
 - Đạn ngọn = **bulong lục giác chìm** (vẽ lỗ lục giác + vạch ren); cục nặng gắn POM cổ ngọn = **bulong M16**. Cục nặng chuôi = **sắt Ø12**.
+
+## Chốt cuối (29/11 khuya) – chủ dự án: "các thông tin khác đều đúng rồi, rất tốt", đẩy thẳng lên web
+- Vách ngọn **1 mm**; vách chuôi **2–2,5 mm** (mặc định 2,2). Khối giữ pin epoxy tự lấy Ø = lòng vỏ đầu chuôi (`cgOngKhit`).
+- **Bỏ vòng inlay be** trên chuôi (nhà máy không có) – `chuoi.vien.h` mặc định 0.
+- Sửa lỗi bắt được khi kiểm thử: gậy 3 khúc không vẽ được (nhãn rỗng trong danh sách nhãn khi dời khúc) – lọc nhãn rỗng.

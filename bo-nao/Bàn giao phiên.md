@@ -8,6 +8,7 @@ Chỉ giữ khoảng 2 tuần gần nhất (từ 16/11). Phần cũ hơn (15/11 
 
 
 ## 29/11 khuya – ĐÃ LÀM LẠI TAB CẤU HÌNH GẬY THEO 5 MỤC (làm ngay trong phiên, chủ dự án không muốn chuyển phiên)
+- Bản vẽ sửa 5 lượt theo 14 ảnh nhà máy, chủ dự án duyệt ("rất tốt") → đã đẩy. Chi tiết: [[KPI Ảnh tham chiếu cấu tạo gậy (29-11)]].
 - Xong mục 1–3 + phần "747 = dài ngọn" của mục 4 (chi tiết, tên hàm, kiểm thử: [[KPI Cấu hình gậy – bản vẽ kỹ thuật (08-11)]] mục 29/11). Thêm theo yêu cầu mới: 21 loại joint pin theo ảnh chủ dự án gửi, vẽ **ren cái kim loại** ở cổ ngọn cho loại pin cần.
 - Đã push nhánh `claude/beautiful-ptolemy-f2j7za`. Chủ dự án CHƯA chạy 2-CAP-NHAT.bat (Code.gs, Index.html, QuyTrinh.html, CauHinhGay.html) cho: email 7h30, 14 tiện ích, hỏi đơn cụ thể, cấu hình gậy 5 mục.
 - Còn chờ: file nhân viên điền `Cau-hinh-dong-san-pham-can-dien.xlsx` (30/11 – 01/12) → nạp 5 mục cho 53 dòng (lưu bản chờ duyệt bằng `luuCauHinhGay` hoặc hướng dẫn nhân viên chọn trên web) + tạo dòng cho 11 nhóm SKU chưa có dòng (Cấu hình sản phẩm) + gom phíp thành danh mục. EVO4: chủ dự án kiểm lại sau.
