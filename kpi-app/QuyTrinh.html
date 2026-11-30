@@ -4205,6 +4205,8 @@ var KHVT_MUC=[['chuoi','Chuôi'],['ngon','Ngọn'],['ren','Ren (joint)'],['phip'
 var KHVT_TAB=[['can','Cần làm'],['xuong','Việc từng bộ phận'],['thang','Theo tháng'],['hao','Hao hụt']];
 var KHVT_LOAI={GAY:1,GAY1K:1,CHUOI:1,NGON:1};
 /* Phíp mika là 1 khối nguyên (ferrule + tenon): trên 5 ly, dưới 7 ly → "Mika 5/7" (chủ dự án 29/11) */
+/* 30/11 (chủ dự án): tip tên có crystal / clear = chỉ phần PAD, 2 lớp (pad đen 1 mm + pad trong suốt 1 mm) */
+function khvtTip(x){ x=String(x||'').trim(); if(x==='Time 9 xanh 1 đen') x='Time 9 xanh 2 đen'; return /crystal|clear/i.test(x)&&!/pad 2 lớp/.test(x)?x+' · pad 2 lớp (đen + trong suốt)':x; }
 function khvtPhip(x){ x=String(x||'').trim(); return /^mika\s*[57]\s*(ly|mm)?$/i.test(x)?'Mika 5/7':x; }
 function khvtTen(b,k){ return (k&&k!=='KHONG'&&k!=='—')?dhTen(b,k):''; }
 function khvtDongTen(p){ var d=DH&&DH.dongMap&&DH.dongMap[p.dong]; return (d&&d[1])||(p.dong?p.dong:PL_LOAI_TEN(p.loai)); }
@@ -4218,7 +4220,7 @@ function khvtM(p){ var m=(KHVT.muc&&KHVT.muc[p.dong])||{}, coC=p.loai==='GAY'||p
     ngon:coN?lay('ngon',khvtTen('ngon',p.ngon)||'Ngọn chưa rõ loại'):'',
     ren:(coC||coN)?lay('ren',khvtTen('ren',p.ren)||'Ren chưa rõ'):'',
     phip:(coN||mot)?lay('phip',bk?'Bakelite dark navy':'Mika 5/7'):'',
-    tip:(coN||mot)?lay('tip',khvtTen('tip',p.tip)||'Tip chưa rõ'):'',
+    tip:(coN||mot)?khvtTip(lay('tip',khvtTen('tip',p.tip)||'Tip chưa rõ')):'',
     nRen:(coC||coN)?(k3?2:1):0 };   /* gậy nhảy / phá nhảy 3 khúc: 2 bộ ren (khớp giữa giống hệt khớp chính) */
   o.sku=sku; o.cau=!!(KHVT.muc&&KHVT.muc[p.dong]); return o; }
 function khvtNhomVL(k,p){ return k==='chuoi'?(p.vlC||'KHAC'):k==='ngon'?(p.vlN||'KHAC'):''; }

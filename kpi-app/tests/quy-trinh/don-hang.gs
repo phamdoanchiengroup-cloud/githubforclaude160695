@@ -49,7 +49,8 @@ var PL_NGON = {
   CAROM: 'Carom 710 12.0', KHONG: '—'
 };
 var PL_TIP = {
-  TIME3: 'Time 3 (Crystal)', TIMEK: 'Time 9 xanh 1 đen', DEN7: 'Đen 7 lớp / microfiber', BAK: 'Bakelite (phá / nhảy)', NISHIKI: 'Nishiki',
+  TIME1C: 'Time 1 Crystal', TIME2C: 'Time 2 Crystal', TIME3: 'Time 3 (Crystal)', TIME4C: 'Time 4 Crystal', TIMEK: 'Time 9 xanh 2 đen',   /* 30/11 (chủ dự án): thêm Time 1 / 2 / 4 Crystal; Time 9 xanh 1 đen → 2 đen */
+   DEN7: 'Đen 7 lớp / microfiber', BAK: 'Bakelite (phá / nhảy)', NISHIKI: 'Nishiki',
   ZAN: 'Zan', KAMUI: 'Kamui', CB8: 'Cuebots 8 lớp da lợn', DALON: 'Da lợn', TIME4: 'Time 4 (carom)', KHONG: '—'
 };
 var PL_REN = { R388: '3/8-8', R3810: '3/8-10', R3811: '3/8-11', R3814: '3/8-14', R51614: '5/16-14', R51618: '5/16-18', UNI: 'Uniloc / UNI-QR',

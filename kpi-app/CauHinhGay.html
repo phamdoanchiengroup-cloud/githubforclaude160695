@@ -173,7 +173,7 @@ function cgMau(d){
   /* Ngọn theo bản vẽ nhà máy: 735 từ mặt joint tới hết ferrule (không tính tip + pad). Gậy nhảy / phá nhảy: Ø theo bảng "Nhảy full carbon"
      (21,37 ở joint → 16,14 cách đầu 335 → 13,87 ở đầu), gậy đánh giữ Ø mẫu cũ. */
   var nh=kieu==='NHAY'||kieu==='PHANHAY', oD=nh?[13.87,335,13.87,21.37]:[12.4,381,12.4,21.6];   /* 29/11: pro taper là hình trụ (Ø đầu = Ø cuối pro taper) */   /* forearm, tay cầm, sleeve (31 = collar + cap + bumper) */
-  var M={ ngon:{ tip:{d:oD[0],h:7,vl:(d&&d.tenTip)||'Da thuộc'}, pad:{h:1.2,vl:'Sợi đen'}, ferrule:{h:5,vl:'Sứ / composite trắng',tenonD:Math.round((oD[0]-2)*10)/10,tenonL:7},
+  var M={ ngon:{ tip:{d:oD[0],h:7,vl:cgTipVl(d&&d.tenTip)}, pad:cgPad(d&&d.tenTip), ferrule:{h:5,vl:'Sứ / composite trắng',tenonD:Math.round((oD[0]-2)*10)/10,tenonL:7},
       ong:{vl:ong,loi:'Foam polyurethane',day:1,dai:727,dDau:oD[0],proDai:oD[1],dPro:oD[2],dJoint:oD[3],nutTruoc:0,nutSau:0,nutVl:'Gỗ maple'}, collar:{d:oD[3],h:3,vl:'POM'}, insert:{d:18.5,l:Math.max(30,Math.ceil(((cgRenTT(ren)||[])[6]||0)+2)),vl:'Đồng thau',ren:ren} },
     chuoi:{ collar:{d:oD[3],h:0,vl:'Không có – in họa tiết'}, pin:(function(){ var r=cgRenTT(ren)||[]; return {ren:ren,d:r[2]||9.525,tho:r[6]||12.7,buoc:r[3]||3.175,kieu:r[4]==='tròn'?'tròn':'V',chon:r[7]||70,vl:'Thép'}; })(),
       kieu:'carbon', vo:{day:2.2},
@@ -226,12 +226,17 @@ function cgRenSau(n){ return cgN(n.insert.l); }
 /* ===== 29/11: DANH MỤC BÁN THÀNH PHẨM + 5 MỤC CHÍNH (chuôi · ngọn · ren · phíp · tip) =====
    Mặc định CG_BTP (va-cau-hinh-gay-web.py chèn từ btp/btp.json – 2 file chủ dự án gửi 29/11) + thêm / ẩn ở sheet DanhMucCauHinh (máy chủ). */
 var CG_BTP={"chuoi":[{"ma":"Mix carbon/30.8/20.9/736/14.0-14.2","ghi":"bọc da"},{"ma":"Mix carbon/30.8/20.9/736/14.2-14.4","ghi":""},{"ma":"Mix carbon/30.8/20.9/736/14.8-15.0","ghi":""},{"ma":"Mix carbon/30.8/21.3/736/13.6-13.8","ghi":"tay trơn"},{"ma":"Mix carbon/31.3/20.9/736/14.2-14.4","ghi":"bọc da"},{"ma":"Mix carbon/31.3/20.9/736/14.8-15.0","ghi":""},{"ma":"Mix carbon/31.3/21.3/736/13.6-13.8","ghi":"tay trơn"},{"ma":"Mix carbon/31.3/21.3/385-350/13.8/14.0","ghi":"phá nhảy"},{"ma":"Mix carbon/26.0/21.3/280-150/7.5-8.0","ghi":"Nhảy"},{"ma":"Mix carbon/26.0/21.3/330-130/7.5-8.0","ghi":""},{"ma":"Mix carbon/26.0/21.3/300-120/7.5-8.0","ghi":""},{"ma":"Mix carbon/26.0/21.3/390-100/7.5-8.0","ghi":""},{"ma":"Mix carbon/26.0/21.3/390/7.0-7.5","ghi":""},{"ma":"Glass/30.3/21.3/740/13.6-13.8","ghi":"1480/2"},{"ma":"Glass/30.3/21.3/725/13.6-13.8","ghi":"1450/2"},{"ma":"Glass/30.3/30.3/10,16/3.1-3.3","ghi":"nối 4''"},{"ma":"Glass/30.5/30.8/15,24/3.7-3.9","ghi":"nối 6''"},{"ma":"Glass/30.5/30.8/20,32/?","ghi":"nối 8''"}],"ngon":["Full Carbon/CYCO/11.8/21.5/747","Full Carbon/CYCO/12.0/22.0/710","Full Carbon/CYCO/12.4/21.5/747","Full Carbon/CYCO/12.5/21.5/747","Full Carbon/CYCO/12.6/21.5/747","Full Carbon/CYCO/12.7/21.5/747","Full Carbon/CYCO/12.8/21.5/747","Full Carbon/CYCO/12.9/21.5/747","Full Carbon/CYCO/13.0/21.5/736","Full Carbon/CYCO/13.0/21.5/747","Full Carbon/CYCO/13.2/21.5/747","Full Carbon/SJR1/13.9/21.5/736","Full Carbon/SJR2/9.0/21.5/747","Full Carbon/COCO/9.5/21.5/747","Full Carbon/COCO/10.5/21.5/747","Full Carbon/COCO/11.8/21.5/747","Full Carbon/COCO/12.2/21.5/747","Full Carbon/COCO/12.5/21.5/736","Full Carbon/COCO/12.5/21.5/747","Full Carbon/COCO/11.8/21.5/736/đạn 17/POM","Full Carbon/COCO/11.8/21.5/747/đạn 17/POM","Full Carbon/COCO/12.5/21.5/736/đạn 17/POM","Full Carbon/COCO/12.5/21.5/747/đạn 17/POM","Full Carbon/COCO/11.8/21.5/736/đạn 17/Bakelite","Full Carbon/COCO/11.8/21.5/747/đạn 17/Bakelite","Full Carbon/COCO/12.5/21.5/736/đạn 17/Bakelite","Full Carbon/COCO/12.5/21.5/747/đạn 17/Bakelite","Mix Carbon/12.5/21.5/736","Mix Carbon/12.5/21.5/747","Mix Carbon/G/12.5/21.5/736","Mix Carbon/G/12.5/21.5/747","Mix Carbon/CYCO-COCO/13.0/21.5/736","Mix Carbon/CYCO-COCO/13.2/21.5/736","Mix Carbon/SJR1-SJR2/13.5/21.5/736","Mix Carbon/SJR1-SJR2/13.9/21.5/736","Mix Carbon/SJR1-SJR2/13.9/21.5/750","Glassfiber/1450-2/12.2/21.5/725","Glassfiber/1480-2/12.5/21.5/736","Glassfiber/1480-2/12.5/21.5/740","Glassfiber/1480-2/12.5/21.5/750","Glassfiber/SJR2/13.9/21.5/736"]};
-var CG_PHIP0=['Mika 5/7','Bakelite trắng ngà','Bakelite nâu','Bakelite dark navy'];   /* 29/11 (chủ dự án): phíp mika là 1 khối nguyên – trên 5 ly, tenon dưới 7 ly → "Mika 5/7"; bỏ "Mika 7 ly" */
+var CG_PHIP0=['Mika 5/7','Mika 3/7','Bakelite trắng ngà','Bakelite nâu','Bakelite dark navy'];   /* 29/11 (chủ dự án): phíp mika là 1 khối nguyên – trên 5 ly, tenon dưới 7 ly → "Mika 5/7"; bỏ "Mika 7 ly" */
 var CG_TIP_BK=['Bakelite trắng ngà','Bakelite nâu','Bakelite dark navy'];   /* 29/11 (chủ dự án): 3 loại bakelite – gậy phá, phá nhảy, nhảy dùng tip + phíp bakelite */
+var CG_CAN_C={'co':'Có – khối đối trọng sắt trong chuôi','khong':'Không có'};   /* 30/11 (chủ dự án): mục "Cục nặng chuôi" có / không */
+/* 30/11 (chủ dự án): tip tên có "crystal" / "clear" = CHỈ phần PAD, thường 2 lớp: pad đen 1 mm + pad trong suốt 1 mm (tip da phía trên là tip thường) */
+function cgCrys(ten){ return /crystal|clear/i.test(String(ten||'')); }
+function cgPad(ten){ return cgCrys(ten)?{h:2,vl:'2 lớp: đen 1 mm + trong suốt 1 mm ('+String(ten)+')',lop:2}:{h:1.2,vl:'Sợi đen'}; }
+function cgTipVl(ten){ return (!ten||ten==='—'||cgCrys(ten))?'Da thuộc':ten; }
 var CG_CAN={'giua':'Cục nặng giữa ngọn (gậy phá)','17':'Đạn ở 170 mm từ cổ ngọn','pom':'Gắn vào cục POM cổ ngọn (cách cổ 45–50 mm)','khong':'Không có – foam tỷ trọng cao'};
 /* Mã ngọn: Vật liệu/kiểu côn/Ø tip/Ø cổ/dài[/đạn 17/POM|Bakelite] (kiểu côn có thể không ghi) */
 function cgDocNgon(ma){ var a=String(ma||'').split('/').map(function(x){return x.trim()}), o={vl:a[0]||'',kieu:'',tip:0,co:0,dai:0,can:'',coVl:''}, so=[];
-  a.slice(1).forEach(function(x){ if(/^\d+([.,]\d+)?$/.test(x)) so.push(Number(x.replace(',','.'))); else if(/^đạn\s*17|^dan\s*17/i.test(x)) o.can='17'; else if(/^pom$/i.test(x)) o.coVl='POM'; else if(/^bakelite$/i.test(x)) o.coVl='Bakelite'; else if(!so.length) o.kieu=x; });
+  a.slice(1).forEach(function(x){ if(/^\d+([.,]\d+)?$/.test(x)) so.push(Number(x.replace(',','.'))); else if(/^đạn\s*17|^dan\s*17/i.test(x)) o.can='17'; else if(/^pom$/i.test(x)) o.coVl='POM'; else if(/^bakelite$/i.test(x)) o.coVl='Bakelite'; else if(/^epoxy(\s*ab)?$/i.test(x)) o.coVl='Epoxy AB'; else if(!so.length) o.kieu=x; });
   o.tip=so[0]||0; o.co=so[1]||0; o.dai=so[2]||0;
   o.con=/^CYCO/i.test(o.kieu)?'CYCO':/^COCO|^SJR|^G$|-2$/i.test(o.kieu)?'COCO':/glass/i.test(o.vl)?'COCO':'';
   o.ten=(o.con==='CYCO'?'protaper (đoạn trên trụ)':o.con==='COCO'?'côn đều (đoạn trên côn)':'')+(/^SJR/i.test(o.kieu)?' · ngọn gậy nhảy':'')+(/^G$/i.test(o.kieu)?' · ngọn glassfiber 12.5':'');
@@ -279,7 +284,10 @@ function cgApMuc(t,muc){ var m=t.muc||(t.muc={}), dd=t.daDo||{}, n=t.ngon, c=t.c
       ['d','l','vl','kieu'].forEach(function(k){ if(dd[cgK('ngon.insert.'+k)]) n.insert[k]=cu[k]; }); if(dd[cgK('ngon.co.l')]&&n.co) n.co.l=cuCo; if(dd[cgK('ngon.insert.pilot')]) n.insert.pilot=cu.pilot; ['sau','d'].forEach(function(k){ if(dd[cgK('chuoi.loBac.'+k)]) c.loBac[k]=cu.lb[k]; }); if(dd[cgK('chuoi.khoiPin.l')]) c.khoiPin.l=cu.kp; if(dd[cgK('chuoi.pin.chim')]) c.pin.chim=cu.chim; } }
   if(muc==='ren'&&m.ren&&cgK3(c)&&c.noi){ dat('chuoi.noi.tho',c.pin.tho); dat('chuoi.noi.chon',c.pin.chon); dat('chuoi.noi.pinD',c.pin.d); dat('chuoi.noi.ren',c.pin.ren+(c.pin.ngan?' ngắn (2/3)':'')); }   /* khớp giữa dùng cùng pin */
   if(muc==='phip'&&m.phip) dat('ngon.ferrule.vl',m.phip);
-  if(muc==='tip'&&m.tip) dat('ngon.tip.vl',m.tip);
+  if(muc==='tip'&&m.tip){ var pd=cgPad(m.tip), padCu=/^2 lớp: đen/.test(String(n.pad.vl||''));
+    if(cgCrys(m.tip)){ dat('ngon.pad.h',pd.h); dat('ngon.pad.vl',pd.vl); if(cgCrys(n.tip.vl)||!n.tip.vl) dat('ngon.tip.vl','Da thuộc'); }   /* tip crystal / clear = phần pad 2 lớp */
+    else { dat('ngon.tip.vl',m.tip); if(padCu){ dat('ngon.pad.h',1.2); dat('ngon.pad.vl','Sợi đen'); } } }
+  if(muc==='canC'&&m.canC&&c.khoiCan){ if(m.canC==='khong') dat('chuoi.khoiCan.dai',0); else if(!cgN(c.khoiCan.dai)&&!cgK3(c)){ dat('chuoi.khoiCan.dai',70); cgCanGiua(c,dd); } }
   if(muc==='co'&&m.co){ dat('ngon.co.vl',m.co); dat('ngon.collar.vl',m.co); }
   if(muc==='can'&&m.can){ n.co=n.co||{}; n.can=n.can||{};
     if(m.can!=='pom'&&cgN(n.co.l)<59) dat('ngon.co.l',Math.max(59,Math.ceil(cgN(n.insert.l)+3)));
@@ -290,7 +298,7 @@ function cgApMuc(t,muc){ var m=t.muc||(t.muc={}), dd=t.daDo||{}, n=t.ngon, c=t.c
     var ds=cgDoan(t), xc=ds.xJoint-cgN(n.can.vt)-cgN(n.can.dai)/2, lg=cgDTai(ds,xc)-2*cgN(n.ong.day);
     if(cgN(n.can.vt)>0&&lg>2&&m.can!=='pom') dat('ngon.can.d',Math.round((lg-0.4)*10)/10); }
   return t; }
-function cgApHet(t){ ['chuoi','ngon','ren','phip','tip','co','can'].forEach(function(k){ cgApMuc(t,k); }); return t; }
+function cgApHet(t){ ['chuoi','ngon','ren','phip','tip','co','can','canC'].forEach(function(k){ cgApMuc(t,k); }); return t; }
 /* Điền số từ file SKU vào mẫu (ô vẫn vàng "chưa đo", ghi chú "theo file SKU") */
 function cgApSku(M,SP,k3,d){ if(!SP||!SP.n) return M; var n=M.ngon, c=M.chuoi, src={}, dat=function(p,v){ cgDat(M,p,v); src[p]=1; };
   if(SP.tipD){ dat('ngon.tip.d',SP.tipD); dat('ngon.ong.dDau',SP.tipD); if(n.ong.dPro<SP.tipD) n.ong.dPro=SP.tipD; }
@@ -342,7 +350,7 @@ var CG_TRUONG = [
 ];
 /* 29/11 (chủ dự án): 5 mục chính quản lý cấu hình – mỗi dòng sản phẩm 1 cấu hình. Giá trị chọn từ danh mục bán thành phẩm (CG_BTP + sheet DanhMucCauHinh) */
 var CG_TRUONG_MUC = [['muc.chuoi','Loại chuôi','','s'],['muc.ngon','Loại ngọn','','s'],['muc.ren','Loại ren (joint pin)','','s'],['muc.phip','Loại phíp','','s'],['muc.tip','Loại tip','','s'],
-  ['muc.can','Cục nặng ngọn','','s'],['muc.co','Vật liệu cổ ngọn','','s']];
+  ['muc.can','Cục nặng ngọn','','s'],['muc.co','Vật liệu cổ ngọn','','s'],['muc.canC','Cục nặng chuôi','','s']];
 var CG_TRUONG_1K = [   /* 15/11: gậy 1 khúc */
   ['Đầu gậy', [['mot.tip.d','Tip Ø (12.5 / 12.2)','mm'],['mot.tip.h','Tip cao','mm'],['mot.tip.vl','Tip vật liệu','','s'],['mot.pad.h','Pad dày','mm'],['mot.pad.vl','Pad vật liệu','','s'],['mot.ferrule.h','Ferrule cao','mm'],['mot.ferrule.vl','Ferrule vật liệu','','s']]],
   ['Thân – ống nguyên cây', [['mot.ong.vl','Ống vật liệu','','s'],['mot.ong.loi','Lõi','','s'],['mot.ong.day','Thành ống dày','mm'],['mot.ong.dai','Ống dài (sau ferrule tới bumper)','mm'],['mot.ong.dDau','Ø đầu ống','mm'],
@@ -457,7 +465,7 @@ function cgKiemTra(t,d){
   return ra; }
 
 /* ===================== BỘ VẼ (SVG, nền giấy trắng) ===================== */
-var CG_VL=[ [/navy/i,'#1b2a4a','#1b2a4a'], [/bakelite.*(trắng|ngà)|bakêlit.*(trắng|ngà)/i,'#efe6cf','#efe6cf'], [/bakelite|bakêlit/i,'#7a3a1c','url(#cgHbk)'], [/tỷ trọng cao|ty trong cao/i,'#c9b27a','#d9c48f'], [/đạn|cục nặng|chì|bulong/i,'#8a929b','url(#cgHth)'], [/pom|nhựa đen|phenolic|epoxy/i,'#1f2328','url(#cgHpo)'], [/veneer/i,'#2b62b8','url(#cgHve)'], [/inlay/i,'#e7d6ad','#e7d6ad'],
+var CG_VL=[ [/pad trong suốt/i,'#dcecf3','#dcecf3'], [/navy/i,'#1b2a4a','#1b2a4a'], [/bakelite.*(trắng|ngà)|bakêlit.*(trắng|ngà)/i,'#efe6cf','#efe6cf'], [/bakelite|bakêlit/i,'#7a3a1c','url(#cgHbk)'], [/tỷ trọng cao|ty trong cao/i,'#c9b27a','#d9c48f'], [/đạn|cục nặng|chì|bulong/i,'#8a929b','url(#cgHth)'], [/pom|nhựa đen|phenolic|epoxy/i,'#1f2328','url(#cgHpo)'], [/veneer/i,'#2b62b8','url(#cgHve)'], [/inlay/i,'#e7d6ad','#e7d6ad'],
   [/foam.*(đậm|dam|tối)/i,'#2c4f88','url(#cgHfd)'], [/foam.*(nhạt|xanh)/i,'#a8c7e8','url(#cgHfx)'], [/carbon/i,'#3a434d','url(#cgHcb)'], [/foam/i,'#efe8d6','url(#cgHfo)'], [/đồng/i,'#c9a24a','url(#cgHdo)'], [/thép|inox|kim|sắt/i,'#c9d0d6','url(#cgHth)'],
   [/gỗ/i,'#d9b98c','url(#cgHgo)'], [/linen|vải|da sport|grip/i,'#6b7480','url(#cgHli)'], [/cao su/i,'#3c3f44','#3c3f44'], [/glass|gf/i,'#bfd4cf','url(#cgHgf)'], [/mix/i,'#7d8a8f','url(#cgHcb)'],
   [/sứ|trắng|ferrule|composite/i,'#f4f4f2','#f4f4f2'], [/da|tip|time|kamui|nishiki|bak/i,'#2f6db5','#2f6db5'], [/sợi|đen|pad/i,'#1d2126','#1d2126'] ];
@@ -465,7 +473,7 @@ function cgMau1(vl){ var B=CG_3D?CG_VL3:CG_VL; for(var i=0;i<B.length;i++) if(B[
 /* 29/11 (chủ dự án): KIỂU VẼ 3D theo ảnh mặt cắt chuôi marketing – foam lốm đốm xanh ngọc / xanh đậm, vỏ carbon xám đậm, POM / epoxy xám,
    kim loại bạc bóng, đồng vàng bóng; mỗi khối chia 2 mặt sáng – tối như vết cắt chữ V. Hình học / kích thước giữ nguyên (chỉ đổi màu). */
 var CG_3D=true;   /* 29/11: chủ dự án duyệt demo – kiểu 3D là mặc định */
-var CG_VL3=[ [/navy/i,'url(#cg3nv)','url(#cg3nv)'], [/bakelite.*(trắng|ngà)|bakêlit.*(trắng|ngà)/i,'url(#cg3ng)','url(#cg3ng)'], [/bakelite|bakêlit/i,'url(#cg3bk)','url(#cg3bk)'], [/tỷ trọng cao|ty trong cao/i,'url(#cg3ft)','url(#cg3ft)'], [/đạn|cục nặng|chì|bulong/i,'url(#cg3th)','url(#cg3th)'],
+var CG_VL3=[ [/pad trong suốt/i,'#dcecf3','#dcecf3'], [/navy/i,'url(#cg3nv)','url(#cg3nv)'], [/bakelite.*(trắng|ngà)|bakêlit.*(trắng|ngà)/i,'url(#cg3ng)','url(#cg3ng)'], [/bakelite|bakêlit/i,'url(#cg3bk)','url(#cg3bk)'], [/tỷ trọng cao|ty trong cao/i,'url(#cg3ft)','url(#cg3ft)'], [/đạn|cục nặng|chì|bulong/i,'url(#cg3th)','url(#cg3th)'],
   [/pom|nhựa đen|phenolic|epoxy/i,'url(#cg3po)','url(#cg3po)'], [/veneer/i,'url(#cg3cb)','url(#cg3cb)'], [/inlay/i,'#e9d9a8','#e9d9a8'],
   [/foam.*(đậm|dam|tối)/i,'url(#cg3fd)','url(#cg3fd)'], [/foam.*(nhạt|xanh)/i,'url(#cg3fx)','url(#cg3fx)'], [/carbon/i,'url(#cg3cb)','url(#cg3cb)'], [/foam/i,'url(#cg3fo)','url(#cg3fo)'],
   [/đồng/i,'url(#cg3do)','url(#cg3do)'], [/thép|inox|kim|sắt/i,'url(#cg3th)','url(#cg3th)'], [/gỗ/i,'#c9a26e','#c9a26e'], [/cao su/i,'url(#cg3cs)','url(#cg3cs)'],
@@ -500,7 +508,8 @@ function cgP(pts,fill,o){ o=o||{}; return '<polygon points="'+pts.map(function(p
 /* Danh sách đoạn theo trục (mm, 0 = mặt tip): {k, ten, x0, x1, d0, d1, vl} */
 function cgDoan(t){
   var n=t.ngon,c=t.chuoi,x=0,ra=[],add=function(k,ten,dai,d0,d1,vl){ ra.push({k:k,ten:ten,x0:x,x1:x+cgN(dai),d0:cgN(d0),d1:cgN(d1),vl:vl}); x+=cgN(dai); };
-  add('tip','Tip',n.tip.h,n.tip.d,n.tip.d,'tip '+n.tip.vl); add('pad','Pad',n.pad.h,n.tip.d,n.tip.d,'pad '+n.pad.vl); add('ferrule','Ferrule',n.ferrule.h,n.ong.dDau,n.ong.dDau,'ferrule '+n.ferrule.vl);
+  add('tip','Tip',n.tip.h,n.tip.d,n.tip.d,'tip '+n.tip.vl); if(/^2 lớp: đen/.test(String(n.pad.vl||''))){ add('pad','Pad đen',cgN(n.pad.h)/2,n.tip.d,n.tip.d,'pad đen'); add('pad2','Pad trong suốt',cgN(n.pad.h)/2,n.tip.d,n.tip.d,'pad trong suốt'); }
+  else add('pad','Pad',n.pad.h,n.tip.d,n.tip.d,'pad '+n.pad.vl); add('ferrule','Ferrule',n.ferrule.h,n.ong.dDau,n.ong.dDau,'ferrule '+n.ferrule.vl);
   /* 29/11 (chủ dự án): pro taper là trụ; chỗ nối côn → trụ là 1 đoạn chuyển tiếp mượt (parabol, dài T), không gấp khúc */
   var x0=x, P=cgN(n.ong.proDai), L2=cgN(n.ong.dai)-P, d0=cgN(n.ong.dDau), dp=cgN(n.ong.dPro), dj=cgN(n.ong.dJoint), T=Math.max(0,Math.min(90,P*0.4,L2*0.4)), m1=P>0?(dp-d0)/P:0, m2=L2>0?(dj-dp)/L2:0;
   if(T>4&&Math.abs(m2-m1)>1e-5){ var dA=d0+m1*(P-T/2); add('ong1','Pro taper',P-T/2,d0,dA,n.ong.vl);
@@ -512,7 +521,7 @@ function cgDoan(t){
   add('wrap','Wrap',c.wrap.dai,c.wrap.dDau,c.wrap.dCuoi,c.wrap.vl); add('sleeve','Butt sleeve',c.sleeve.dai,c.sleeve.dDau,c.sleeve.dCuoi,c.sleeve.vl);
   add('cap','Butt cap',c.cap.h,c.cap.d,c.cap.d,c.cap.vl); add('bumper','Bumper',c.bumper.h,c.bumper.d,c.bumper.d,c.bumper.vl);
   ra.xJoint=xj; ra.xOng=x0; ra.tong=x; return ra; }
-function cgTim(ds,k){ return ds.filter(function(z){return z.k===k})[0]; }
+function cgTim(ds,k){ var z=ds.filter(function(z){return z.k===k})[0], z2=k==='pad'&&ds.filter(function(z){return z.k==='pad2'})[0]; return z2?Object.assign({},z,{x1:z2.x1}):z; }   /* pad 2 lớp (tip crystal) đo cả 2 lớp */
 /* Ø tại vị trí v (mm theo trục) */
 function cgDTai(ds,v){ for(var i=0;i<ds.length;i++){ var s=ds[i]; if(v>=s.x0-1e-6&&v<=s.x1+1e-6) return s.d0+(s.d1-s.d0)*(v-s.x0)/((s.x1-s.x0)||1); } return 0; }
 /* Hình thang dọc (trục đứng): tâm cx, từ y0 (bán kính r0) tới y1 (r1); trong = bán kính rỗng (vẽ 2 dải) */
@@ -1015,7 +1024,7 @@ function cgChuThich(t){ var a=[[t.ngon.ong.vl],[t.ngon.ong.loi],[t.ngon.insert.v
    Mẫu số đo riêng (t.mot), vẽ NẰM NGANG cả cây (trục đúng tỉ lệ, Ø phóng), chi tiết đầu / đuôi đúng tỉ lệ thật, bảng + PDF riêng. */
 function cgLa1K(t){ return !!(t&&t.mot); }
 function cgMau1K(d){ var ten=String((d&&d.ten)||'')+' '+((d&&d.goi)||[]).join(' '), L=/1450/.test(ten)&&!/1480/.test(ten)?1450:1480, td=/12[.,]2/.test(ten)?12.2:/12[.,]5/.test(ten)?12.5:(L===1480?12.2:12.5);   /* 15/11 tối: 1480 dài hơn 30 mm ở ĐẦU (côn giữ nguyên) → đầu 12.2; 1450 → 12.5 */
-  var tip={d:td,h:9.5,vl:(d&&d.tenTip&&d.tenTip!=='—')?d.tenTip:'Da thuộc'}, pad={h:1.2,vl:'Sợi đen'}, fer={h:12,vl:'Sứ / composite trắng'}, bum={h:15,d:26,vl:'Cao su'};
+  var tip={d:td,h:9.5,vl:cgTipVl(d&&d.tenTip)}, pad=cgPad(d&&d.tenTip), fer={h:12,vl:'Sứ / composite trắng'}, bum={h:15,d:26,vl:'Cao su'};
   return { mot:{ tip:tip, pad:pad, ferrule:fer, bumper:bum,
       ong:{vl:'Glassfiber nguyên cây',loi:'Foam polyurethane',day:2,dai:Math.round((L-tip.h-pad.h-fer.h-bum.h)*10)/10,dDau:td,proDai:300,dPro:Math.round((13.8-(12.5-td))*10)/10,dGiua:21,dCuoi:29.5},
       wrap:{cach:30,dai:0,vl:'Glassfiber'} },
@@ -1094,7 +1103,7 @@ function cgVeDm(){ var ct=$('cgCt'); if(!ct)return; var L=CG.dmLoai, ds=cgDm(L,1
     '<div class="cg-bao xanh">5 mục chính của mỗi dòng sản phẩm chọn từ danh mục này. Mặc định lấy từ 2 file thông số chuôi / ngọn (29/11), bảng joint pin, danh sách tip. '+(duyet?'Bạn thêm / ẩn là có hiệu lực ngay, và duyệt mục người khác gửi.':sua?'Thêm / ẩn sẽ chờ C019 hoặc C056 duyệt.':'')+'</div>';
   if(cho.length) h+='<div class="cg-bao vang"><b>Chờ duyệt ('+cho.length+')</b><table class="cg-bang" style="margin-top:6px"><tbody>'+cho.map(function(r){ return '<tr><td>'+esc((CG_DM_TEN.filter(function(x){return x[0]===r.loai})[0]||[0,r.loai])[1])+'</td><td><b>'+esc(r.hd)+'</b> '+esc(r.ma)+(r.ghi?' · '+esc(r.ghi):'')+'</td><td>'+esc(r.nguoi)+' · '+esc(r.luc)+'</td><td>'+(duyet?'<span class="cg-nut"><button class="btn sm pri" type="button" data-id="'+esc(r.id)+'" onclick="cgDuyetDm(this.dataset.id,1)">✓ Duyệt</button><button class="btn sm" type="button" data-id="'+esc(r.id)+'" onclick="cgDuyetDm(this.dataset.id,0)">✕</button></span>':'chờ duyệt')+'</td></tr>'; }).join('')+'</tbody></table></div>';
   h+='<div class="cg-dm-tab">'+CG_DM_TEN.map(function(x){ return '<button class="btn sm'+(x[0]===L?' on':'')+'" type="button" onclick="CG.dmLoai=\''+x[0]+'\';cgVeDm()">'+x[1]+' · '+cgDm(x[0]).length+'</button>'; }).join('')+'</div>';
-  var mau={chuoi:'Vật liệu/Ø đáy/Ø đầu/dài/oz phôi – vd. Mix carbon/30.8/20.9/736/14.0-14.2',ngon:'Vật liệu/kiểu côn/Ø tip/Ø cổ/dài[/đạn 17/POM] – vd. Full Carbon/CYCO/12.5/21.5/747',ren:'Tên loại ren / joint pin – vd. 3/8-10',phip:'vd. Mika 5/7',tip:'vd. Time 3 (Crystal)'}[L];
+  var mau={chuoi:'Vật liệu/Ø đáy/Ø đầu/dài/oz phôi – vd. Mix carbon/30.8/20.9/736/14.0-14.2',ngon:'Vật liệu/kiểu côn/Ø tip/Ø cổ/dài[/đạn 17/POM] – vd. Full Carbon/CYCO/12.5/21.5/747',ren:'Tên loại ren / joint pin – vd. 3/8-10',phip:'vd. Mika 5/7 · Mika 3/7',tip:'vd. Time 3 (Crystal) – crystal / clear = pad 2 lớp'}[L];
   h+='<div style="overflow-x:auto"><table class="cg-bang cg-dm"><thead><tr><th>Mã / tên loại</th><th>Ý nghĩa / ghi chú</th><th></th></tr></thead><tbody>'+ds.map(function(x){
     return '<tr'+(x.an?' style="opacity:.55"':'')+'><td><b>'+esc(x.ma)+'</b>'+(x.moi?'<span class="cg-chip ok">thêm</span>':'')+(x.an?'<span class="cg-chip chua">đã ẩn</span>':'')+'</td><td>'+esc(x.ghi||'')+'</td><td>'+(sua?'<button class="btn sm" type="button" data-ma="'+esc(x.ma)+'" onclick="cgLuuDm(this.dataset.ma,\'\','+(x.an?0:1)+')">'+(x.an?'Hiện lại':'Ẩn')+'</button>':'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
   if(sua) h+='<div class="cg-dm-them"><input id="cgDmMa" maxlength="120" placeholder="'+esc(mau)+'"><input id="cgDmGhi" maxlength="200" placeholder="Ghi chú (không bắt buộc)"><button class="btn pri" type="button" onclick="cgLuuDm($(\'cgDmMa\').value,$(\'cgDmGhi\').value,0)">+ Thêm</button></div>'+
@@ -1108,7 +1117,8 @@ function cgDuyetDm(id,ok){ call('duyetDanhMucCauHinh',[id,!!ok],function(r){ toa
 function cgO5(t,web,pdf){ var m=t.muc||{}, n=t.ngon||{}, g=cgDocNgon(m.ngon), h=cgDocChuoi(m.chuoi), rt=cgRenTT(m.ren||(t.chuoi&&t.chuoi.pin.ren)), o=function(nh,v,ph){ return '<div><small>'+nh+'</small><b>'+(v?esc(v):'<i class="cg-thieu">chưa chọn</i>')+'</b>'+(ph?'<span>'+esc(ph)+'</span>':'')+'</div>'; };
   return '<div class="cg-o5'+(web?' web':'')+(pdf?' pdf':'')+'">'+o('① LOẠI CHUÔI',m.chuoi,m.chuoi?[h.ghi,h.oz?'phôi '+h.oz+' oz':''].filter(Boolean).join(' · '):'')+o('② LOẠI NGỌN',m.ngon,m.ngon?g.ten:'')+
     o('③ LOẠI REN',m.ren,rt?(rt[9]?'ngọn có ren cái kim loại':'tarô thẳng vào cổ ngọn'):'')+o('④ LOẠI PHÍP',m.phip,'')+o('⑤ LOẠI TIP',m.tip,'')+
-    o('CỤC NẶNG NGỌN',m.can?CG_CAN[m.can]:'',cgN((n.can||{}).vt)>0?'cách cổ '+cgF(n.can.vt)+'–'+cgF(cgN(n.can.vt)+cgN(n.can.dai))+' mm':'')+o('CỔ NGỌN',m.co||(n.co||{}).vl,'dài '+cgF((n.co||{}).l)+' mm')+'</div>'; }
+    o('CỤC NẶNG NGỌN',m.can?CG_CAN[m.can]:'',cgN((n.can||{}).vt)>0?'cách cổ '+cgF(n.can.vt)+'–'+cgF(cgN(n.can.vt)+cgN(n.can.dai))+' mm':'')+o('CỔ NGỌN',m.co||(n.co||{}).vl,'dài '+cgF((n.co||{}).l)+' mm')+
+    o('CỤC NẶNG CHUÔI',m.canC?(m.canC==='co'?'Có':'Không'):'',m.canC==='co'&&t.chuoi&&cgN((t.chuoi.khoiCan||{}).dai)>0?'dài '+cgF(t.chuoi.khoiCan.dai)+' mm · tâm cách đuôi '+cgF(t.chuoi.khoiCan.vt):'')+'</div>'; }
 function cgForm5(t,sai){ var m=t.muc||{}, sel=function(k,nh,ds,ghi){ var v=m[k]||'', co=ds.some(function(x){return x.ma===v});
     return '<label class="cg-o'+(v?' da':' chua')+(sai['muc.'+k]?' sai':'')+'"><span>'+nh+'</span><span class="h"><select data-m="'+k+'" onchange="cgChonMuc(this)"><option value="">— chọn —</option>'+
       ds.map(function(x){ return '<option value="'+esc(x.ma)+'"'+(x.ma===v?' selected':'')+'>'+esc(x.ma+(x.ghi?' · '+x.ghi:''))+'</option>'; }).join('')+(v&&!co?'<option value="'+esc(v)+'" selected>'+esc(v)+' (đã ẩn khỏi danh mục)</option>':'')+'</select></span>'+(ghi?'<em class="cg-goi">'+ghi+'</em>':'')+'</label>'; };
@@ -1117,14 +1127,14 @@ function cgForm5(t,sai){ var m=t.muc||{}, sel=function(k,nh,ds,ghi){ var v=m[k]|
   return '<div class="cg-khoi cg-k5"><b>5 mục chính của dòng sản phẩm</b><div class="cg-oluoi cg-oluoi5">'+
     sel('chuoi','① Loại chuôi',cgDm('chuoi'),'Vật liệu / Ø đáy / Ø đầu / dài / oz phôi')+sel('ngon','② Loại ngọn',cgDm('ngon'),'Vật liệu / kiểu côn / Ø tip / Ø cổ / dài')+
     sel('ren','③ Loại ren (joint pin)',cgDm('ren'))+sel('phip','④ Loại phíp',cgDm('phip'))+sel('tip','⑤ Loại tip',cgDm('tip'))+
-    s2('can','Cục nặng ngọn',nd.map(function(x){return [x.ma,x.ghi]}))+s2('co','Vật liệu cổ ngọn',[['POM','POM (đa số dòng)'],['Bakelite','Bakelite (MUST, vài dòng dealer / OEM)']])+
+    s2('can','Cục nặng ngọn',nd.map(function(x){return [x.ma,x.ghi]}))+s2('canC','Cục nặng chuôi',[['co',CG_CAN_C.co],['khong',CG_CAN_C.khong]])+s2('co','Vật liệu cổ ngọn',[['POM','POM (đa số dòng)'],['Bakelite','Bakelite (MUST, vài dòng dealer / OEM)'],['Epoxy AB','Epoxy AB']])+
     '</div><p class="cg-goi" style="margin:8px 0 0">Chọn xong mỗi mục, số đo mẫu của bản vẽ tự điền theo mã (ô đã đo / đã ✓ không bị đè). Thiếu loại trong danh sách? Mở <b>📋 Danh mục bán thành phẩm</b> để thêm.</p></div>'; }
 function cgChonMuc(el){ var k=el.dataset.m, v=String(el.value||'').slice(0,120); CG.sua.muc=CG.sua.muc||{}; if(v) CG.sua.muc[k]=v; else delete CG.sua.muc[k]; CG.sua.daDo[cgK('muc.'+k)]=v?1:0; if(!v) delete CG.sua.daDo[cgK('muc.'+k)];
   if(v) cgApMuc(CG.sua,k); if(v&&k==='ngon'&&CG.sua.muc.can) cgApMuc(CG.sua,'can'); var y=window.scrollY; cgVeCt(); window.scrollTo(0,y); }
 /* ---------- Sửa (C077) ---------- */
 function cgBatSua(){ var r=CG.bv, B=cgBanHien(), d=r.dong; CG.sua=JSON.parse(JSON.stringify(r.choDuyet?cgDu(r.choDuyet.dl,d):B.dl)); CG.sua.daDo=CG.sua.daDo||{};
   if(!CG.sua.mot){ var m=CG.sua.muc=CG.sua.muc||{}, rt=cgRenTT(CG.sua.chuoi.pin.ren);   /* 29/11: điền sẵn ren / tip / cổ theo Cấu hình sản phẩm – người sửa xem lại */
-    if(!m.ren&&rt) m.ren=rt[1]; if(!m.tip&&d.tenTip&&d.tenTip!=='—') m.tip=d.tenTip; if(!m.co&&CG.sua.ngon.co) m.co=CG.sua.ngon.co.vl; }
+    if(!m.ren&&rt) m.ren=rt[1]; if(!m.tip&&d.tenTip&&d.tenTip!=='—') m.tip=d.tenTip; if(m.tip==='Time 9 xanh 1 đen') m.tip='Time 9 xanh 2 đen';   /* 30/11: đổi tên */ if(!m.co&&CG.sua.ngon.co) m.co=CG.sua.ngon.co.vl; }
   cgVeCt(); }
 function cgHuySua(){ if(!confirm('Bỏ các số vừa nhập?'))return; CG.sua=null; cgVeCt(); }
 function cgForm(t,kt){

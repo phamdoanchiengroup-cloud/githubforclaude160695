@@ -32,8 +32,8 @@ const ra = async p => { await p.waitForTimeout(300); };   // không gọi logout
     ok(s.n > 40 && s.nh[0] === 'Gậy 2 khúc (đủ bộ)' && s.kieu[0] === 'Gậy đánh' && s.mat, 'danh sách nhóm theo loại → kiểu (đánh / nhảy / phá) → chất liệu, nhãn TÀI LIỆU MẬT', s);
     await p.evaluate(() => cgMo('RETRO')); await p.waitForSelector('#cgCt svg', { timeout: 20000 });
     s = await p.evaluate(() => ({ svg: document.querySelectorAll('#cgCt svg.cg-dung').length, mau: /chưa có thông số đo/.test(document.querySelector('#cgCt').textContent), kt: document.querySelector('#cgCt .cg-bao.vang, #cgCt .cg-bao.xanh, #cgCt .cg-bao.do') ? 1 : 0,
-      tong: (document.querySelector('#cgCt').textContent.match(/1\.?491,2 mm/) || [''])[0], o5: !!document.querySelector('#cgCt .cg-o5'), bang: document.querySelectorAll('#cgCt .cg-bang tbody tr').length, nut: [...document.querySelectorAll('#cgCt .cg-nut button')].map(b => b.textContent) }));
-    ok(s.svg === 5 && s.mau && s.tong && s.bang >= 14 && s.o5, 'Retro chưa đo: hiện mẫu theo bản vẽ nhà máy (29/11: "747" trong SKU = dài ngọn → ngọn 747 + tip 7 + pad 1,2, chuôi 736 = 1.491,2 mm), khung 5 mục, 5 hình dựng đứng (ngọn, chuôi, chi tiết A / C / D), bảng chi tiết', s);
+      tong: (document.querySelector('#cgCt').textContent.match(/1\.?492(,0)? mm/) || [''])[0], o5: !!document.querySelector('#cgCt .cg-o5'), bang: document.querySelectorAll('#cgCt .cg-bang tbody tr').length, nut: [...document.querySelectorAll('#cgCt .cg-nut button')].map(b => b.textContent) }));
+    ok(s.svg === 5 && s.mau && s.tong && s.bang >= 14 && s.o5, 'Retro chưa đo: hiện mẫu theo bản vẽ nhà máy (29/11: "747" trong SKU = dài ngọn → ngọn 747 + tip 7 + pad 1,2, chuôi 736 = 1.491,2 mm; 30/11: Retro tip Time 3 Crystal → pad 2 lớp 2 mm = 1.492 mm), khung 5 mục, 5 hình dựng đứng (ngọn, chuôi, chi tiết A / C / D), bảng chi tiết', s);
     ok(s.nut.some(t => /Sửa thông số/.test(t)) && s.nut.some(t => /Tải PDF/.test(t)), 'C077 có nút Sửa thông số + Tải PDF', s.nut);
     // kiểm tra ghép mặc định: mẫu có bậc cap 31,75 / sleeve 31,2 → cảnh báo vàng
     const cb = await p.evaluate(() => { const x = document.querySelector('#cgCt').textContent; return { kt: [...document.querySelectorAll('#cgCt .cg-bao li')].map(l => l.textContent), co: ['Khối giữ pin Epoxy AB đen', 'Ống cân POM đen', 'ren 5/8-11', 'quả cân Đồng thau', 'Lõi Foam xanh nhạt', 'Lõi Foam xanh đậm', 'Cục nặng Sắt Ø12', 'Ren cắm bumper', 'ỐNG QUẢ CÂN'].filter(t => !x.includes(t)) }; });
@@ -57,7 +57,7 @@ const ra = async p => { await p.waitForTimeout(300); };   // không gọi logout
     await p.evaluate(() => cgBatSua()); await p.waitForSelector('.cg-form');
     s = await p.evaluate(() => ({ o: document.querySelectorAll('.cg-ct .cg-o').length, vang: document.querySelectorAll('.cg-ct .cg-o.chua').length, m5: [...document.querySelectorAll('.cg-k5 select')].map(x => x.dataset.m + '=' + x.value), dong: !document.querySelector('details.cg-ct').open }));
     ok(s.o >= 60 && s.vang === s.o, 'chi tiết kỹ thuật ' + s.o + ' ô, tất cả vàng "chưa đo"', s);
-    ok(s.m5.length === 7 && s.m5.includes('ren=Radial (3/8-8)') && s.m5.includes('co=POM') && s.m5.includes('chuoi=') && s.dong, '29/11: 5 mục chính + cục nặng + cổ ngọn lên đầu (điền sẵn ren / cổ theo Cấu hình sản phẩm), ô đo chi tiết thu gọn', s.m5);
+    ok(s.m5.length === 8 && s.m5.includes('canC=') && s.m5.includes('ren=Radial (3/8-8)') && s.m5.includes('co=POM') && s.m5.includes('chuoi=') && s.dong, '29/11: 5 mục chính + cục nặng + cổ ngọn lên đầu (điền sẵn ren / cổ theo Cấu hình sản phẩm), ô đo chi tiết thu gọn', s.m5);
     // 29/11: chọn 5 mục → tự điền số đo + bản vẽ cổ ngọn / ren cái / cục nặng
     const chon = (k, v) => p.evaluate(([k, v]) => { const x = document.querySelector('select[data-m="' + k + '"]'); x.value = v; cgChonMuc(x); return document.querySelector('select[data-m="' + k + '"]').value; }, [k, v]);
     await chon('ngon', 'Full Carbon/COCO/12.5/21.5/747/đạn 17/POM'); await chon('ren', 'Uniloc'); await chon('chuoi', 'Mix carbon/30.8/20.9/736/14.0-14.2'); await chon('phip', 'Mika 5/7'); await chon('tip', 'Time 3 (Crystal)');
@@ -68,6 +68,21 @@ const ra = async p => { await p.waitForTimeout(300); };   // không gọi logout
     await chon('ren', '3/8-10'); await chon('can', 'pom'); await chon('co', 'Bakelite');
     s = await p.evaluate(() => { const t = CG.sua, x = document.querySelector('#cgCt').textContent; return { kim: t.ngon.insert.kieu, can: t.ngon.can.vt, coL: t.ngon.co.l, co: t.ngon.co.vl, tarô: /Ren tarô thẳng vào Bakelite 3\/8-10/.test(x), kt: [...document.querySelectorAll('#cgCt .cg-bao li')].map(l => l.textContent).filter(t => /ren cái|Cục nặng/i.test(t)) }; });
     ok(s.kim === 'Tarô thẳng vào cổ ngọn' && s.can === s.coL && s.co === 'Bakelite' && s.tarô && !s.kt.length, 'đổi ren 3/8-10 → tarô thẳng vào cổ Bakelite (không ren cái kim loại), đạn gắn sau khối cổ', s);
+    // 30/11 (chủ dự án): phíp Mika 3/7, cổ Epoxy AB, cục nặng chuôi có / không, tip Time 1/2/4 Crystal, Time 9 xanh 2 đen, crystal / clear = pad 2 lớp
+    s = await p.evaluate(() => ({ phip: cgDm('phip').map(x => x.ma), tip: cgDm('tip').map(x => x.ma), co: [...document.querySelectorAll('select[data-m="co"] option')].map(x => x.value), canC: [...document.querySelectorAll('select[data-m="canC"] option')].map(x => x.value) }));
+    ok(s.phip.includes('Mika 3/7') && s.co.includes('Epoxy AB') && s.canC.join() === ',co,khong' && ['Time 1 Crystal', 'Time 2 Crystal', 'Time 4 Crystal', 'Time 9 xanh 2 đen'].every(x => s.tip.includes(x)) && !s.tip.includes('Time 9 xanh 1 đen'),
+      'lựa chọn mới: Mika 3/7 · cổ Epoxy AB · cục nặng chuôi có / không · Time 1 / 2 / 4 Crystal · Time 9 xanh 2 đen', s);
+    await chon('co', 'Epoxy AB'); await chon('phip', 'Mika 3/7'); await chon('canC', 'khong');
+    s = await p.evaluate(() => ({ co: CG.sua.ngon.co.vl, fer: CG.sua.ngon.ferrule.vl, kc: CG.sua.chuoi.khoiCan.dai, o5: (d => { d.innerHTML = cgO5(CG.sua, 1); return d.textContent; })(document.createElement('div')) }));
+    ok(s.co === 'Epoxy AB' && s.fer === 'Mika 3/7' && s.kc === 0 && /CỤC NẶNG CHUÔIKhông/.test(s.o5), 'chọn cổ Epoxy AB + phíp Mika 3/7 + không cục nặng chuôi → khối đối trọng 0, khung 5 mục ghi "Không"', s);
+    await chon('canC', 'co');
+    ok(await p.evaluate(() => CG.sua.chuoi.khoiCan.dai === 70 && CG.sua.chuoi.khoiCan.vt > 0), 'có cục nặng chuôi → khối đối trọng 70 mm');
+    await chon('tip', 'Time 2 Crystal');
+    s = await p.evaluate(() => { const n = CG.sua.ngon, ds = cgDoan(CG.sua); return { h: n.pad.h, vl: n.pad.vl, tip: n.tip.vl, lop: ds.filter(z => /^pad/.test(z.k)).map(z => z.k + ':' + (z.x1 - z.x0)), tim: cgTim(ds, 'pad').x1 - cgTim(ds, 'pad').x0, x: document.querySelector('#cgCt').textContent.includes('Pad 2 lớp') || /2 lớp: đen 1 mm/.test(document.querySelector('#cgCt').textContent) }; });
+    ok(s.h === 2 && /2 lớp: đen 1 mm \+ trong suốt 1 mm/.test(s.vl) && s.tip === 'Da thuộc' && s.lop.join() === 'pad:1,pad2:1' && s.tim === 2 && s.x, 'tip Crystal = pad 2 lớp: pad đen 1 mm + pad trong suốt 1 mm (bản vẽ 2 lớp, đo pad 2 mm)', s);
+    await chon('tip', 'Kamui');
+    ok(await p.evaluate(() => CG.sua.ngon.pad.h === 1.2 && CG.sua.ngon.pad.vl === 'Sợi đen' && CG.sua.ngon.tip.vl === 'Kamui' && cgDoan(CG.sua).filter(z => z.k === 'pad2').length === 0), 'đổi sang tip thường (Kamui) → pad trở lại 1 lớp');
+    await chon('tip', 'Time 3 (Crystal)'); await chon('phip', 'Mika 5/7'); await chon('co', 'Bakelite');
     await p.evaluate(() => { const i = document.querySelector('.cg-o input[data-p="ngon.insert.kieu"]'); i.value = 'Tarô thẳng vào cổ ngọn'; cgDoiO(i); });
     await chon('ren', '5/16-18');
     s = await p.evaluate(() => [...document.querySelectorAll('#cgCt .cg-bao li')].map(l => l.textContent).filter(t => /REN CÁI KIM LOẠI/.test(t)));
@@ -103,12 +118,12 @@ const ra = async p => { await p.waitForTimeout(300); };   // không gọi logout
     // 29/11: danh mục bán thành phẩm – C019 thêm phíp mới (có hiệu lực ngay), ẩn 1 loại tip
     await p.evaluate(() => cgMoDm('phip')); await p.waitForSelector('#cgDmMa');
     s = await p.evaluate(() => ({ tab: [...document.querySelectorAll('.cg-dm-tab button')].map(b => b.textContent), n: document.querySelectorAll('.cg-dm tbody tr').length }));
-    ok(s.tab.length === 5 && /Chuôi · 18/.test(s.tab[0]) && /Ngọn · 41/.test(s.tab[1]) && s.n === 4, 'trang Danh mục bán thành phẩm: 5 nhóm (chuôi 18 · ngọn 41 từ 2 file thông số), phíp mặc định 4 (Mika 5/7 + 3 loại bakelite)', s);
+    ok(s.tab.length === 5 && /Chuôi · 18/.test(s.tab[0]) && /Ngọn · 41/.test(s.tab[1]) && s.n === 5, 'trang Danh mục bán thành phẩm: 5 nhóm (chuôi 18 · ngọn 41 từ 2 file thông số), phíp mặc định 5 (Mika 5/7, Mika 3/7 + 3 loại bakelite)', s);
     await p.evaluate(() => { $('cgDmMa').value = 'Phíp thử 6 ly'; $('cgDmGhi').value = 'kiểm thử'; cgLuuDm($('cgDmMa').value, $('cgDmGhi').value, 0); });
     await p.waitForFunction(() => cgDm('phip').some(x => x.ma === 'Phíp thử 6 ly'), null, { timeout: 20000 });
     await p.evaluate(() => { CG.dmLoai = 'phip'; cgLuuDm('Bakelite nâu', '', 1); });
     await p.waitForFunction(() => !cgDm('phip').some(x => x.ma === 'Bakelite nâu'), null, { timeout: 20000 });
-    ok(await p.evaluate(() => cgDm('phip').length === 4 && cgDm('phip', 1).some(x => x.ma === 'Bakelite nâu' && x.an)), 'C019 thêm "Phíp thử 6 ly" (có ngay) + ẩn "Bakelite nâu" (vẫn xem được ở mục đã ẩn)');
+    ok(await p.evaluate(() => cgDm('phip').length === 5 && cgDm('phip', 1).some(x => x.ma === 'Bakelite nâu' && x.an)), 'C019 thêm "Phíp thử 6 ly" (có ngay) + ẩn "Bakelite nâu" (vẫn xem được ở mục đã ẩn)');
     await p.evaluate(() => { CG.dmLoai = 0; cgMo('RETRO'); }); await p.waitForSelector('#cgCt svg.cg-dung', { timeout: 20000 });
     // PDF
     if (LIB) {
