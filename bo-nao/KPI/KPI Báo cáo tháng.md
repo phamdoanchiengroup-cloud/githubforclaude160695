@@ -23,6 +23,7 @@ Liên quan: [[KPI Cơm trưa]] · [[KPI Bảo mật và vận hành]] · [[00 M�
 - Kiểm thử: `tests/bao-cao-sang-web.js` 3/3 (báo cáo máy chủ **giống hệt từng ký tự** bản web trên số thật 30/11 7h30; đối chứng bớt 1 dòng → khác; gửi thử chạy hết), chạy thêm trong môi trường trống (Node vm) cũng giống hệt; `don-hang.js` 148/150 (2 lỗi SKU có sẵn từ trước, bản trước khi sửa cũng lỗi). Chuyên gia `code-reviewer`: sửa theo góp ý (khóa cài lịch, giữ chỗ gửi, phiên 10 phút, ghi số giây tạo báo cáo). **Chưa đo:** PDF thật trên Google (chỉ Apps Script làm được) và thời gian chạy thật.
 
 ## Tải Excel (30/11)
+- **Chủ dự án chốt (30/11, lần 2): Excel chỉ 3 trang** – KPI quản lý · KPI công nhân theo xưởng · Thống kê nghỉ (vắng theo xưởng + người vắng nhiều nhất + chuyên cần). `bcxLoc` / `BCX_TRANG` lọc theo tiêu đề mục. PDF giữ đủ mục.
 - Chủ dự án: "tạo nút tải excel cho bảng báo cáo KPI tháng". Nút **Tải Excel** (`#bc_excel`) cạnh Tải PDF / Xem & in.
 - Web gọi `layBaoCaoThang(ky, mx, 'html')` (máy chủ không đổi, cùng quyền ADMIN / TP – TP chỉ xưởng mình), đọc HTML bằng DOMParser: mỗi `<h2>` → 1 trang tính (tên ≤ 31 ký tự), `<h3>` → dòng tiêu đề, bảng lồng (ô tóm tắt) → nhãn / số / so sánh thành cột, thanh màu bỏ (giữ đúng cột), `<br>` trong ô → 2 dòng. Số kiểu VN → số Excel (`bcxSo`, mã bắt đầu bằng 0 giữ chữ). SheetJS 0.18.5 từ cdnjs (`napThuVien`).
 - File: `tests/bao-cao-excel/bc-excel-web.js`, `va-bc-excel-web.py` (mục vá 60). Kiểm thử `tests/bc-excel-web.js` 9/9 (`XLSX_JS=` file thư viện tải sẵn khi chạy không mạng).

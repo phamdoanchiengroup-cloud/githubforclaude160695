@@ -5,6 +5,7 @@ Liên quan: [[00 Mục lục]] · [[Quyết định của chủ dự án]] · [[
 Mỗi lần sửa web / dữ liệu / quy tắc: **ngày · sửa gì · VÌ SAO sửa (ai yêu cầu, lỗi gì, số liệu nào) · file / hàm · kiểm thử · commit**. Mới nhất ở trên. Chủ dự án yêu cầu 18/11: "khi chúng ta sửa gì, tại sao phải sửa, cũng phải ghi vào bộ nhớ; công việc lớn cũng phải ghi lại". Chi tiết kỹ thuật dài để ở ghi chú chủ đề, ở đây chỉ 3–6 dòng mỗi mục.
 
 ## 30/11
+- **Excel Báo cáo tháng chỉ còn 3 trang** (chủ dự án: "chỉ cần bảng KPI quản lý và bảng KPI công nhân theo xưởng và Thống kê nghỉ"): KPI quản lý · KPI công nhân theo xưởng · Thống kê nghỉ (gộp Vắng mặt theo xưởng + Người vắng nhiều nhất + Chuyên cần ở báo cáo xưởng). Hàm `bcxLoc`, mảng `BCX_TRANG`. PDF không đổi. bc-excel-web 9/9.
 - **Nút "Tải Excel" cho Báo cáo tháng** (chủ dự án: "tạo nút tải excel cho bảng báo cáo KPI tháng"): khung Báo cáo tháng (tab Bảng KPI, ADMIN + TP) có thêm nút cạnh Tải PDF / Xem & in. Web lấy đúng nội dung báo cáo PDF (`layBaoCaoThang` dạng html – không sửa máy chủ, cùng quyền), mỗi mục thành 1 trang tính; số kiểu VN (1.234,5 · 12,5%) đổi thành số thật để cộng / lọc; thanh màu bỏ, ô "số người + %" tách 2 dòng. Tên file `Bao-cao-KPI-<tháng>-<Toan-nha-may | tên xưởng>.xlsx`. File: `tests/bao-cao-excel/bc-excel-web.js` + `va-bc-excel-web.py` (mục vá 60). Kiểm thử `tests/bc-excel-web.js` 9/9 (toàn nhà máy, 1 xưởng, trưởng phòng). Chỉ đổi Index.html.
 
 ## 29/11

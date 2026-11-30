@@ -1,5 +1,5 @@
 /* ===== 60. BÁO CÁO THÁNG – TẢI EXCEL (30/11, chủ dự án) =====
-   Lấy đúng nội dung báo cáo PDF (layBaoCaoThang dạng 'html' – cùng quyền ADMIN / TP), mỗi mục "1. Tóm tắt", "2. Nhận định"… thành 1 trang tính.
+   Lấy nội dung báo cáo PDF (layBaoCaoThang dạng 'html' – cùng quyền ADMIN / TP), chỉ giữ 3 trang (bcxLoc, chủ dự án chốt 30/11).
    Số kiểu Việt Nam (1.234,5 · 12,5%) đổi thành số thật để cộng / lọc trong Excel. Thư viện SheetJS tải từ cdnjs như các nút Excel khác. */
 function bcxSo(t){
   var s=String(t).trim(), pt=/%$/.test(s); if(pt) s=s.slice(0,-1).trim();
@@ -57,6 +57,15 @@ function bcxDoc(html){
   di(doc.body);
   return muc.filter(function(m){ return m.R.some(function(r){return r.length&&r.some(function(x){return x;});}); });
 }
+/* 30/11 (chủ dự án): Excel chỉ cần 3 trang – KPI quản lý · KPI công nhân theo xưởng · Thống kê nghỉ (gộp vắng theo xưởng, người vắng nhiều, chuyên cần) */
+var BCX_TRANG=[['KPI quản lý',/^KPI quản lý/],['KPI công nhân theo xưởng',/^(Bảng KPI đầy đủ|KPI từng công nhân)/],['Thống kê nghỉ',/^(Vắng mặt|Người vắng|Chuyên cần)/]];
+function bcxLoc(muc){
+  return BCX_TRANG.map(function(t){
+    var R=[];
+    muc.forEach(function(m){ if(t[1].test(m.ten.replace(/^\d+\.\s*/,''))){ if(R.length) R.push([]); m.R[0]=[m.ten.replace(/^\d+\.\s*/,'')]; R=R.concat(m.R); } });
+    return R.length?{ten:t[0],R:R}:null;
+  }).filter(function(x){return x;});
+}
 function bcxSheet(R){
   var ws={}, rong=[], maxC=0;
   R.forEach(function(r,i){
@@ -89,8 +98,8 @@ function taiBaoCaoExcel(){
   call('layBaoCaoThang',[ky,mx,'html'],function(r){
     if(!r||!r.ok){ ltDong(); toast((r&&r.msg)||'Không tạo được báo cáo'); return; }
     napThuVien('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX',function(){
-      var muc=bcxDoc(r.html), wb=XLSX.utils.book_new(), da={};
-      if(!muc.length) throw new Error('báo cáo trống');
+      var muc=bcxLoc(bcxDoc(r.html)), wb=XLSX.utils.book_new(), da={};
+      if(!muc.length) throw new Error('báo cáo chưa có KPI / số nghỉ tháng này');
       muc.forEach(function(m){ XLSX.utils.book_append_sheet(wb, bcxSheet(m.R), bcxTenTrang(m.ten,da)); });
       var ten=bcxTenFile(ky,mx); window.__bcxWb=wb;
       XLSX.writeFile(wb, ten);
