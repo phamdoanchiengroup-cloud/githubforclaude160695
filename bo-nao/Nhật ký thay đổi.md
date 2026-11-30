@@ -4,6 +4,9 @@ Liên quan: [[00 Mục lục]] · [[Quyết định của chủ dự án]] · [[
 
 Mỗi lần sửa web / dữ liệu / quy tắc: **ngày · sửa gì · VÌ SAO sửa (ai yêu cầu, lỗi gì, số liệu nào) · file / hàm · kiểm thử · commit**. Mới nhất ở trên. Chủ dự án yêu cầu 18/11: "khi chúng ta sửa gì, tại sao phải sửa, cũng phải ghi vào bộ nhớ; công việc lớn cũng phải ghi lại". Chi tiết kỹ thuật dài để ở ghi chú chủ đề, ở đây chỉ 3–6 dòng mỗi mục.
 
+## 30/11
+- **Nút "Tải Excel" cho Báo cáo tháng** (chủ dự án: "tạo nút tải excel cho bảng báo cáo KPI tháng"): khung Báo cáo tháng (tab Bảng KPI, ADMIN + TP) có thêm nút cạnh Tải PDF / Xem & in. Web lấy đúng nội dung báo cáo PDF (`layBaoCaoThang` dạng html – không sửa máy chủ, cùng quyền), mỗi mục thành 1 trang tính; số kiểu VN (1.234,5 · 12,5%) đổi thành số thật để cộng / lọc; thanh màu bỏ, ô "số người + %" tách 2 dòng. Tên file `Bao-cao-KPI-<tháng>-<Toan-nha-may | tên xưởng>.xlsx`. File: `tests/bao-cao-excel/bc-excel-web.js` + `va-bc-excel-web.py` (mục vá 60). Kiểm thử `tests/bc-excel-web.js` 9/9 (toàn nhà máy, 1 xưởng, trưởng phòng). Chỉ đổi Index.html.
+
 ## 29/11
 - **Lưu bộ nhớ cuối phiên** (chủ dự án: "lưu tất cả thông tin cần thiết vào bộ nhớ"): nguồn mô hình 3D chuyển từ scratchpad vào `kpi-app/tests/cau-hinh-gay/mo-hinh-3d/` (không có dữ liệu cá nhân, chỉ số đo); ghi quyết định Kế hoạch vật tư + Mika 5/7 vào [[Quyết định – KPI và sản xuất]]; thêm việc chờ (ô "1" cột hỏng Tip HT, demo 3D); bàn giao phiên.
 - **Mô hình 3D tương tác gậy (demo)** (chủ dự án gửi file 3D AI khác, nhờ làm lại chuẩn theo thông số): three.js lathe theo số đo Cấu hình gậy, Radial / Uniloc. Chi tiết: [[KPI Ảnh tham chiếu cấu tạo gậy (29-11)]].

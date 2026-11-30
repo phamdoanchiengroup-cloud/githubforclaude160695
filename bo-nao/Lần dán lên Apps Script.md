@@ -4,6 +4,7 @@ Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[KPI Tổng quan và cách dựng]] · [[00 Mục lục]]
 
 ## Web KPI – đã dán (theo sheet thật đọc ngày 21/10)
+- **30/11 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Index.html – nút "Tải Excel" ở khung Báo cáo tháng. – [[KPI Báo cáo tháng]]
 - **29/11 (5) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, CauHinhGay.html – tab Kế hoạch vật tư + phíp Mika 5/7. – [[KPI Kế hoạch vật tư (29-11)]]
 - **29/11 (4) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html – tính sẵn phân tích định mức mỗi giờ (web tự tạo lịch + sheet ẩn DinhMucTinhSan khi chủ sở hữu đăng nhập), tải ngầm bản vẽ 📐, nút xuất tốc độ ra Sheet, PDF báo cáo tháng mới. – [[Nhật ký thay đổi]]
 - **29/11 (3) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, **CauHinhGay.html** – tab Cấu hình gậy theo 5 mục + danh mục bán thành phẩm + bản vẽ cổ ngọn / ren cái kim loại / cục nặng. Web tự tạo sheet ẩn DanhMucCauHinh lần thêm / ẩn đầu. – [[KPI Cấu hình gậy – bản vẽ kỹ thuật (08-11)]]
