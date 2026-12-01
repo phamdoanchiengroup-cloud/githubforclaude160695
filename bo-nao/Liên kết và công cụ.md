@@ -74,6 +74,13 @@ Một chỗ gom mọi đường dẫn, mã file, kết nối và công cụ phi�
 - Kết nối có trong tài khoản nhưng CHƯA dùng cho web KPI: Gmail, Google Calendar, Canva, Figma, Adobe, Lovable, Make, HubSpot, Bitly… – chỉ dùng khi chủ dự án yêu cầu.
 - Giới hạn đã gặp 28/11: phiên tạo từ phiên khác quá nhiều đời (lineage 8) thì KHÔNG đặt lịch hẹn / tạo phiên con được – chủ dự án phải tự mở phiên mới.
 
+## Thư viện / cảm hứng giao diện (tìm hiểu 01/12, chưa dùng)
+- **21st.dev** – 12.000+ component React + Tailwind + shadcn (copy vào repo qua CLI `npx @21st-dev/cli`, có MCP cho Claude Code); miễn phí 2 lần copy / ngày, thành viên trả phí không giới hạn. Web KPI là HTML + JS thuần (Apps Script, không React) → chỉ lấy ý tưởng / chuyển tay.
+- **curated.design** – ~2.900 website thật cắt thành "section" + template Framer; có MCP cho Claude Code; free 2 lần mở khóa, Pro 9 USD/tháng. Hợp để lấy bố cục.
+- **recent.design** – thư viện ảnh cảm hứng (web, giao diện, nhận diện, chuyển động, poster), không có code.
+- **originkit.dev** – 873 component hoạt ảnh (nền 317, tương tác, chữ, loader, con trỏ, gallery…); Free 3 copy / ngày, Pro 79 USD/năm, Ultimate 99 USD/năm.
+- **threeui.com** – component Three.js / WebGL (nền 3D, hero, chữ động, landing page) – gần nhất với web KPI (đã dùng three.js cho mô hình gậy, sơ đồ nhà máy 3D). Nhiều mục ghi "extracted from" website khác → kiểm bản quyền trước khi dùng.
+
 ## Công cụ trong máy ảo (phiên đám mây)
 - Playwright + Chromium có sẵn: `require('/opt/node22/lib/node_modules/playwright')`. Không chạy `playwright install`.
 - 3D: `npm pack three@0.160.0` vào scratchpad, đặt `THREE=$S/three/package`; Chromium chạy `--use-gl=swiftshader` (chậm).
