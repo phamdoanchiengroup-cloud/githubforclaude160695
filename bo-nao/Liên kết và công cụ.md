@@ -80,6 +80,7 @@ Một chỗ gom mọi đường dẫn, mã file, kết nối và công cụ phi�
 - **recent.design** – thư viện ảnh cảm hứng (web, giao diện, nhận diện, chuyển động, poster), không có code.
 - **originkit.dev** – 873 component hoạt ảnh (nền 317, tương tác, chữ, loader, con trỏ, gallery…); Free 3 copy / ngày, Pro 79 USD/năm, Ultimate 99 USD/năm.
 - **threeui.com** – component Three.js / WebGL (nền 3D, hero, chữ động, landing page) – gần nhất với web KPI (đã dùng three.js cho mô hình gậy, sơ đồ nhà máy 3D). Nhiều mục ghi "extracted from" website khác → kiểm bản quyền trước khi dùng.
+- **Replica skill** (tìm hiểu 01/12, chưa cài): (1) `albertirgi/replica` – dựng lại giao diện từ website / ảnh / video rồi chấm điểm giống (bố cục, kiểu, điểm ảnh, chuyển động; mức faithful ≥ 95/95/85/90), cần Node 20 + Chromium, MIT, ~140 sao; (2) `Jakeschincariol/replica-skill` – 11 skill làm lại TÍNH NĂNG một app (recon → build → test → deploy, "clean-room"), Python thuần, MIT, ~11k sao. Cả hai: tài sản / chữ / logo của trang gốc thuộc chủ trang.
 
 ## Công cụ trong máy ảo (phiên đám mây)
 - Playwright + Chromium có sẵn: `require('/opt/node22/lib/node_modules/playwright')`. Không chạy `playwright install`.
