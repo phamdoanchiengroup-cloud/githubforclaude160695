@@ -890,5 +890,7 @@ exec(io.open(os.path.join(D, 'tinh-san', 'va-tinh-san-web.py'), encoding='utf-8'
 exec(io.open(os.path.join(D, 'ke-hoach-vat-tu', 'va-khvt-web.py'), encoding='utf-8').read())
 # ---------------------------------------------------------------- 60. Báo cáo tháng: nút Tải Excel (30/11)
 exec(io.open(os.path.join(D, 'bao-cao-excel', 'va-bc-excel-web.py'), encoding='utf-8').read())
+# ---------------------------------------------------------------- 61. Cẩm nang + khung KPI quản lý: công thức KPI đúng bản đang chạy (01/12)
+exec(io.open(os.path.join(D, 'huong-dan-kpi', 'va-huong-dan-kpi-web.py'), encoding='utf-8').read())
 io.open(os.path.join(D, '..', 'Index.html'), 'w', encoding='utf-8').write(s)
 print('OK Index.html')

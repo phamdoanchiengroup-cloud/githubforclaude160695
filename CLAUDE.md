@@ -34,6 +34,9 @@ File này được Claude Code tự đọc khi mở repo. Nó giữ **quy tắc 
 - **Mỗi lần sửa gì** (web, dữ liệu, quy tắc, tài liệu): ghi vào `bo-nao/Nhật ký thay đổi.md` – ngày · sửa gì · **VÌ SAO** (ai yêu cầu, lỗi gì) · file/hàm · kiểm thử · commit. **Việc lớn** ghi thêm vào ghi chú chủ đề. Làm sai thì ghi `bo-nao/Bài học của Claude.md`.
 - **Câu hỏi có số liệu đơn hàng → tải số thật TRƯỚC khi trả lời**: ưu tiên Sheet "Tóm tắt đơn hàng cho trợ lý (web)" (web tự ghi mỗi giờ, số đúng như web); chưa có thì Sheet cầu nối + Sheet "CSDL Đơn hàng (web)" (trừ hủy / tạm dừng) – mã file ở `Liên kết và công cụ.md`. Sheet cầu nối (`Liên kết và công cụ.md`) qua Google Drive `download_file_content`, `exportMimeType: text/csv`; không dùng bản chụp cũ trong scratchpad. Nói rõ đọc lúc nào, không cộng HT-2026 (tab ĐƠN ƯU TIÊN: từ 28/11 là kênh riêng – cộng; trước đó là bản chép – không cộng), và số chưa trừ hủy / bớt / tạm dừng làm trên web. Không bao giờ nói "không có dữ liệu" khi chưa thử tải. Tải xong thì thêm 1 dòng tổng vào `bo-nao/Số liệu đơn hàng theo tuần.md`. Gặp tên gọi lạ của xưởng → tra / bổ sung `bo-nao/Từ điển nhà máy.md`.
 
+## Văn bản gửi ra (bắt buộc – chủ dự án chốt 01/12)
+- Thông báo, quy định, báo cáo, PDF, email: **không dùng chữ "Chủ sở hữu"** → ghi **"Ban điều hành"**; **không dùng chữ "Rhino"** → tên công ty **"Công ty TNHH Carbon Billiards"**. Chi tiết: `bo-nao/Quyết định/Quyết định – Chung.md`.
+
 ## Bảo mật (bắt buộc)
 - **Không bao giờ ghi mật khẩu thật vào repo hay commit.**
 - Dữ liệu JSON xuất từ Sheet (có thông tin cá nhân) chỉ để ở scratchpad, **không commit**.

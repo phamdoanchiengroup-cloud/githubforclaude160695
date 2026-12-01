@@ -3311,8 +3311,9 @@ function camNangChiTiet(vt){
     muc=[
       ['Điểm KPI của bạn từ đâu ra',
         '<p>Điểm KPI ghép từ <b>4 phần</b>. Làm tốt cả bốn thì điểm cao:</p>'+
-        '<div class="cn-cards"><div class="cn-card"><div class="ic">📦</div><div class="pct" style="color:var(--cyan)">40%</div><div class="nm">Sản lượng</div><div class="ds">Làm nhiều so định mức</div></div><div class="cn-card"><div class="ic">✅</div><div class="pct" style="color:var(--green)">30%</div><div class="nm">Chất lượng</div><div class="ds">Ít sản phẩm lỗi</div></div><div class="cn-card"><div class="ic">🕐</div><div class="pct" style="color:var(--amber)">15%</div><div class="nm">Tuân thủ</div><div class="ds">Đi làm đều, đúng giờ</div></div><div class="cn-card"><div class="ic">🦺</div><div class="pct" style="color:#8b7cf6">15%</div><div class="nm">An toàn</div><div class="ds">Giữ nề nếp, 5S</div></div></div>'+
-        '<p style="margin-top:6px">Nói gọn: <b>làm nhanh, làm đúng, đi làm đều, giữ nề nếp</b>.</p>'],
+        '<div class="cn-cards"><div class="cn-card"><div class="ic">📦</div><div class="pct" style="color:var(--cyan)">70%</div><div class="nm">Sản lượng</div><div class="ds">Làm nhiều so định mức</div></div><div class="cn-card"><div class="ic">✅</div><div class="pct" style="color:var(--green)">20%</div><div class="nm">Chất lượng</div><div class="ds">Ít sản phẩm lỗi</div></div><div class="cn-card"><div class="ic">🕐</div><div class="pct" style="color:var(--amber)">5%</div><div class="nm">Tuân thủ</div><div class="ds">Đi làm đều, đúng giờ</div></div><div class="cn-card"><div class="ic">🦺</div><div class="pct" style="color:#8b7cf6">5%</div><div class="nm">An toàn</div><div class="ds">Giữ nề nếp, 5S, nhập đúng hạn</div></div></div>'+
+        '<div class="cn-formula">KPI = Sản lượng×70% + Chất lượng×20% + Tuân thủ×5% + An toàn×5%</div>'+
+        '<p style="margin-top:6px">Sản lượng = giờ chuẩn ÷ giờ có mặt (tối đa 150%). Chất lượng = số đạt ÷ số làm ra. Nói gọn: <b>làm nhanh, làm đúng, đi làm đều, giữ nề nếp</b>.</p>'],
       ['Nhập sản lượng — 5 bước',
         '<ul><li>Mở tab <b>Nhập sản lượng</b>.</li>'+
         '<li>Chọn <b>công đoạn</b> bạn làm và <b>máy</b> (nếu có).</li>'+
@@ -3331,15 +3332,16 @@ function camNangChiTiet(vt){
         '<tr><td>0.5x</td><td>Làm nửa ngày</td><td>4 giờ</td></tr>'+
         '<tr><td>x − N</td><td>Đi muộn N giờ</td><td>(8 − N) giờ</td></tr>'+
         '<tr><td>Nghỉ (P, Nkl…)</td><td>Nghỉ cả ngày</td><td>0 giờ</td></tr></table>'+
-        '<p>Giờ có mặt là mẫu số khi tính hiệu suất — đi làm đều giúp hiệu suất ổn định.</p>'],
+        '<p>Giờ có mặt là mẫu số khi tính hiệu suất — đi làm đều giúp hiệu suất ổn định.</p>'+
+        '<p><b>Điểm Tuân thủ</b> (bắt đầu 100): nghỉ không phép −15/ngày · nghỉ không lương từ ngày thứ 3 trong tháng −5/ngày · đi muộn −2/lần. Nghỉ phép, lễ, cưới, tang, thai sản, ốm có giấy không bị trừ.</p>'],
       ['Thang xếp loại',
-        '<table><tr><th>Loại</th><th>Điểm</th><th>Ý nghĩa</th></tr>'+
-        '<tr><td><span class="cn-pill g">S</span></td><td>≥ 95</td><td>Xuất sắc</td></tr>'+
-        '<tr><td><span class="cn-pill g">A+</span></td><td>90–94</td><td>Rất tốt</td></tr>'+
-        '<tr><td><span class="cn-pill g">A</span></td><td>85–89</td><td>Tốt</td></tr>'+
-        '<tr><td><span class="cn-pill c">B</span></td><td>80–84</td><td>Đạt</td></tr>'+
-        '<tr><td><span class="cn-pill a">C</span></td><td>70–79</td><td>Cần cố gắng</td></tr>'+
-        '<tr><td><span class="cn-pill r">D</span></td><td>&lt; 70</td><td>Yếu</td></tr></table>'],
+        '<p>Xếp loại theo <b>thứ hạng trong xưởng</b> của bạn:</p>'+
+        '<table><tr><th>Loại</th><th>Ai được</th></tr>'+
+        '<tr><td><span class="cn-pill g">A+</span></td><td>Những người KPI cao nhất xưởng: 1 người (xưởng dưới 10 người), 2 người (10–15 người), 3 người (trên 15 người)</td></tr>'+
+        '<tr><td><span class="cn-pill g">A</span></td><td>Những người còn lại từ 70 điểm trở lên</td></tr>'+
+        '<tr><td><span class="cn-pill c">B</span></td><td>Cùng số người đứng cuối trong nhóm từ 70 điểm trở lên</td></tr>'+
+        '<tr><td><span class="cn-pill r">C</span></td><td>KPI dưới 70</td></tr></table>'+
+        '<p>Bằng điểm thì xét Chất lượng → Sản lượng → An toàn → Tuân thủ. Đi làm 50–80% số ngày phải làm: hạ 1 bậc. Dưới 50%: "Thiếu công", không xếp loại.</p>'],
       ['Cập nhật thông tin cá nhân',
         '<p>Ở mục <b>"Hồ sơ của tôi"</b> phía trên: điền <b>SĐT, CCCD, địa chỉ, SĐT khẩn cấp</b> rồi bấm gửi. Trưởng phòng hoặc ban điều hành duyệt là xong.</p>'+
         '<div class="cn-note w"><b>Dải nhắc màu vàng</b>Còn thiếu 1 trong 4 mục thì dải nhắc hiện ở đầu trang. Điền đủ cả 4 thì tự tắt.</div>'],
@@ -3354,16 +3356,18 @@ function camNangChiTiet(vt){
         '<p>Quản lý đo bằng kết quả cả xưởng, gồm 4 phần:</p>'+
         '<div class="cn-cards"><div class="cn-card"><div class="ic">🏭</div><div class="pct" style="color:var(--cyan)">40%</div><div class="nm">Hiệu suất xưởng</div><div class="ds">TB cả xưởng bạn</div></div><div class="cn-card"><div class="ic">🎯</div><div class="pct" style="color:var(--green)">10%</div><div class="nm">Tỷ lệ đạt</div><div class="ds">Chất lượng xưởng</div></div><div class="cn-card"><div class="ic">🛠️</div><div class="pct" style="color:var(--amber)">40%</div><div class="nm">Vận hành</div><div class="ds">Kỷ luật điều hành</div></div><div class="cn-card"><div class="ic">👤</div><div class="pct" style="color:#8b7cf6">10%</div><div class="nm">Nề nếp</div><div class="ds">Chuyên cần của bạn</div></div></div>'+
         '<div class="cn-formula">KPI = HS xưởng×40% + Tỷ lệ đạt×10% + Vận hành×40% + Nề nếp×10%</div>'+
-        '<p>Hai phần đầu (50%) phụ thuộc kết quả công nhân — bạn tác động bằng điều phối, đào tạo, giữ máy tốt. Hai phần sau (50%) phụ thuộc trực tiếp kỷ luật của bạn.</p>'+
+        '<p>Hai phần đầu (50%) phụ thuộc kết quả công nhân — bạn tác động bằng điều phối, đào tạo, giữ máy tốt. Hai phần sau (50%) phụ thuộc trực tiếp kỷ luật của bạn. Hiệu suất xưởng tính tối đa 130%.</p>'+
+        '<p>Xếp loại trưởng / phó phòng theo điểm: <span class="cn-pill g">A+</span> từ 90 · <span class="cn-pill g">A</span> 80–89 · <span class="cn-pill c">B</span> 70–79 · <span class="cn-pill r">C</span> dưới 70.</p>'+
         '<div class="cn-note o"><b>Phó phòng tính giống Trưởng phòng</b>Thuần KPI quản lý. Sản lượng khi kèm CN mới được ghi nhận nhưng không tính vào điểm.</div>'],
       ['Trụ Vận hành — tránh bị trừ điểm',
-        '<p>Bắt đầu 100 điểm, trừ dần:</p>'+
-        '<table><tr><th>Bị trừ khi</th><th>Mức</th><th>Cách tránh</th></tr>'+
-        '<tr><td>Điểm danh muộn (sau 9h)</td><td><span class="cn-pill r">−5/ngày</span></td><td>Điểm danh trước 9h</td></tr>'+
-        '<tr><td>Quên điểm danh cả ngày</td><td><span class="cn-pill r">−10/ngày</span></td><td>Không bỏ sót ngày nào</td></tr>'+
-        '<tr><td>Duyệt trễ (quá 2 ngày LV)</td><td><span class="cn-pill r">−2/CN</span></td><td>Duyệt trong 2 ngày</td></tr>'+
-        '<tr><td>Duyệt ẩu (BĐH từ chối)</td><td><span class="cn-pill r">−2/dòng</span></td><td>Kiểm tra kỹ rồi duyệt</td></tr>'+
-        '<tr><td>Không nhắc CN nhập</td><td><span class="cn-pill r">−2/CN</span></td><td>Nhắc CN nhập đúng hạn</td></tr></table>'+
+        '<p>Điểm Vận hành tính theo <b>tỷ lệ lượt làm sai</b>: một nửa từ điểm danh, một nửa từ quản lý sản lượng. Mỗi 1% lượt sai trừ 5 điểm; riêng mỗi lần <b>quên điểm danh trừ thêm 10 điểm</b>.</p>'+
+        '<table><tr><th>Lỗi</th><th>Quy đổi</th><th>Cách tránh</th></tr>'+
+        '<tr><td>Quên điểm danh cả ngày</td><td><span class="cn-pill r">1 lỗi điểm danh + trừ 10</span></td><td>Không bỏ sót ngày nào</td></tr>'+
+        '<tr><td>Điểm danh muộn (từ 9h)</td><td><span class="cn-pill r">0,5 lỗi điểm danh</span></td><td>Điểm danh trước 9h</td></tr>'+
+        '<tr><td>Duyệt trễ (quá 2 ngày LV)</td><td><span class="cn-pill r">1 lỗi / CN-ngày</span></td><td>Duyệt trong 2 ngày</td></tr>'+
+        '<tr><td>Duyệt ẩu (BĐH từ chối)</td><td><span class="cn-pill r">1 lỗi / dòng</span></td><td>Kiểm tra kỹ rồi duyệt</td></tr>'+
+        '<tr><td>Không nhắc CN nhập</td><td><span class="cn-pill r">1 lỗi / lượt CN nhập trễ</span></td><td>Nhắc CN nhập đúng hạn</td></tr></table>'+
+        '<div class="cn-formula">Vận hành = 100 × [0,5 × (1 − 5 × lỗi điểm danh ÷ số ngày LV) + 0,5 × (1 − 5 × lỗi quản lý ÷ (số CN × số ngày LV))] − 10 × lần quên điểm danh</div>'+
         '<div class="cn-note d"><b>Điểm danh quan trọng nhất</b>Quên điểm danh trừ tới 10 điểm/ngày. Điểm danh ngay đầu giờ mỗi sáng.</div>'],
       ['Việc cần làm mỗi ngày',
         '<ul><li><b>Đầu giờ (trước 9h):</b> xác nhận điểm danh, ghi người nghỉ.</li>'+
@@ -3376,7 +3380,7 @@ function camNangChiTiet(vt){
         '<li>Kiểm tra số lượng, giờ làm, số lỗi; sửa nếu khai nhầm.</li>'+
         '<li>Có lỗi thì ghi số lỗi — hệ thống tạo phiếu KCS.</li>'+
         '<li>Bấm duyệt → "Đã chốt" (mới tính KPI). Duyệt hàng loạt được.</li></ul>'+
-        '<div class="cn-note w"><b>Đừng trễ, cũng đừng duyệt ẩu</b>Trễ quá 2 ngày: −2/CN. Duyệt sai bị từ chối: −2/dòng.</div>'],
+        '<div class="cn-note w"><b>Đừng trễ, cũng đừng duyệt ẩu</b>Duyệt trễ quá 2 ngày hay duyệt sai bị từ chối đều tính lỗi quản lý, trừ điểm Vận hành.</div>'],
       ['Các tab khác của bạn',
         '<table><tr><th>Tab</th><th>Dùng để</th></tr>'+
         '<tr><td>Tổng quan</td><td>Tình hình xưởng; CN chưa nhập/chưa duyệt</td></tr>'+
@@ -3387,7 +3391,7 @@ function camNangChiTiet(vt){
         '<tr><td>Công đoạn & định mức</td><td>Gửi đề xuất định mức mới lên BĐH duyệt</td></tr></table>'],
       ['Câu hỏi thường gặp',
         '<p><b>Sao KPI không tính sản lượng tôi làm ra?</b><br>PP tính giống TP — thuần kết quả điều hành xưởng. Sản lượng kèm CN mới được ghi nhận nhưng không vào điểm.</p>'+
-        '<p><b>Vì sao bị trừ "không nhắc CN nhập"?</b><br>Trách nhiệm nhắc thuộc quản lý xưởng. Mỗi CN bị phạt trễ trừ 2 điểm vận hành của bạn.</p>'+
+        '<p><b>Vì sao bị trừ "không nhắc CN nhập"?</b><br>Trách nhiệm nhắc thuộc quản lý xưởng. Mỗi lượt CN bị ghi nhập trễ tính 1 lỗi quản lý trong điểm Vận hành của bạn.</p>'+
         '<p><b>Bị trừ vì nghỉ lễ / mất điện?</b><br>Báo ban điều hành để được miễn trừ; KPI sẽ tính lại.</p>']
     ];
   } else if(vt==='ADMIN'){
@@ -3398,12 +3402,13 @@ function camNangChiTiet(vt){
         '<li><b>KPI tự động:</b> tính theo công thức thống nhất, minh bạch.</li>'+
         '<li><b>Nhắc việc chủ động:</b> cảnh báo nhập/duyệt/điểm danh sắp trễ.</li></ul>'],
       ['Công thức KPI cá nhân',
-        '<div class="cn-cards"><div class="cn-card"><div class="ic">📦</div><div class="pct" style="color:var(--cyan)">40%</div><div class="nm">Sản lượng</div><div class="ds">Σ giờ chuẩn / Σ giờ có mặt</div></div><div class="cn-card"><div class="ic">✅</div><div class="pct" style="color:var(--green)">30%</div><div class="nm">Chất lượng</div><div class="ds">Tỷ lệ sản phẩm đạt</div></div><div class="cn-card"><div class="ic">🕐</div><div class="pct" style="color:var(--amber)">15%</div><div class="nm">Tuân thủ</div><div class="ds">Chuyên cần</div></div><div class="cn-card"><div class="ic">🦺</div><div class="pct" style="color:#8b7cf6">15%</div><div class="nm">An toàn</div><div class="ds">Nề nếp / 5S</div></div></div>'+
-        '<div class="cn-formula">KPI = (SL×40 + CL×30 + TT×15 + AT×15) / 100</div>'+
+        '<div class="cn-cards"><div class="cn-card"><div class="ic">📦</div><div class="pct" style="color:var(--cyan)">70%</div><div class="nm">Sản lượng</div><div class="ds">Σ giờ chuẩn / Σ giờ có mặt (tối đa 150%)</div></div><div class="cn-card"><div class="ic">✅</div><div class="pct" style="color:var(--green)">20%</div><div class="nm">Chất lượng</div><div class="ds">Tỷ lệ sản phẩm đạt</div></div><div class="cn-card"><div class="ic">🕐</div><div class="pct" style="color:var(--amber)">5%</div><div class="nm">Tuân thủ</div><div class="ds">Chuyên cần theo chấm công</div></div><div class="cn-card"><div class="ic">🦺</div><div class="pct" style="color:#8b7cf6">5%</div><div class="nm">An toàn</div><div class="ds">Nề nếp / 5S</div></div></div>'+
+        '<div class="cn-formula">KPI = (SL×70 + CL×20 + TT×5 + AT×5) / 100</div>'+
+        '<p>Tuân thủ: nghỉ không phép −15/ngày, nghỉ không lương từ ngày thứ 3 −5/ngày, đi muộn −2/lần (+ vi phạm nhóm chuyên cần). An toàn: vi phạm nề nếp, 5S, nhập trễ (−10/ngày).</p>'+
         '<div class="cn-note i"><b>Chỉ tính dòng "Đã chốt"</b>Dòng chờ duyệt chưa vào KPI. Trọng số & trần lấy từ tab Trọng số.</div>'],
       ['Công thức KPI quản lý (TP/PP)',
         '<div class="cn-formula">KPI QL = HS xưởng×40% + Tỷ lệ đạt×10% + Vận hành×40% + Nề nếp×10%</div>'+
-        '<p>Trụ Vận hành bắt đầu 100, trừ dần: điểm danh muộn −5/ngày, quên điểm danh −10/ngày, duyệt trễ −2/CN, duyệt ẩu −2/dòng, không nhắc CN nhập −2/CN.</p>'+
+        '<p>Hiệu suất xưởng tối đa 130%. Vận hành = 100 × [0,5 × (1 − 5 × lỗi điểm danh ÷ số ngày LV) + 0,5 × (1 − 5 × lỗi quản lý ÷ (số CN × số ngày LV))] − 10 × lần quên điểm danh. Lỗi điểm danh: quên = 1, muộn (từ 9h) = 0,5. Lỗi quản lý: duyệt trễ (CN-ngày), duyệt ẩu (dòng), không nhắc CN nhập (lượt). Xếp loại TP / PP: A+ từ 90 · A 80–89 · B 70–79 · C dưới 70.</p>'+
         '<div class="cn-note o"><b>Phó phòng tính giống Trưởng phòng</b>Thuần KPI quản lý; sản lượng kèm CN mới không tính điểm.</div>'],
       ['Thang xếp loại & chốt tháng',
         '<p>Xếp loại theo <b>thứ hạng trong xưởng</b>: <span class="cn-pill r">C</span> KPI dưới 70%. Trong số người từ 70% trở lên: <span class="cn-pill g">A+</span> 1 người đứng đầu (xưởng dưới 10 người), 2 người (10–15 người), 3 người (trên 15 người); <span class="cn-pill c">B</span> cùng số người đứng cuối; <span class="cn-pill g">A</span> những người còn lại. Bằng điểm xét lần lượt Chất lượng → Sản lượng → An toàn → Tuân thủ. Thiếu công: đi làm dưới 50% ngày công; 50–80% ngày công hạ 1 bậc.</p>'+
@@ -3659,11 +3664,11 @@ function vKPIQuanLy(){
   h+='<div class="card" style="background:var(--panel2)"><h3>Cách tính KPI quản lý</h3>'+
     '<div style="font-size:13px;color:var(--ink2);line-height:1.7">'+
     '<b style="color:var(--ink)">KPI quản lý = Hiệu suất xưởng×40% + Tỷ lệ đạt xưởng×10% + Vận hành×40% + Nề nếp×10%</b><br>'+
-    '• <b>Hiệu suất xưởng (40%)</b> & <b>Tỷ lệ đạt (10%)</b>: trung bình của toàn bộ công nhân trong xưởng người đó phụ trách.<br>'+
-    '• <b>Vận hành (40%)</b>: bắt đầu 100 điểm, trừ dần — điểm danh muộn −5/ngày, quên điểm danh −10/ngày, duyệt trễ −2/công nhân (quá 2 ngày làm việc), duyệt ẩu −2/dòng bị BĐH từ chối, không nhắc CN nhập −2/công nhân quá hạn.<br>'+
+    '• <b>Hiệu suất xưởng (40%)</b> & <b>Tỷ lệ đạt (10%)</b>: trung bình của toàn bộ công nhân trong xưởng người đó phụ trách (hiệu suất tối đa 130%).<br>'+
+    '• <b>Vận hành (40%)</b>: tính theo tỷ lệ lượt làm sai, mỗi 1% trừ 5 điểm — nửa điểm danh (quên = 1 lỗi, muộn từ 9h = 0,5 lỗi, chia số ngày làm việc), nửa quản lý (duyệt trễ quá 2 ngày làm việc, duyệt ẩu bị BĐH từ chối, không nhắc CN nhập; chia số CN × số ngày làm việc); mỗi lần quên điểm danh trừ thêm 10 điểm.<br>'+
     '• <b>Nề nếp (10%)</b>: chuyên cần của chính quản lý.<br>'+
     '• <b>Phó phòng</b> tính giống Trưởng phòng (thuần KPI quản lý); sản lượng ghi nhận khi kèm CN mới không tính vào điểm.<br>'+
-    'Xếp loại theo thứ hạng trong xưởng: KPI dưới 70% là C; trong số từ 70% trở lên, 1/2/3 người đầu xưởng (xưởng dưới 10 / 10–15 / trên 15 người) là A+, cùng số người cuối là B, còn lại A; Thiếu công khi đi làm dưới 50% ngày công.'+
+    'Xếp loại trưởng / phó phòng theo điểm: A+ từ 90 · A 80–89 · B 70–79 · C dưới 70. (Công nhân xếp theo thứ hạng trong xưởng.)'+
     '</div></div>';
   h+='<div id="qlBody"><div class="empty">Đang tải…</div></div>';
   $('main').innerHTML=h;
@@ -9908,7 +9913,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '30/11/2026 12:44';
+var KPI_BAN = '01/12/2026 07:21';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -11245,7 +11250,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='2661715553', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='6d4cad33fd', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;

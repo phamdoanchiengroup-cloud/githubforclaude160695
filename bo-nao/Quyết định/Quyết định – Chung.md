@@ -4,6 +4,11 @@ Liên quan: [[Quyết định của chủ dự án]] · [[Quyết định – Đ
 
 Phần "Chung" tách từ [[Quyết định của chủ dự án]] ngày 29/11/2026 (giữ nguyên chữ, chỉ chuyển chỗ). Mảng này: Báo cáo lãnh đạo, token, Qoder, repo, cơm trưa, bóng đá, bảo mật và vận hành. Mục cũ có nhiều mảng thì mỗi file giữ phần thuộc mảng mình, tiêu đề ghi "– phần thuộc mảng này".
 
+## Văn bản gửi ra (chốt 01/12/2026 – BẮT BUỘC)
+- **Không dùng chữ "Chủ sở hữu" trong bất kỳ văn bản nào** (thông báo, quy định, báo cáo, PDF, email gửi người khác) – thay bằng **"Ban điều hành"**.
+- **Không dùng chữ "Rhino" / "RHINO" trong văn bản**; tên công ty ghi **"Công ty TNHH Carbon Billiards"** (đầu trang: CÔNG TY TNHH CARBON BILLIARDS).
+- Đã sửa theo: `kpi-app/thong-bao/` (thông báo 01/12 + quy định cách chấm KPI). Giao diện web chưa đổi (chủ dự án chỉ nói văn bản).
+
 ## Cơm trưa
 - **Không cần** (13/10): đối chiếu điểm danh, suất phát sinh sau khóa, suất khách/người chưa có tài khoản, "không ăn cho cả xưởng", cá nhân đổi nơi ăn, cảnh báo bếp sửa món, giới hạn món thay, suất chay.
 - Chỉ trưởng phòng ăn cùng ban điều hành; HR và QC không tính suất; phạm vi đăng ký hộ: TP/PP xưởng mình, ADMIN + TL khối văn phòng (11/10). – [[KPI Cơm trưa]]
