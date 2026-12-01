@@ -16,3 +16,4 @@ Mỗi lần Claude tải số thật (Sheet cầu nối, cách đọc ở [[Bài
 Ghi chú đọc số:
 - Công suất mặc định 300 sp/ngày ≈ 7.800 sp/tháng (26 ngày làm). Đơn về ước ~11.800 sp/tháng (thống kê 16/11) → tồn lẽ ra tăng; 16 → 18/11 giảm ~900 sp nên cần theo dõi thêm vài tuần mới kết luận.
 - Ngày "kín lịch" xem trên web (Bảng đơn nhà máy) – nên ghi kèm khi có.
+- **Đơn mới / ngày (đọc 01/12 tối, Sheet cầu nối):** 25/11–01/12 (6 ngày làm) Web lẻ thường ≈ 276 đơn, custom ≈ 60, POD 109 → **≈ 74 đơn / ngày làm** (lẻ ≈ 56, POD ≈ 18). Chỉ đếm đơn còn mở (khối HT-2026 trong cầu nối đang #REF!); ~108 mã web lẻ không ghi ngày trong mã (vd #RHINO40134) – coi là đơn 29/11–01/12.
