@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '01/12/2026 07:28';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '01/12/2026 23:23';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -9981,7 +9981,7 @@ function dhCongSuat_() {
    - du = thứ tự nhận phần công suất dư (đủ 5 làn). kenh = tab kênh -> làn (chỉ lưu kênh khác quy tắc mặc định; tab mới mặc định vào Kho).
    - Web (dhMoPhong) và máy chủ (dbkMoPhong_, Bán hàng) cùng đọc cs.lan. Mỗi lần đổi ghi nhật ký + 20 lần gần nhất (DH_LAN_LS). */
 var DH_LAN_MAC = { pt: [10, 20, 50, 5, 15], du: [2, 3, 4, 5, 1] }, DH_LAN_TEN = ['', 'Lẻ + POD', 'Dealer', 'Kho', 'OEM', 'A Đông'];
-function dhLanGoc_(tab) { var t = String(tab || '').toUpperCase().trim(); if (t === 'WEB LẺ CUSTOM' || t === 'WEB LẺ ĐƠN THƯỜNG' || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG') return 5; return 3; }
+function dhLanGoc_(tab) { var t = String(tab || '').toUpperCase().trim(); if (t === 'WEB LẺ CUSTOM' || t === 'WEB LẺ ĐƠN THƯỜNG' || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG' || t === 'NỘI ĐỊA') return 5; return 3; }
 function dhLanKiem_(o) {   // -> { loi } | { pt, du, kenh }
   o = o || {};
   var pt = Array.isArray(o.pt) ? o.pt.slice(0, 5).map(Number) : [];
@@ -12278,7 +12278,7 @@ function dbkMoPhong_(G, them, cs, ut) {   // G = dbkGiau_(); them = đơn thử 
   var hanLe = function(o) { var t = String((o && o.tab) || '').toUpperCase().trim(); return DBK_HAN_LE[t] || (/^POD/.test(t) ? DBK_HAN_POD : null); };
   var dlNgam = function(o) { var n = hanLe(o); return (o && !o.dl && o.ngayDat && n) ? thu(cong(o.ngayDat, 1), n[1]) : ''; };
   var CF = (cs && cs.lan) || dhLanCfg_(), LAN5 = CF.pt.map(function(p, j) { return [j + 1, p / 100]; }), LANDU = CF.du;
-  var lanSo = function(tab) { var t = dhTabK_(String(tab || '').toUpperCase().trim()); if (CF.kenh && CF.kenh[t]) return CF.kenh[t]; if (DBK_TAB_BAC1[t] || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG') return 5; return 3; };
+  var lanSo = function(tab) { var t = dhTabK_(String(tab || '').toUpperCase().trim()); if (CF.kenh && CF.kenh[t]) return CF.kenh[t]; if (DBK_TAB_BAC1[t] || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG' || t === 'NỘI ĐỊA') return 5; return 3; };
   var lyDo = function(o) {   // 18/11: lý do dòng ở bậc 1 (cho "Vì sao đơn này xong ngày này")
     var t = dbkTC_(o.ten); if (o.hanRieng) return '⏱ hạn riêng ' + o.hanRieng.han.split('-').reverse().slice(0, 2).join('/'); if (o.uuWeb) return '★ ưu tiên'; if (o.dl && o.dl < hn) return 'trễ hạn'; if (mtr[t]) return 'tên trong tab TRỄ HẠN';
     if ((o.tab === 'KHO' || o.tab === 'ĐƠN ƯU TIÊN') && (mu[dbkTC_(o.maDon || '') + '|' + t] || mu['|' + t])) return 'hàng ưu tiên'; return ''; };
@@ -12572,7 +12572,7 @@ function dhkRa_() {
      cùng chỗ với nút ★ trên bảng đơn) / Không đồng ý (lý do bắt buộc). Bán hàng thấy trạng thái đề nghị của mình. Kiểm thử: tests/thu-don.js */
 DHH_COT.DeNghiUu = ['Id', 'Luc', 'MaDon', 'Tabs', 'LyDo', 'NguoiTao', 'Tk', 'MaNV', 'TrangThai', 'KetQua', 'NguoiXuLy', 'TkXuLy', 'LucXuLy', 'LyDoXuLy', 'Lenh', 'NgayCan'];   // NgayCan = khách cần trước ngày (không bắt buộc)
 var DBT_LAN_TEN = ['', 'Lẻ + POD', 'Dealer', 'Kho', 'OEM', 'A Đông'], DBT_GIO_MAX = 60, DBT_LUI_MAX = 400, DBT_DN_WEB = 40;
-function dbtLan_(tab) { var t = dhTabK_(String(tab || '').toUpperCase().trim()), kn = dhLanCfg_().kenh || {}; if (kn[t]) return kn[t]; if (DBK_TAB_BAC1[t] || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG') return 5; return 3; }
+function dbtLan_(tab) { var t = dhTabK_(String(tab || '').toUpperCase().trim()), kn = dhLanCfg_().kenh || {}; if (kn[t]) return kn[t]; if (DBK_TAB_BAC1[t] || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG' || t === 'NỘI ĐỊA') return 5; return 3; }
 /* nhóm đơn đang làm như dbkMoPhong_ (còn thiếu, không phụ kiện / hàng nối, không tạm dừng): 'mã|tab' -> { ma, tab, dl, ten:{} } */
 function dbtNhom_(G) {
   var m = {};

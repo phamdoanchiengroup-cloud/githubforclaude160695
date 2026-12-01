@@ -4,6 +4,7 @@ Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[KPI Tổng quan và cách dựng]] · [[00 Mục lục]]
 
 ## Web KPI – đã dán (theo sheet thật đọc ngày 21/10)
+- **01/12 (3) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, DonBan.html – kênh NỘI ĐỊA vào làn A Đông. – [[Nhật ký thay đổi]]
 - **01/12 (2) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, DonBan.html, SoDo.html – chữ "Chủ sở hữu" → "Ban điều hành". – [[Nhật ký thay đổi]]
 - **01/12 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Index.html – Cẩm nang + khung KPI quản lý ghi đúng công thức KPI. – [[Nhật ký thay đổi]]
 - **30/11 (2) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, CauHinhGay.html – lựa chọn mới Cấu hình gậy (Mika 3/7, Epoxy AB, cục nặng chuôi, Time Crystal, pad 2 lớp). – [[Nhật ký thay đổi]]

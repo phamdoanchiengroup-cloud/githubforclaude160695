@@ -1774,7 +1774,7 @@ var DH_LAN5=[[1,'Lẻ + POD',0.10],[2,'Dealer',0.20],[3,'Kho',0.50],[4,'OEM',0.0
 var DH_LAN_KENH={}, DH_LAN_AP=null, DH_LAN_THU=false;   /* 17/11 khuya (chủ dự án): chủ sở hữu tự chia làn ở ⚙ – cs.lan = {pt:[5 %], du:[thứ tự dư], kenh:{TAB:làn}} (dhLanCfg_ máy chủ) */
 function dhLanNap(c){ var L=c&&c.lan; if(!L||DH_LAN_THU||L===DH_LAN_AP||!Array.isArray(L.pt)||L.pt.length!==5) return; DH_LAN_AP=L;
   L.pt.forEach(function(x,i){ DH_LAN5[i][2]=Number(x)/100; }); if(Array.isArray(L.du)&&L.du.length===5) DH_LAN_DU=L.du.slice(); DH_LAN_KENH=L.kenh||{}; }
-function dhLanSo(tab){ if(typeof dhLanNap==='function'&&typeof DH!=='undefined'&&DH&&DH.cs) dhLanNap(DH.cs); var t=dhTabK(String(tab||'').toUpperCase().trim()); if(DH_LAN_KENH[t]) return DH_LAN_KENH[t]; if(DH_TAB_BAC1[t]||/^POD/.test(t)) return 1; if(t==='DEALER') return 2; if(t==='OEM') return 4; if(t==='A ĐÔNG') return 5; return 3; }
+function dhLanSo(tab){ if(typeof dhLanNap==='function'&&typeof DH!=='undefined'&&DH&&DH.cs) dhLanNap(DH.cs); var t=dhTabK(String(tab||'').toUpperCase().trim()); if(DH_LAN_KENH[t]) return DH_LAN_KENH[t]; if(DH_TAB_BAC1[t]||/^POD/.test(t)) return 1; if(t==='DEALER') return 2; if(t==='OEM') return 4; if(t==='A ĐÔNG'||t==='NỘI ĐỊA') return 5; return 3; }
 function dhLanTen(n){ for(var i=0;i<DH_LAN5.length;i++) if(DH_LAN5[i][0]===n) return DH_LAN5[i][1]; return ''; }
 function dhLanPct(n){ for(var i=0;i<DH_LAN5.length;i++) if(DH_LAN5[i][0]===n) return DH_LAN5[i][2]; return 0; }
 function dhBacDong(o,mu,mtr){   /* ưu tiên TRONG LÀN: 1 = trễ hạn / ★ / hàng ưu tiên / tên trong tab TRỄ HẠN, 2 = còn lại */
@@ -2058,7 +2058,7 @@ function dhVeCongSuat(){
     if(a.length>n) r+='<tr><td colspan="'+nCot+'"><button class="btn sm" type="button" onclick="DHCSHetK[\''+khoa+'\']='+(n+200)+';dhVeLai()">Xem thêm '+(a.length-n)+' đơn</button></td></tr>';
     return r; };
   var laLe=function(g){ return /^WEB LẺ|^POD/.test(String(g.tab||'')); };
-  var lon=don.filter(function(g){ return !laLe(g); }), le=don.filter(laLe), THU={'DEALER':1,'KHO':2,'OEM':3,'A ĐÔNG':4}, theoK={};
+  var lon=don.filter(function(g){ return !laLe(g); }), le=don.filter(laLe), THU={'DEALER':1,'KHO':2,'OEM':3,'A ĐÔNG':4,'NỘI ĐỊA':4}, theoK={};
   lon.forEach(function(g){ var t=dhTabK(g.tab); (theoK[t]=theoK[t]||[]).push(g); });
   h+='<div class="card"><div style="font-weight:600;margin-bottom:4px">Ngày dự kiến xong theo kênh <span class="pdesc" style="font-weight:400">(không gồm đơn lẻ / POD – xem card riêng bên dưới)</span></div>'+dau;
   Object.keys(theoK).sort(function(x,y){ return (THU[x]||9)-(THU[y]||9)||x.localeCompare(y); }).forEach(function(t){ h+=khoi(theoK[t][0].kenh||t,theoK[t],'k:'+t); });
@@ -2553,7 +2553,7 @@ function dhVeKenh(){
     ['2','Dealer · '+Math.round(dhLanPct(2)*100)+'%','tab DEALER'],
     ['3','Kho · '+Math.round(dhLanPct(3)*100)+'%','tab KHO (+ tab kênh mới, tạm thời)'],
     ['4','OEM · '+Math.round(dhLanPct(4)*100)+'%','tab OEM'],
-    ['5','A Đông · '+Math.round(dhLanPct(5)*100)+'%','tab A ĐÔNG']];
+    ['5','A Đông · Nội địa · '+Math.round(dhLanPct(5)*100)+'%','tab NỘI ĐỊA (thay A ĐÔNG từ 12/2026)']];
   var bacTk=BAC.map(function(b){ var a=K.don.filter(function(g){ return bacGs(g)===+b[0]; }), xong='';
     a.forEach(function(g){ if(g.eta&&(!xong||g.eta>xong)) xong=g.eta; });
     return {b:+b[0],ten:b[1],note:b[2],n:a.length,sp:tong(a,function(g){return g.thieu;}),xong:xong,

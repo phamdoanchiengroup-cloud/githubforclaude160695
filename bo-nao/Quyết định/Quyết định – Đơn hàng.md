@@ -4,6 +4,10 @@ Liên quan: [[Quyết định của chủ dự án]] · [[Quyết định – KP
 
 Phần "Đơn hàng" tách từ [[Quyết định của chủ dự án]] ngày 29/11/2026 (giữ nguyên chữ, chỉ chuyển chỗ). Mảng này: Đơn hàng, Order-Flow, kênh / làn / hạn / ưu tiên, Thống kê đơn. Mục cũ có nhiều mảng thì mỗi file giữ phần thuộc mảng mình, tiêu đề ghi "– phần thuộc mảng này".
 
+
+## Kênh NỘI ĐỊA (chốt 01/12/2026)
+- **Tab NỘI ĐỊA là kênh mới THAY tab A ĐÔNG** – KHÔNG phải đơn kho. Web xếp NỘI ĐỊA vào **làn 5 (A Đông · Nội địa)** như A ĐÔNG (trước đó tab mới mặc định vào làn Kho). Khi cộng số theo kênh: NỘI ĐỊA tính riêng, không gộp vào Kho.
+
 ## Quy trình sản xuất (31/10) – phần thuộc mảng này
 - (23/11) **Order-Flow mở cho mọi TP / PP – chỉ xem**: Bảng đơn nhà máy + Lẻ / POD đã xong + thông báo đổi deadline, toàn bộ nhà máy; KHÔNG thấy danh sách đơn Bán hàng gửi, không tạo / duyệt / đề nghị ưu tiên / thử trước khi đặt. – [[Nhật ký thay đổi]]
 - (14/11) **Đơn hàng giao nhận**: BĐH + TP/PP vào tab Đơn hàng, TP/PP xem tất cả, ghi bộ phận mình; **ghi thẳng vào Sheet đơn** (thay "chỉ đọc" 31/10), không đè ô công thức; bộ phận sau xác nhận ngày hẹn; màu Carbon Navy toàn web nền tối, bảng đơn tương phản rõ. – [[KPI Đơn hàng giao nhận theo bộ phận (14-11)]]
