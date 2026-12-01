@@ -4,6 +4,8 @@
 + chủ sở hữu) thấy tab "Đơn bán hàng" + việc chờ duyệt ở Việc hôm nay / Tổng quan. Chạy bằng exec() cuối tests/va-index.py. Kiểm thử: tests/don-ban-web.js"""
 import hashlib as _hl50
 _db_src = io.open(os.path.join(D, 'don-ban', 'don-ban-web.html'), encoding='utf-8').read()
+exec(io.open(os.path.join(D, 'doi-chu', 'doi_chu.py'), encoding='utf-8').read())   # 01/12: không hiện chữ "Chủ sở hữu"
+_db_src = doi_chu(_db_src)
 io.open(os.path.join(D, '..', 'DonBan.html'), 'w', encoding='utf-8').write(_db_src)
 _dsf50 = os.path.join(D, '..', 'danh-sach-file.txt'); _dsl50 = io.open(_dsf50, encoding='utf-8').read().split()
 if 'DonBan' not in _dsl50: io.open(_dsf50, 'w', encoding='utf-8').write('\n'.join(_dsl50 + ['DonBan']) + '\n')

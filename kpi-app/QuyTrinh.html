@@ -1,4 +1,4 @@
-<!-- Tab "Quy trình sản xuất" (31/10) – mảnh tải sau QuyTrinh.html, chỉ tài khoản chủ sở hữu tải được (máy chủ: MANH_GD.QuyTrinh).
+<!-- Tab "Quy trình sản xuất" (31/10) – mảnh tải sau QuyTrinh.html, chỉ tài khoản Ban điều hành tải được (máy chủ: MANH_GD.QuyTrinh).
      Nguồn: kpi-app/tests/quy-trinh/quy-trinh-web.html (va-quy-trinh-web.py chép ra kpi-app/QuyTrinh.html). Kiểm thử: tests/quy-trinh-web.js -->
 <style>
 .qt-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:14px}
@@ -756,7 +756,7 @@ function qtNhan(r){
 function qtVe(){
   if(!QT){ vQTTai(); return; }
   var T=qtTinh();
-  var h='<div class="ptitle">Quy trình sản xuất</div><div class="pdesc">Bản thử – chỉ tài khoản chủ sở hữu thấy. Số liệu từ nhật ký sản xuất '+esc(QT.tu)+' → '+esc(QT.den)+' ('+QT.soNgaySX+' ngày có sản xuất).</div>';
+  var h='<div class="ptitle">Quy trình sản xuất</div><div class="pdesc">Bản thử – chỉ tài khoản Ban điều hành thấy. Số liệu từ nhật ký sản xuất '+esc(QT.tu)+' → '+esc(QT.den)+' ('+QT.soNgaySX+' ngày có sản xuất).</div>';
   if(QT.nhap) h+='<div class="alert a-wn">Đây là <b>quy trình nháp</b> Claude soạn từ tên công đoạn và các file anh/chị gửi. Xem ở "Từng xưởng", sửa ở "Sửa quy trình", bấm <b>Lưu</b> để chốt.</div>';
   var moi=QTD.filter(function(q){return q.moi}).length;
   if(moi) h+='<div class="alert a-wn">'+moi+' công đoạn mới chưa có trong quy trình đã lưu – xem ở "Sửa quy trình".</div>';
@@ -2091,7 +2091,7 @@ function dhVeCongSuat(){
     '<label>Ngày nghỉ (mỗi dòng: <code>năm-tháng-ngày tên</code>; ngày chủ nhật đi làm bù thì ghi <code>2027-01-10 làm bù</code>)<textarea id="dhCsNghi" rows="10" style="width:100%;font-family:var(--mono,monospace);font-size:13px">'+esc((c.nghiTay||[]).map(function(x){return x[0]+' '+x[1]}).concat(c.lam.map(function(d){return d+' làm bù'})).join('\n'))+'</textarea></label>'+
     '<div style="font-size:12px;color:var(--ink3)">Ô trên chỉ ghi <b>ngày nghỉ riêng của công ty</b> (vd nghỉ Tết dài hơn luật). Ngày lễ theo luật <b>tự tính mọi năm</b> (âm lịch): '+(c.nghiTuDong||[]).filter(function(x){return x[0]>=hn}).slice(0,12).map(function(x){return dhNg(x[0])+'/'+x[0].slice(2,4)+' '+esc(x[1])}).join(' · ')+'. Ngày lễ nào công ty vẫn làm thì ghi "làm bù". Chủ nhật luôn nghỉ (trừ ngày ghi "làm bù").</div>'+
     '<div><button class="btn sm" type="button" onclick="dhCSLuu()">Lưu</button></div>'+dhLnVe()+
-    '<div style="border-top:1px solid var(--line);padding-top:8px"><b>Email báo cáo 7h30 sáng</b> (thứ 2 – thứ 7, trừ ngày lễ; gửi tới email tài khoản chủ sở hữu; kèm báo cáo đầy đủ như bản gửi Giám đốc sản xuất – PDF + HTML): '+((DH.email||{}).bat!==false?'<span class="dh-han">đang bật</span>':'<span class="dh-han tre">đang tắt</span>')+((DH.email||{}).lan?' · lần gửi gần nhất '+dhNg(DH.email.lan):'')+
+    '<div style="border-top:1px solid var(--line);padding-top:8px"><b>Email báo cáo 7h30 sáng</b> (thứ 2 – thứ 7, trừ ngày lễ; gửi tới email tài khoản Ban điều hành; kèm báo cáo đầy đủ như bản gửi Giám đốc sản xuất – PDF + HTML): '+((DH.email||{}).bat!==false?'<span class="dh-han">đang bật</span>':'<span class="dh-han tre">đang tắt</span>')+((DH.email||{}).lan?' · lần gửi gần nhất '+dhNg(DH.email.lan):'')+
     '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" type="button" onclick="dhEmailBat('+((DH.email||{}).bat===false)+')">'+((DH.email||{}).bat===false?'Bật email':'Tắt email')+'</button><button class="btn sm" type="button" onclick="dhEmailThu()">Gửi thử ngay</button></div></div></div></details>';
   h=h.slice(P2,P3)+h.slice(0,P2)+h.slice(P3);
   return h;
@@ -3135,7 +3135,7 @@ function dhBForm0(o){
       '<div class="dh-f-xnn"><button class="btn sm" type="button" data-t="'+esc(o.tab)+'" data-d="'+o.dong+'" data-b="'+esc(T)+'" onclick="dhBXnHenLuu(this.dataset.t,+this.dataset.d,this.dataset.b,1)">Đồng ý</button>'+
       '<input id="dhBLyDo_'+esc(T)+'" type="text" maxlength="120" placeholder="Lý do nếu không kịp">'+
       '<button class="btn sm dg" type="button" data-t="'+esc(o.tab)+'" data-d="'+o.dong+'" data-b="'+esc(T)+'" onclick="dhBXnHenLuu(this.dataset.t,+this.dataset.d,this.dataset.b,0)">Không kịp</button></div></div>'; });
-  if(toan) h+='<details class="dh-f-btp"><summary>Cấu hình bán thành phẩm của mã này (chủ sở hữu)</summary><div class="dh-btpsua">'+bps.map(function(k){ return '<label><input type="checkbox" id="dhBTP_'+esc(k)+'"'+(route.indexOf(k)>=0?' checked':'')+'> '+esc(dhBPTen(k))+'</label>'; }).join('')+
+  if(toan) h+='<details class="dh-f-btp"><summary>Cấu hình bán thành phẩm của mã này (Ban điều hành)</summary><div class="dh-btpsua">'+bps.map(function(k){ return '<label><input type="checkbox" id="dhBTP_'+esc(k)+'"'+(route.indexOf(k)>=0?' checked':'')+'> '+esc(dhBPTen(k))+'</label>'; }).join('')+
     '<button class="btn sm" type="button" data-t="'+esc(o.ten)+'" onclick="dhBLuuBTP(this.dataset.t)">Lưu cấu hình</button></div><div class="pdesc">'+(o.btpSua?'Đã cấu hình riêng.':'Đang theo mặc định của '+esc(PL_LOAI_TEN(o.pl&&o.pl.loai))+'.')+' Bỏ chọn hết = về mặc định.</div></details>';
   return h+'</div>';
 }
@@ -3888,7 +3888,7 @@ function tkVe(){
   if(!TKThang) TKThang=tkThangNay();
   var D=TKD[TKThang], dsT=tkThangDs(); if(dsT.indexOf(TKThang)<0) dsT.push(TKThang);
   if(TKV!=='td'&&!D) tkTai(false);
-  var h='<div class="dh-dau" style="flex-wrap:wrap"><div style="min-width:0;flex:1 1 260px"><div class="ptitle">Thống kê</div><div class="dh-mota">Tổng hợp nhân sự, điểm danh, báo cơm, công đoạn, định mức, KPI và sản xuất – chủ sở hữu + Giám đốc xem'+(D&&D.luc?' · tính lúc '+esc(D.luc):'')+'</div></div>'+
+  var h='<div class="dh-dau" style="flex-wrap:wrap"><div style="min-width:0;flex:1 1 260px"><div class="ptitle">Thống kê</div><div class="dh-mota">Tổng hợp nhân sự, điểm danh, báo cơm, công đoạn, định mức, KPI và sản xuất – Ban điều hành + Giám đốc xem'+(D&&D.luc?' · tính lúc '+esc(D.luc):'')+'</div></div>'+
     '<div class="dh-cu" style="flex-wrap:wrap;gap:6px;max-width:100%"><select aria-label="Chọn tháng" onchange="TKThang=this.value;tkVe()" style="min-height:34px;max-width:100%">'+dsT.map(function(t){return '<option value="'+t+'"'+(t===TKThang?' selected':'')+'>Tháng '+t.slice(5)+'/'+t.slice(0,4)+(t===tkThangNay()?' · đang chạy':'')+'</option>'}).join('')+'</select> <button class="btn sm" type="button" onclick="tkLamMoi()" title="Tính lại từ Sheet">↻ Làm mới</button></div></div>';
   h+='<div class="dh-nav"><div class="dh-sub" role="tablist">'+TK_TAB.filter(function(t){ return t[0]!=='td'||(typeof ME!=='undefined'&&ME&&ME.laOwner); }).map(function(t){return '<button type="button" role="tab"'+(TKV===t[0]?' class="on" aria-current="page"':'')+' onclick="tkChon(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div></div><div class="dh-than">';
   if(TKV==='td') h+=tkVeTD();
@@ -4110,7 +4110,7 @@ function tkVeKPI(D){
 /* ---------- Tốc độ web (08/11, tăng tốc đợt 3): số đo thật từ máy người dùng (ghiTocDo), 14 ngày ---------- */
 var TKTD=null, TKTDTai=false, TKTDN=7;
 var TD_TEN={trang:'Mở trang (tới màn đăng nhập)',vaoApp:'Bấm Đăng nhập → thấy số',napDuLieu:'Tải gói dữ liệu đăng nhập',napPhan:'Tải lại sau khi lưu',layKPIKy:'Bảng KPI',layKPIQuanLy:'KPI quản lý',layDonHangXuong:'Đơn hàng',layDongGoiNgay:'Sản lượng xưởng (Đơn hàng)',layThongKe:'Thống kê',phanTichDinhMuc:'Phân tích định mức',layQuyTrinh:'Quy trình sản xuất',layDonHoanThien:'Đơn đã hoàn thiện (tab HT)',layManhGiaoDien:'Tải phần giao diện',congNhanGuiSanLuong:'Công nhân gửi sản lượng',duyetNhomNguoi:'Duyệt sản lượng',chotCa:'Chốt ca (trưởng phòng nhập)'};
-var TD_VT={OWNER:'Chủ sở hữu',ADMIN:'Ban điều hành',TP:'Trưởng / phó phòng',PP:'Phó phòng',CN:'Công nhân',HR:'Nhân sự',BEP:'Bếp',TL:'Trợ lý',TBP:'Trưởng bộ phận',NV:'Nhân viên'};
+var TD_VT={OWNER:'Ban điều hành',ADMIN:'Ban điều hành',TP:'Trưởng / phó phòng',PP:'Phó phòng',CN:'Công nhân',HR:'Nhân sự',BEP:'Bếp',TL:'Trợ lý',TBP:'Trưởng bộ phận',NV:'Nhân viên'};
 function tkTDTai(){ if(TKTDTai) return; TKTDTai=true; dhDocNen('layTocDo',[14],function(r){ TKTDTai=false; TKTD=(r&&r.ok)?r:{loi:(r&&r.msg)||'Không đọc được số đo.'}; if(tabHienTai==='tk'&&TKV==='td') tkVe(); }); }
 function tdGop(ds,lay){ var o=null; ds.forEach(function(n){ var x=lay(n.o); if(!x) return; if(!o){ o=x.slice(); return; } o[0]+=x[0]; o[1]+=x[1]; o[2]=Math.max(o[2],x[2]); o[3]+=x[3]; o[4]+=x[4]; for(var i=5;i<x.length;i++) o[i]+=x[i]; }); return o; }
 function tdPV(o,moc,p){ var n=o[0], can=n*p, cd=0; for(var i=5;i<o.length;i++){ cd+=o[i]; if(cd>=can) return i-5<moc.length?moc[i-5]:null; } return null; }
@@ -4120,7 +4120,7 @@ function tkVeTD(){
   if(!TKTD){ tkTDTai(); return '<div class="pdesc">Đang đọc số đo tốc độ…</div>'; }
   if(TKTD.loi) return '<div class="alert a-bd">'+esc(TKTD.loi)+'</div>';
   var R=TKTD, ds=R.ngay.slice(0,TKTDN), moc=R.moc, h='';
-  if(R.tt4) h+='<div class="dh-ghi">Tăng tốc đăng nhập (08/11): đọc gộp Sheets API <b>'+({bat:'đang bật',chuaKhop:'đã có dịch vụ – đang chờ máy chủ tự kiểm tra (trong 1 ngày)',chuaCo:'chưa có dịch vụ – chạy 2-CAP-NHAT.bat bản mới'}[R.tt4.sheetsApi]||'?')+'</b> · lịch giữ nóng nhật ký <b>'+(R.tt4.lich?'đang chạy (5 phút/lần, 6h–22h)':'chưa cài – mở web bằng tài khoản chủ sở hữu để tự cài')+'</b></div>';   /* 08/11 đợt 4 */
+  if(R.tt4) h+='<div class="dh-ghi">Tăng tốc đăng nhập (08/11): đọc gộp Sheets API <b>'+({bat:'đang bật',chuaKhop:'đã có dịch vụ – đang chờ máy chủ tự kiểm tra (trong 1 ngày)',chuaCo:'chưa có dịch vụ – chạy 2-CAP-NHAT.bat bản mới'}[R.tt4.sheetsApi]||'?')+'</b> · lịch giữ nóng nhật ký <b>'+(R.tt4.lich?'đang chạy (5 phút/lần, 6h–22h)':'chưa cài – mở web bằng tài khoản Ban điều hành để tự cài')+'</b></div>';   /* 08/11 đợt 4 */
   h+='<div class="dh-ghi">Số đo <b>thật</b> từ máy của người dùng (gồm cả đường truyền mạng), gửi về tự động. Chọn: '+[1,7,14].map(function(n){return '<button type="button" class="btn sm'+(TKTDN===n?' pri':'')+'" onclick="TKTDN='+n+';tkVe()">'+(n===1?'Hôm nay':n+' ngày')+'</button>'}).join(' ')+' · Nhật ký sản xuất hiện có <b>'+qtSo(R.nhatKyDong,0)+'</b> dòng'+(R.nkDem?' · bản nhớ dùng chung đang có':'')+'</div>';
   /* 29/11: chủ sở hữu xuất số đo ra sheet TocDoWeb để Claude tải về phân tích */
   if(window.ME&&ME.laOwner) h+='<div class="dh-ghi"><button type="button" class="btn sm" onclick="var b=this;b.disabled=true;call(\'xuatTocDoSheet\',[],function(r){b.disabled=false;toast((r&&r.msg)||\'Lỗi\',!!(r&&r.ok));})">⇩ Xuất số đo ra Sheet "TocDoWeb"</button> – ghi 14 ngày gần nhất vào Sheet CSDL KPI để phân tích phần nào chậm.</div>';

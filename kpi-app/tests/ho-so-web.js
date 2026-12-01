@@ -44,7 +44,7 @@ async function vao(b, tk, rong) {
   ok(s.chua > 50 && s.du > 10 && /Còn thiếu:/.test(s.tip), 'mỗi dòng nhân sự có ghi chú: ' + s.chua + ' "Chưa đủ thông tin", ' + s.du + ' "Đủ thông tin" (rê chuột xem mục thiếu)', s);
   await p.click('#hsTk button'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.getElementById('hsDs').style.display === '' && document.getElementById('hsDs').textContent.includes('thiếu')), 'bấm "Xem danh sách": hiện tên theo xưởng và mục còn thiếu');
-  await p.waitForFunction(() => { const e = document.getElementById('vpDs'); return e && /chỉ chủ sở hữu/.test(e.textContent); }, null, { timeout: 20000 }).catch(() => {});
+  await p.waitForFunction(() => { const e = document.getElementById('vpDs'); return e && /chỉ Ban điều hành/.test(e.textContent); }, null, { timeout: 20000 }).catch(() => {});
   s = await p.evaluate(() => { const e = document.getElementById('vpDs'); return e ? { t: e.textContent, n: e.querySelectorAll('tbody tr').length } : null; });
   ok(s && s.n >= 5 && /Ban điều hành/.test(s.t) && /Hành chính nhân sự/.test(s.t) && /Trợ lý/.test(s.t), 'khối "Ban điều hành & Hành chính nhân sự" (' + (s && s.n) + ' người) ở tab Nhân sự', s && s.t.slice(0, 160));
   ok(!p.jsLoi.length, 'không lỗi JS', p.jsLoi);

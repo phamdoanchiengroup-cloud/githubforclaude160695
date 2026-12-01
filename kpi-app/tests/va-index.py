@@ -892,5 +892,7 @@ exec(io.open(os.path.join(D, 'ke-hoach-vat-tu', 'va-khvt-web.py'), encoding='utf
 exec(io.open(os.path.join(D, 'bao-cao-excel', 'va-bc-excel-web.py'), encoding='utf-8').read())
 # ---------------------------------------------------------------- 61. Cẩm nang + khung KPI quản lý: công thức KPI đúng bản đang chạy (01/12)
 exec(io.open(os.path.join(D, 'huong-dan-kpi', 'va-huong-dan-kpi-web.py'), encoding='utf-8').read())
+exec(io.open(os.path.join(D, 'doi-chu', 'doi_chu.py'), encoding='utf-8').read())   # 01/12: không hiện chữ "Chủ sở hữu"
+s = doi_chu(s)
 io.open(os.path.join(D, '..', 'Index.html'), 'w', encoding='utf-8').write(s)
 print('OK Index.html')

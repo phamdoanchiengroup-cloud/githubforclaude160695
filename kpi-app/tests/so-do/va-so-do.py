@@ -38,6 +38,8 @@ R("""cccn:vCCCaNhan}[k])();""", """cccn:vCCCaNhan,sodo:vSoDo}[k])();""")
 # trình duyệt chỉ tải khi mở tab Sơ đồ (taiManh – mục 19, máy chủ layManhGiaoDien trong tests/manh.gs). Ở đây chỉ để hàm chờ vSoDo.
 _SODO_HTML = ('<!-- Sơ đồ nhà máy (tải khi mở tab, xem tests/so-do/va-so-do.py) -->\n<style>\n' + _css + '</style>\n<textarea id="sdNguon3d" hidden>'
               + _html.escape(_b3, quote=False) + '</textarea>\n<script>\n' + _js + '</script>\n')
+exec(io.open(os.path.join(D, 'doi-chu', 'doi_chu.py'), encoding='utf-8').read())   # 01/12: không hiện chữ "Chủ sở hữu"
+_SODO_HTML = doi_chu(_SODO_HTML)
 io.open(os.path.join(D, '..', 'SoDo.html'), 'w', encoding='utf-8').write(_SODO_HTML)
 _k = s.rfind('</body>')
 s = s[:_k] + '''<script>

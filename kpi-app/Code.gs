@@ -1701,7 +1701,7 @@ function dongBoVaiTroTaiKhoan_(maNV, chucDanh, me) {
   if (!tk) return ' (Nhân viên chưa có tài khoản đăng nhập — chưa đổi được vai trò.)';
   if (String(tk.VaiTro) === vaiTroMoi) return '';   // đã đúng rồi
   if (['CN', 'TP', 'PP'].indexOf(String(tk.VaiTro).trim()) < 0) return '';   // tài khoản quản trị / nhân sự / trợ lý: không đụng
-  if (!me || !me.laOwner) return ' (Vai trò tài khoản đăng nhập chưa đổi – nhờ chủ sở hữu đổi ở tab Tài khoản.)';
+  if (!me || !me.laOwner) return ' (Vai trò tài khoản đăng nhập chưa đổi – nhờ Ban điều hành đổi ở tab Tài khoản.)';
 
   suaO_('TaiKhoan', tk._row, 'VaiTro', vaiTroMoi);
   return ' Đã nâng vai trò tài khoản "' + tk.TenDangNhap + '" thành ' +
@@ -2248,7 +2248,7 @@ function taoSheetMienTruKPI_() {
 function layKhoanTruKPI(token, kyThang) {
   var me = docPhien_(token);
   if (!me) return sach_({ ok:false, hetHan:true, msg:'Phiên đăng nhập đã hết hạn.' });
-  if (!me.laOwner) return sach_({ ok:false, msg:'Chỉ chủ sở hữu.' });
+  if (!me.laOwner) return sach_({ ok:false, msg:'Chỉ Ban điều hành.' });
   kyThang = kyThang || Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM');
 
   var kq = layKPIQuanLy(token, kyThang);
@@ -2270,7 +2270,7 @@ function mienTruKPINhieu(token, items, lyDo) {
   var me = docPhien_(token);
   if (!me) return sach_({ ok:false, hetHan:true, msg:'Phiên đăng nhập đã hết hạn.' });
   khoa_();
-  if (!me.laOwner) return sach_({ ok:false, msg:'Chỉ chủ sở hữu.' });
+  if (!me.laOwner) return sach_({ ok:false, msg:'Chỉ Ban điều hành.' });
   if (!items || !items.length) return sach_({ ok:false, msg:'Chưa chọn khoản nào.' });
   taoSheetMienTruKPI_();
   var ky = Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM');
@@ -2292,7 +2292,7 @@ function boMienTruKPINhieu(token, items) {
   var me = docPhien_(token);
   if (!me) return sach_({ ok:false, hetHan:true, msg:'Phiên đăng nhập đã hết hạn.' });
   khoa_();
-  if (!me.laOwner) return sach_({ ok:false, msg:'Chỉ chủ sở hữu.' });
+  if (!me.laOwner) return sach_({ ok:false, msg:'Chỉ Ban điều hành.' });
   if (!ss_().getSheetByName('MienTruKPIQuanLy')) return sach_({ ok:false, msg:'Chưa có dữ liệu.' });
   var can = {}; (items||[]).forEach(function(it){ can[String(it.id)]=1; });
   var rows = doc_('MienTruKPIQuanLy');
@@ -2934,7 +2934,7 @@ function taoTaiKhoan(token, o) {
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
   if (me.vaiTro !== 'ADMIN') return sach_({ ok: false, msg: 'Chỉ ban điều hành tạo tài khoản.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu được tạo tài khoản.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành được tạo tài khoản.' });
 
   var tk = String(o.TenDangNhap || '').trim().toLowerCase();
   if (!tk || tk.length < 3) return sach_({ ok: false, msg: 'Tên đăng nhập phải từ 3 ký tự.' });
@@ -2982,7 +2982,7 @@ function doiTrangThaiTK(token, tenDN) {
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
   if (me.vaiTro !== 'ADMIN') return sach_({ ok: false, msg: 'Chỉ ban điều hành.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu được đổi trạng thái tài khoản.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành được đổi trạng thái tài khoản.' });
   if (String(tenDN).toLowerCase() === String(me.tk).toLowerCase())
     return sach_({ ok: false, msg: 'Không thể tự ngừng tài khoản của chính mình.' });
 
@@ -3002,7 +3002,7 @@ function capLaiMatKhau(token, tenDN) {
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
   if (me.vaiTro !== 'ADMIN') return sach_({ ok: false, msg: 'Chỉ ban điều hành cấp lại mật khẩu.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu được cấp lại mật khẩu.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành được cấp lại mật khẩu.' });
 
   var tk = doc_('TaiKhoan').filter(function(x) {
     return String(x.TenDangNhap).toLowerCase() === String(tenDN).toLowerCase();
@@ -3392,7 +3392,7 @@ function chotThang(token, kyThang, chiXuong) {
   if (me.vaiTro !== 'ADMIN' && me.vaiTro !== 'TP')
     return sach_({ ok:false, msg:'Chỉ ban điều hành hoặc trưởng phòng được chốt tháng.' });
   if (me.vaiTro === 'ADMIN' && !me.laOwner)
-    return sach_({ ok:false, msg:'Chỉ chủ sở hữu được chốt tháng thủ công.' });
+    return sach_({ ok:false, msg:'Chỉ Ban điều hành được chốt tháng thủ công.' });
 
   var ky = kyThang || kyVN_();
   if (!/^\d{4}-\d{2}$/.test(String(ky))) return sach_({ ok:false, msg:'Kỳ không hợp lệ (cần dạng năm-tháng).' });
@@ -3401,7 +3401,7 @@ function chotThang(token, kyThang, chiXuong) {
   if (me.vaiTro === 'TP') {
     if (ky > kyVN_()) return sach_({ ok:false, msg:'Chưa tới tháng này.' });
     if (docAnToan_('KPIThang').some(function(r){ return chuanKy_(r.Ky) === ky && r.MaXuong === me.xuong && !laChotTam_(r); }))
-      return sach_({ ok:false, msg:'Tháng ' + ky + ' đã chốt chính thức. Muốn chốt lại, nhờ chủ sở hữu.' });
+      return sach_({ ok:false, msg:'Tháng ' + ky + ' đã chốt chính thức. Muốn chốt lại, nhờ Ban điều hành.' });
   }
 
   var n = chotThangLoi_(ky, xuongLoc, me.ten);
@@ -4555,7 +4555,7 @@ function banDieuHanhTuChoi(token, maDong, lyDo) {
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
   if (me.vaiTro !== 'ADMIN') return sach_({ ok: false, msg: 'Chỉ ban điều hành mới được từ chối dòng đã chốt.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu được từ chối dòng đã chốt.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành được từ chối dòng đã chốt.' });
 
   var r = doc_('NhatKySanXuat').filter(function(x) { return x.MaDong === maDong; })[0];
   if (!r) return sach_({ ok: false, msg: 'Không tìm thấy dòng.' });
@@ -4602,7 +4602,7 @@ function banDieuHanhTuChoiNhieu(token, maDongList) {
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
   if (me.vaiTro !== 'ADMIN') return sach_({ ok: false, msg: 'Chỉ ban điều hành mới được từ chối.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu được từ chối dòng đã chốt.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành được từ chối dòng đã chốt.' });
   if (!maDongList || !maDongList.length) return sach_({ ok: false, msg: 'Chưa chọn dòng nào.' });
 
   var nk = doc_('NhatKySanXuat');
@@ -6980,7 +6980,7 @@ var NS_NGOAI_THU = ['Ban điều hành', 'Kinh doanh', 'Marketing', 'Kho', 'Bế
 function layNhanSuNgoaiSX(token) {
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ tài khoản chủ sở hữu xem được.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ tài khoản Ban điều hành xem được.' });
   try { return nsNgoaiDs_(); } catch (e) { return sach_({ ok: false, msg: 'Không đọc được danh sách ngoài sản xuất: ' + (e && e.message || e) }); }   // 16/11: lỗi thì báo, không treo "Đang tải…"
 }
 function nsNgoaiDs_() {
@@ -7018,7 +7018,7 @@ function nsThamNien_(v) {   // số tháng tròn từ ngày vào làm tới hôm
 function capNhatNgoaiSXTuFile(token) {
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ tài khoản chủ sở hữu được cập nhật.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ tài khoản Ban điều hành được cập nhật.' });
   khoa_();
   var n = 0;
   try { n = nhapNhanSuNgoaiSX_(); } catch (e) { return sach_({ ok: false, msg: 'Không đọc được file danh sách: ' + (e && e.message || e) }); }
@@ -7759,8 +7759,8 @@ function thongKeHoSoThieu(token) {
 function danhSachVanPhong(token) {
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu xem được.' });
-  var ten = { OWNER: 'Chủ sở hữu', ADMIN: 'Ban điều hành', TL: 'Trợ lý ban điều hành', HR: 'Hành chính nhân sự' }, thuTu = { OWNER: 0, ADMIN: 1, TL: 2, HR: 3 };
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành xem được.' });
+  var ten = { OWNER: 'Ban điều hành', ADMIN: 'Ban điều hành', TL: 'Trợ lý ban điều hành', HR: 'Hành chính nhân sự' }, thuTu = { OWNER: 0, ADMIN: 1, TL: 2, HR: 3 };
   var ds = [];
   doc_('TaiKhoan').forEach(function(t) {
     var vt = String(t.VaiTro).trim();
@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '30/11/2026 12:44';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '01/12/2026 07:28';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -8224,7 +8224,7 @@ var QT_NHAP = {
 function qtQuyen_(token) {
   var me = docPhien_(token);
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
-  if (!me.laOwner) return { loi: sach_({ ok: false, msg: 'Tab Quy trình sản xuất đang chỉ mở cho tài khoản chủ sở hữu.' }) };
+  if (!me.laOwner) return { loi: sach_({ ok: false, msg: 'Tab Quy trình sản xuất đang chỉ mở cho tài khoản Ban điều hành.' }) };
   return { me: me };
 }
 /* 03/11 (chủ dự án): trưởng / phó phòng xem + đề xuất sửa quy trình CHỈ xưởng mình (chủ sở hữu duyệt). -> { me, xuong: '' (chủ sở hữu) | mã xưởng } */
@@ -8238,7 +8238,7 @@ function tkCoXem_(me) {
 function tkQuyen_(token) {
   var me = docPhien_(token);
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
-  if (!tkCoXem_(me)) return { loi: sach_({ ok: false, msg: 'Tab Thống kê chỉ mở cho chủ sở hữu và Giám đốc.' }) };
+  if (!tkCoXem_(me)) return { loi: sach_({ ok: false, msg: 'Tab Thống kê chỉ mở cho Ban điều hành và Giám đốc.' }) };
   return { me: me };
 }
 function qtQuyenXem_(token) {
@@ -8246,7 +8246,7 @@ function qtQuyenXem_(token) {
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
   if (me.laOwner) return { me: me, xuong: '' };
   if (me.vaiTro === 'TP' && me.xuong && String(me.xuong).trim()) return { me: me, xuong: String(me.xuong).trim() };
-  return { loi: sach_({ ok: false, msg: 'Tab Quy trình sản xuất chỉ mở cho chủ sở hữu và trưởng / phó phòng xưởng.' }) };
+  return { loi: sach_({ ok: false, msg: 'Tab Quy trình sản xuất chỉ mở cho Ban điều hành và trưởng / phó phòng xưởng.' }) };
 }
 function qtSheet_() {
   var sh = ss_().getSheetByName(QT_SHEET);
@@ -8546,7 +8546,7 @@ function qtGhepDeXuat_(X, d) {
 /* Trưởng / phó phòng gửi đề xuất. o = { cd: [{Ma, Nhanh, Buoc, Truoc[], GhiChu}] (chỉ công đoạn xưởng mình), xuat: [Ma], luong: [{Den, BTP, GhiChu}], loiNhan } */
 function guiDeXuatQuyTrinh(token, o) {
   var q = qtQuyenXem_(token); if (q.loi) return q.loi;
-  if (!q.xuong) return sach_({ ok: false, msg: 'Chủ sở hữu lưu thẳng bằng nút "Lưu quy trình".' });
+  if (!q.xuong) return sach_({ ok: false, msg: 'Ban điều hành lưu thẳng bằng nút "Lưu quy trình".' });
   var X = q.xuong; o = o || {};
   if (!Array.isArray(o.cd) || o.cd.length > 400 || (o.xuat != null && (!Array.isArray(o.xuat) || o.xuat.length > 30)) || (o.luong != null && (!Array.isArray(o.luong) || o.luong.length > 20)))
     return sach_({ ok: false, msg: 'Dữ liệu đề xuất không hợp lệ.' });
@@ -10332,7 +10332,7 @@ function dhGuiEmail_(thu) {
   var lamBu = cs.lam.indexOf(hn) >= 0, cn = new Date(hn + 'T12:00:00Z').getUTCDay() === 0;
   if (!thu && !lamBu && (cn || nghi[hn])) return '';
   var p = PropertiesService.getScriptProperties(); if (!thu && p.getProperty('DH_EMAIL_LAN') === hn) return '';
-  var to = Session.getEffectiveUser().getEmail(); if (!to) throw new Error('Không xác định được email chủ sở hữu.');
+  var to = Session.getEffectiveUser().getEmail(); if (!to) throw new Error('Không xác định được email Ban điều hành.');
   var d = dhDocDon_(true), sua = {}; plNapThem_(); docAnToan_(PL_SHEET).forEach(function(r) { if (r.TenChuan) sua[String(r.TenChuan)] = r; });
   var pc = {}, don = {}, kenh = {}, tongSl = 0, tongThieu = 0, thieuSX = 0;
   d.don.forEach(function(o) {
@@ -10962,7 +10962,7 @@ function dhHanRiengDoc_() { var m = {}; docAnToan_(DH_HR_SHEET).forEach(function
 function dhGanHanRieng_(ds) { var m = dhHanRiengDoc_(); if (!Object.keys(m).length) return; (ds || []).forEach(function(o) { if (!(o.thieu > 0) || o.phu) return; var h = m[dhHrKhoa_(o.maDon, o.tab, o.ten)] || (o.tab === 'ĐƠN ƯU TIÊN' ? m[dhHrKhoa_(o.maDon, 'KHO', o.ten)] : null); if (h) o.hanRieng = h; }); }
 function luuHanRieng(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
-  if (!dhCoUu_(q.me) && !q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ Giám đốc, Phó GĐ sản xuất, chị Kim Loan và chủ sở hữu được đặt hạn riêng.' });
+  if (!dhCoUu_(q.me) && !q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ Giám đốc, Phó GĐ sản xuất, chị Kim Loan và Ban điều hành được đặt hạn riêng.' });
   p = p || {}; var ma = String(p.maDon || '').trim().slice(0, 80), tab = String(p.tab || '').trim().slice(0, 60), ten = String(p.ten || '').trim().slice(0, 200);
   var han = String(p.han || '').trim(), ly = String(p.ly || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 200);
   if (!ma || ma === '(không mã)' || !tab || !ten) return sach_({ ok: false, msg: 'Thiếu mã đơn / tab / tên hàng.' });
@@ -11411,7 +11411,7 @@ var DP_GHI_THIEU = [
 function dpQuyen_(token) {
   var me = docPhien_(token);
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
-  if (!me.laOwner && me.vaiTro !== 'ADMIN') return { loi: sach_({ ok: false, msg: 'Chỉ chủ sở hữu và Ban điều hành xem phần này.' }) };
+  if (!me.laOwner && me.vaiTro !== 'ADMIN') return { loi: sach_({ ok: false, msg: 'Chỉ Ban điều hành xem phần này.' }) };
   return { me: me };
 }
 function dpCongNgay_(d, n) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return Utilities.formatDate(x, 'GMT', 'yyyy-MM-dd'); }
@@ -11536,7 +11536,7 @@ function layViecXuongToi(token) {
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   var X = '';
   if (!me.laOwner) {
-    if (me.vaiTro !== 'TP' || !me.xuong) return sach_({ ok: false, msg: 'Chỉ trưởng / phó phòng xưởng và chủ sở hữu xem việc theo xưởng.' });
+    if (me.vaiTro !== 'TP' || !me.xuong) return sach_({ ok: false, msg: 'Chỉ trưởng / phó phòng xưởng và Ban điều hành xem việc theo xưởng.' });
     X = String(me.xuong).trim();
     if (!DP_LOAI_XUONG[X]) return sach_({ ok: true, khongCo: true, xuong: X });
   }
@@ -11930,7 +11930,7 @@ function nvHLMa_(ds) {
 function nvHLQuyen_(token) {
   var me = docPhien_(token);
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
-  if (!me.laOwner) return { loi: sach_({ ok: false, msg: 'Chỉ tài khoản chủ sở hữu được cho nghỉ việc hàng loạt.' }) };
+  if (!me.laOwner) return { loi: sach_({ ok: false, msg: 'Chỉ tài khoản Ban điều hành được cho nghỉ việc hàng loạt.' }) };
   return { me: me };
 }
 function xemNghiViecHangLoat(token, ds) {
@@ -12211,7 +12211,7 @@ function demDonBanCho(token) {
 /* ===== Tài khoản Bán hàng – chỉ chủ sở hữu ===== */
 function dsUngVienBH(token) {
   var me = docPhien_(token); if (!me) return sach_({ ok: false, hetHan: true });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành.' });
   var tkMa = {}; doc_('TaiKhoan').forEach(function(t) { var m = String(t.MaNV || '').trim().toUpperCase(); if (m) tkMa[m] = { tk: t.TenDangNhap, vt: String(t.VaiTro || '').trim(), tt: String(t.TrangThai || '').trim() }; });
   var ds = docAnToan_('NhanSuNgoaiSX').filter(function(r) { return DB_NHOM_BH.test(String(r.BoPhan || '').trim()) && String(r.MaNV || '').trim() && !/nghỉ/i.test(String(r.TrangThai || '')); })
     .map(function(r) { var m = String(r.MaNV).trim().toUpperCase(), t = tkMa[m]; return { maNV: m, hoTen: String(r.HoTen || ''), boPhan: String(r.BoPhan || ''), nhom: String(r.Nhom || ''), chuc: String(r.ChucDanh || ''), goiY: DB_NHOM_GOI_Y.test(String(r.BoPhan || '') + ' ' + String(r.Nhom || '')) && !/Thiết kế|Content|Quay/i.test(String(r.Nhom || '')) ? 1 : 0, tk: t ? t.tk : '', vt: t ? t.vt : '', tt: t ? t.tt : '' }; });
@@ -12220,7 +12220,7 @@ function dsUngVienBH(token) {
 }
 function taoTaiKhoanBH(token, p) {
   var me = docPhien_(token); if (!me) return sach_({ ok: false, hetHan: true });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu được tạo tài khoản.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành được tạo tài khoản.' });
   var chon = (p && Array.isArray(p.ds) ? p.ds : []).map(function(x) { return String(x || '').trim().toUpperCase(); }).filter(function(x) { return /^[A-Z]{1,3}\d{1,6}$/.test(x); });
   if (!chon.length) return sach_({ ok: false, msg: 'Chưa chọn ai.' });
   if (chon.length > 60) return sach_({ ok: false, msg: 'Mỗi lần tối đa 60 người.' });
@@ -12495,7 +12495,7 @@ function dhkAp_(muc) {
 /* Chủ sở hữu: muc = 'CANH_BAO' | 'KHOA' | '' (gỡ) */
 function datKhoaSheetDon(token, p) {
   var me = docPhien_(token); if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu bật / tắt khóa cột Sheet đơn.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành bật / tắt khóa cột Sheet đơn.' });
   var muc = String(p && p.muc || ''); if (['CANH_BAO', 'KHOA', ''].indexOf(muc) < 0) return sach_({ ok: false, msg: 'Thao tác không hợp lệ.' });
   var l = LockService.getScriptLock(); try { l.waitLock(25000); } catch (e) { return sach_({ ok: false, msg: 'Sheet đang được ghi – thử lại sau vài giây.' }); }
   try {
@@ -14746,7 +14746,7 @@ function dhNgayDoan_(ds) {
    các hàm web đang gọi (layDonHangXuong, layDonHoanThien, layDongGoiNgay, layThayDoiDon) – không viết lại công thức. */
 function bcsPhienChu_() {
   var tk = doc_('TaiKhoan').filter(function(x) { return String(x.VaiTro).trim() === 'OWNER' && String(x.TrangThai).trim() === 'Đang dùng'; })[0];
-  if (!tk) throw new Error('Không thấy tài khoản chủ sở hữu đang dùng.');
+  if (!tk) throw new Error('Không thấy tài khoản Ban điều hành đang dùng.');
   var t = taoPhien_(tk), o = JSON.parse(docChuoiPhien_(t));   // phiên tạm của máy chủ, xóa ngay sau khi đọc xong
   o.hanDen = new Date().getTime() + 600000; var s = JSON.stringify(o);   // lỡ bị ngắt giữa chừng: phiên tự hết hạn sau 10 phút
   try { CacheService.getScriptCache().put('P_' + t, s, 600); } catch (e) {}
@@ -14997,7 +14997,7 @@ function layTraLoi(token, cau) {
 /* ---------- Email báo việc cần quyết (chủ sở hữu bật; 7h–21h, gom mỗi giờ, chỉ việc MỚI) ---------- */
 var TI_BV_HAM = 'TI_BAO_VIEC_GIO';
 function tiBatBaoViec(token, bat) {
-  var q = tiMe_(token); if (q.loi) return q.loi; if (!q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu.' });
+  var q = tiMe_(token); if (q.loi) return q.loi; if (!q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành.' });
   var p = PropertiesService.getScriptProperties(), L = LockService.getScriptLock(); if (!L.tryLock(10000)) return sach_({ ok: false, msg: 'Máy chủ đang bận, thử lại.' });
   try {
     ScriptApp.getProjectTriggers().forEach(function(t) { if (t.getHandlerFunction() === TI_BV_HAM) ScriptApp.deleteTrigger(t); });
@@ -15130,7 +15130,7 @@ function dmtsCaiLich_() {
 var TDX_SHEET = 'TocDoWeb';
 function xuatTocDoSheet(token) {
   var me = docPhien_(token); if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
-  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ chủ sở hữu được xuất số đo.' });
+  if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành được xuất số đo.' });
   var p = PropertiesService.getScriptProperties(), d = new Date(homNayVN_() + 'T12:00:00Z'), ngan = ['<0,5s', '0,5-1s', '1-2s', '2-3s', '3-5s', '5-8s', '8-15s', '>=15s'];
   var dau = ['Ngay', 'Loai', 'ThaoTac', 'VaiTro', 'Luot', 'TrungBinh_ms', 'ChamNhat_ms', 'MayChuTB_ms', 'LuotCoSoMayChu'].concat(ngan.map(function(x) { return 'Ngan_' + x; })), rows = [];
   for (var i = 0; i < TD_GIU; i++) {

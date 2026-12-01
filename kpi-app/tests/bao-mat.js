@@ -155,7 +155,7 @@ if (hr) {
   r = c.__goi('luuNhanSu', tHR, { MaNV: 'BM9001', HoTen: 'Người Mới', MaXuong: tp.MaXuong, ChucDanh: 'Công nhân' });
   ok(r.ok && /^[a-z2-9]{8}$/.test(r.mkTam) && r.tenDN === 'bm9001', 'thêm nhân sự: tài khoản mới có mật khẩu tạm ngẫu nhiên', r);
   r = c.__goi('suaNhanSu', tHR, { MaNV: 'BM9001', ChucDanh: 'Trưởng phòng' });
-  ok(r.ok && tk(x => x.TenDangNhap === 'bm9001').VaiTro === 'CN' && /chủ sở hữu/.test(r.msg), 'HR đổi chức danh: vai trò tài khoản không tự nâng (cần chủ sở hữu)', r.msg);
+  ok(r.ok && tk(x => x.TenDangNhap === 'bm9001').VaiTro === 'CN' && /Ban điều hành/.test(r.msg), 'HR đổi chức danh: vai trò tài khoản không tự nâng (cần chủ sở hữu)', r.msg);
   r = c.__goi('ganCongDoanChoNhieu', tHR, cdTP.MaCD, [], true); ok(!r.ok, 'HR không gán công đoạn hàng loạt (chỉ xem)');
 }
 r = c.__goi('luuMay', tTP5, { MaMay: "x');alert(1);//", TenMay: 'Máy độc' }); ok(!r.ok && /chỉ gồm/.test(r.msg), 'mã máy có ký tự lạ bị từ chối', r.msg);

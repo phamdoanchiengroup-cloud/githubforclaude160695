@@ -7,6 +7,8 @@ _qt_src = io.open(os.path.join(D, 'quy-trinh', 'quy-trinh-web.html'), encoding='
 _khvt = io.open(os.path.join(D, 'ke-hoach-vat-tu', 'khvt-web.js'), encoding='utf-8').read()
 assert _qt_src.count('window.__qtDaNap=true;\n</script>') == 1, 'mục 36: thiếu chỗ chèn Kế hoạch vật tư'
 _qt_src = _qt_src.replace('window.__qtDaNap=true;\n</script>', _khvt.rstrip('\n') + '\nwindow.__qtDaNap=true;\n</script>')
+exec(io.open(os.path.join(D, 'doi-chu', 'doi_chu.py'), encoding='utf-8').read())   # 01/12: không hiện chữ "Chủ sở hữu"
+_qt_src = doi_chu(_qt_src)
 io.open(os.path.join(D, '..', 'QuyTrinh.html'), 'w', encoding='utf-8').write(_qt_src)
 
 def _t36(cu, moi, dem=1):

@@ -1701,7 +1701,7 @@ function bbHien(b) {
 function bbQuen() {
   var e = bbE('lerr');
   e.className = 'alert bb-tin';
-  e.textContent = 'Liên hệ trưởng phòng hoặc chủ sở hữu hệ thống để được cấp mật khẩu tạm. Bạn sẽ đặt lại mật khẩu mới ngay khi đăng nhập.';
+  e.textContent = 'Liên hệ trưởng phòng hoặc Ban điều hành để được cấp mật khẩu tạm. Bạn sẽ đặt lại mật khẩu mới ngay khi đăng nhập.';
   bbMai('', 'Không sao đâu – nhờ <b>trưởng phòng</b> cấp mật khẩu tạm là vào được ngay.');
 }
 function lkGio() { var d = new Date(); return (typeof window !== 'undefined' && typeof window.LK_GIO === 'number') ? window.LK_GIO : d.getHours() + d.getMinutes() / 60; }
@@ -2603,7 +2603,7 @@ function vaoHeThong(){
     try{ dlLuu_(); }catch(e){}
     $('gate').style.display='none';
     $('app').style.display='block';
-    var vt={OWNER:'CHỦ SỞ HỮU',ADMIN:'BAN ĐIỀU HÀNH',TP:'TRƯỞNG PHÒNG',PP:'PHÓ PHÒNG',HR:'NHÂN SỰ',QC:'KIỂM SOÁT CL',CN:'CÔNG NHÂN',BEP:'BẾP ĂN',TL:'TRỢ LÝ BĐH',NV:'NHÂN VIÊN BP',TBP:'TRƯỞNG BP',NHOM:'NHÓM BÁO CƠM',BH:'BÁN HÀNG'}[ME.vaiTroGoc||ME.vaiTro];
+    var vt={OWNER:'BAN ĐIỀU HÀNH',ADMIN:'BAN ĐIỀU HÀNH',TP:'TRƯỞNG PHÒNG',PP:'PHÓ PHÒNG',HR:'NHÂN SỰ',QC:'KIỂM SOÁT CL',CN:'CÔNG NHÂN',BEP:'BẾP ĂN',TL:'TRỢ LÝ BĐH',NV:'NHÂN VIÊN BP',TBP:'TRƯỞNG BP',NHOM:'NHÓM BÁO CƠM',BH:'BÁN HÀNG'}[ME.vaiTroGoc||ME.vaiTro];
     $('hbadge').textContent=vt;
     $('hten').textContent=ME.ten;
     $('hmail').textContent='@'+ME.tk;
@@ -3155,7 +3155,7 @@ function vHuongDan(){
   var vt=ME.vaiTroGoc||ME.vaiTro;
   var laTP=(vt==='TP'||vt==='PP'), laCN=(vt==='CN'),
       laAdmin=(ME.vaiTro==='ADMIN'), laOwner=ME.laOwner;
-  var tenVT={OWNER:'Chủ sở hữu',ADMIN:'Ban điều hành',TP:'Trưởng phòng',PP:'Phó phòng',HR:'Nhân sự',QC:'Kiểm soát chất lượng',CN:'Công nhân',BEP:'Bếp ăn',TL:'Trợ lý ban điều hành',NV:'Nhân viên bộ phận',TBP:'Trưởng bộ phận',NHOM:'Nhóm báo cơm',BH:'Bán hàng'}[vt]||vt;
+  var tenVT={OWNER:'Ban điều hành',ADMIN:'Ban điều hành',TP:'Trưởng phòng',PP:'Phó phòng',HR:'Nhân sự',QC:'Kiểm soát chất lượng',CN:'Công nhân',BEP:'Bếp ăn',TL:'Trợ lý ban điều hành',NV:'Nhân viên bộ phận',TBP:'Trưởng bộ phận',NHOM:'Nhóm báo cơm',BH:'Bán hàng'}[vt]||vt;
 
   // Trọng số ĐỘNG — đọc từ dữ liệu thật để luôn khớp tab "Trọng số"
   var t=D.trongso||{};
@@ -8991,7 +8991,7 @@ function chiXemDon(){
 </script>
 <script>
 /* ===== 19. PHẦN GIAO DIỆN TẢI SAU (12/10) – SoDo.html, HoatAnh.html: chỉ tải khi cần, nhớ lại theo phiên bản ===== */
-var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "4d9c37fdf0", "CauHinhGay": "29c3ca834563c0b8", "DonBan": "241a1368d6949c68"};
+var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "716935fdb6", "CauHinhGay": "29c3ca834563c0b8", "DonBan": "86444f936dacbb2b"};
 var __manh={da:{},cho:{}};
 function ganManh_(nd){
   var js=[], ngoai=String(nd).replace(/<script>([\s\S]*?)<\/script>/g,function(_,x){js.push(x);return ''});
@@ -9878,7 +9878,7 @@ function vpDanhSach(){
     var e = $('vpDs'); if (!e) return;
     if (!r || !r.ok) { e.innerHTML = '<h3>Ban điều hành &amp; Hành chính nhân sự</h3><div class="alert a-wn">Chưa tải được danh sách: ' + esc((r && r.msg) || 'lỗi không rõ') + '</div>'; return; }
     var sdt = function(v){ return v ? esc(v) : '<span style="color:var(--ink3)">–</span>'; };
-    e.innerHTML = '<h3>Ban điều hành &amp; Hành chính nhân sự<span>' + r.ds.length + ' người · chỉ chủ sở hữu xem được</span></h3>' +
+    e.innerHTML = '<h3>Ban điều hành &amp; Hành chính nhân sự<span>' + r.ds.length + ' người · chỉ Ban điều hành xem được</span></h3>' +
       '<div class="tw"><table><thead><tr><th>Họ tên</th><th>Vai trò</th><th>Tài khoản</th><th>Điện thoại</th><th>Năm sinh</th><th>Ngày vào làm</th><th>Hồ sơ</th><th>Đăng nhập gần nhất</th></tr></thead><tbody>' +
       r.ds.map(function(x){
         var hs = !x.thieu.length ? '<span class="pill p-ok">Đủ</span>'
@@ -9887,7 +9887,7 @@ function vpDanhSach(){
         return '<tr><td>' + esc(x.HoTen) + '</td><td>' + esc(x.tenVaiTro) + '</td><td class="mono">' + esc(x.tk) + '</td><td class="mono">' + sdt(x.DienThoai) + '</td>' +
           '<td>' + sdt(x.NamSinh) + '</td><td>' + (x.NgayVaoLam ? esc(dmy(x.NgayVaoLam)) : sdt('')) + '</td><td>' + hs + '</td><td>' + (x.lanCuoi ? esc(dmy(x.lanCuoi)) : sdt('')) + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<div class="note">Mọi tài khoản trừ chủ sở hữu và ban điều hành phải điền hồ sơ khi đăng nhập. Người không gắn mã nhân viên (trợ lý BĐH, nhân sự, bếp…) lưu ở sheet HoSoVanPhong, không vào Bảng KPI.</div>';
+      '<div class="note">Mọi tài khoản trừ Ban điều hành phải điền hồ sơ khi đăng nhập. Người không gắn mã nhân viên (trợ lý BĐH, nhân sự, bếp…) lưu ở sheet HoSoVanPhong, không vào Bảng KPI.</div>';
   }).withFailureHandler(function(er){ var e = $('vpDs'); if (e) e.innerHTML = '<h3>Ban điều hành &amp; Hành chính nhân sự</h3><div class="alert a-wn">Chưa tải được danh sách: ' + esc((er && er.message) || String(er)) + ' – chụp màn hình gửi Claude.</div>'; }).danhSachVanPhong(TOKEN);
 }
 /* Ghi chú từng dòng ở danh sách Nhân sự (22/10): "Đủ thông tin" / "Chưa đủ thông tin" (rê chuột xem còn thiếu mục nào).
@@ -9913,7 +9913,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '01/12/2026 07:21';
+var KPI_BAN = '01/12/2026 07:28';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -10899,7 +10899,7 @@ function vDH(){
 var TK_NV_XEM={C019:1};   /* 16/11 tối (chủ dự án): Giám đốc xem được tab Thống kê */
 function tkCoXem(){ return !!(ME&&(ME.laOwner||TK_NV_XEM[String(ME.maNV||'').trim().toUpperCase()])); }
 function vTK(){
-  if(!ME||!tkCoXem()){ $('main').innerHTML='<div class="alert a-wn">Tab này đang chỉ mở cho tài khoản chủ sở hữu.</div>'; return; }
+  if(!ME||!tkCoXem()){ $('main').innerHTML='<div class="alert a-wn">Tab này đang chỉ mở cho tài khoản Ban điều hành.</div>'; return; }
   if(window.__qtDaNap){ tkVe(); return; }
   $('main').innerHTML='<div class="ptitle">Thống kê</div><div class="pdesc">Đang tải…</div>';
   taiManh('QuyTrinh',function(ok,msg){
@@ -10909,7 +10909,7 @@ function vTK(){
   });
 }
 function vQT(){
-  if(!ME||!(ME.laOwner||ME.vaiTro==='TP')){ $('main').innerHTML='<div class="alert a-wn">Tab này đang chỉ mở cho tài khoản chủ sở hữu.</div>'; return; }
+  if(!ME||!(ME.laOwner||ME.vaiTro==='TP')){ $('main').innerHTML='<div class="alert a-wn">Tab này đang chỉ mở cho tài khoản Ban điều hành.</div>'; return; }
   if(window.__qtDaNap){ qtVe(); return; }
   $('main').innerHTML='<div class="ptitle">Quy trình sản xuất</div><div class="pdesc">Đang tải…</div>';
   taiManh('QuyTrinh',function(ok,msg){
@@ -11227,7 +11227,7 @@ function nsnVe(){
   var ds=NSN.ds||[], bp=[], g={};
   ds.forEach(function(x){ if(!g[x.BoPhan]){ g[x.BoPhan]=[]; bp.push(x.BoPhan); } g[x.BoPhan].push(x); });
   var h='<div class="card"><h3>Bộ phận ngoài sản xuất<span>'+ds.length+' người</span></h3>'+
-    '<div style="font-size:12.5px;color:var(--ink3);margin-bottom:8px">Chỉ tài khoản chủ sở hữu thấy. Chỉ là danh sách – không tính KPI, không vào điểm danh, cơm trưa hay lưu đồ 9 xưởng. Bản gốc ở file Drive'+(NSN.file?' <a href="'+esc(NSN.file)+'" target="_blank" rel="noopener">KPI – Nhân sự ngoài sản xuất</a>':'')+': thêm / sửa người ở file (nghỉ thì ghi "Nghỉ việc" ở cột TrangThai) rồi bấm <b>Cập nhật từ file</b>.</div>'+
+    '<div style="font-size:12.5px;color:var(--ink3);margin-bottom:8px">Chỉ tài khoản Ban điều hành thấy. Chỉ là danh sách – không tính KPI, không vào điểm danh, cơm trưa hay lưu đồ 9 xưởng. Bản gốc ở file Drive'+(NSN.file?' <a href="'+esc(NSN.file)+'" target="_blank" rel="noopener">KPI – Nhân sự ngoài sản xuất</a>':'')+': thêm / sửa người ở file (nghỉ thì ghi "Nghỉ việc" ở cột TrangThai) rồi bấm <b>Cập nhật từ file</b>.</div>'+
     '<div style="margin:0 0 10px"><button class="btn sm" type="button" onclick="nsnCapNhat()">↻ Cập nhật từ file</button></div>';
   if(!ds.length) h+='<div class="pdesc">Chưa có dữ liệu – bấm Cập nhật từ file.</div>';
   else {
@@ -11250,7 +11250,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='6d4cad33fd', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='c383ee18e2', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;
@@ -11295,7 +11295,7 @@ function dlHienCu_(){
       if(inApp) return; var r=moGoi_(new TextDecoder().decode(buf)); if(!r||!r.ok||!r.me) return;
       D=r; ME=r.me; inApp=true; window.__dlCu=true;
       $('gspin').classList.add('hide'); $('gate').style.display='none'; $('app').style.display='block';
-      var vt={OWNER:'CHỦ SỞ HỮU',ADMIN:'BAN ĐIỀU HÀNH',TP:'TRƯỞNG PHÒNG',PP:'PHÓ PHÒNG',HR:'NHÂN SỰ',CN:'CÔNG NHÂN'}[ME.laOwner?'OWNER':ME.vaiTro]||ME.vaiTro;
+      var vt={OWNER:'BAN ĐIỀU HÀNH',ADMIN:'BAN ĐIỀU HÀNH',TP:'TRƯỞNG PHÒNG',PP:'PHÓ PHÒNG',HR:'NHÂN SỰ',CN:'CÔNG NHÂN'}[ME.laOwner?'OWNER':ME.vaiTro]||ME.vaiTro;
       try{ $('hbadge').textContent=vt; $('hten').textContent=ME.ten; $('hmail').textContent='@'+ME.tk; $('hsub').textContent=ME.tenXuong||'Toàn nhà máy'; }catch(e){}
       var d=new Date(g.t); dlNhan_(true,('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2));
       try{ buildNav(); }catch(e){}
@@ -11333,7 +11333,7 @@ function dpVeQL(r){
         '<td>'+(p.moi.them.length?'thêm <b>'+esc(p.moi.them.join(', '))+'</b>':'')+(p.moi.luot!==p.cu.luot?(p.moi.them.length?'; ':'')+'<b>÷ '+p.moi.luot+'</b> (mỗi khúc ghi '+p.moi.luot+' lần)':'')+'<div class="dp-m">'+esc(p.ly)+'</div></td><td class="so"><b>'+dpSo(p.moi.tb)+'</b></td>'+
         '<td class="dp-m">'+p.doi.map(function(a){return esc(a[0])+' <b>'+dpSo(a[1])+'</b>'}).join('<br>')+'</td></tr>';
     });
-    h+='</tbody></table></div>'+(r.coTheAp?'<button class="btn pri" type="button" onclick="dpApDem()" style="margin-top:8px">Áp dụng đề xuất</button> <span class="dp-m">Đổi lại được bất cứ lúc nào ở Quy trình → Sửa quy trình → Bước xuất.</span>':'<div class="dp-m" style="margin-top:6px">Chủ sở hữu duyệt và bấm áp dụng.</div>')+'</div>';
+    h+='</tbody></table></div>'+(r.coTheAp?'<button class="btn pri" type="button" onclick="dpApDem()" style="margin-top:8px">Áp dụng đề xuất</button> <span class="dp-m">Đổi lại được bất cứ lúc nào ở Quy trình → Sửa quy trình → Bước xuất.</span>':'<div class="dp-m" style="margin-top:6px">Ban điều hành duyệt và bấm áp dụng.</div>')+'</div>';
   }
   /* 3a. Nút cổ chai */
   h+='<div class="dp-the"><div class="t">Nút cổ chai <small>xưởng ra ít nhất trong chuỗi – TB '+r.soNgay.d7+' ngày làm'+(r.coHQ?' và hôm qua '+dpNg(r.homQua):'')+'</small></div>';
@@ -12480,7 +12480,7 @@ document.addEventListener('keydown',function(e){
 <script>
 /* ===== 59. KẾ HOẠCH VẬT TƯ (29/11) – chủ sở hữu, ban điều hành, trưởng phòng; giao diện ở mảnh QuyTrinh.html (máy chủ kiểm quyền ở layMucDongGay / layDonHangXuong) ===== */
 function vKHVT(){
-  if(!ME||!(ME.vaiTro==='ADMIN'||ME.vaiTro==='TP')){ $('main').innerHTML='<div class="alert a-wn">Tab này mở cho chủ sở hữu, ban điều hành và trưởng phòng.</div>'; return; }
+  if(!ME||!(ME.vaiTro==='ADMIN'||ME.vaiTro==='TP')){ $('main').innerHTML='<div class="alert a-wn">Tab này mở cho Ban điều hành và trưởng phòng.</div>'; return; }
   if(window.__qtDaNap){ khvtVe(); return; }
   $('main').innerHTML='<div class="ptitle">Kế hoạch vật tư</div><div class="pdesc">Đang tải…</div>';
   taiManh('QuyTrinh',function(ok,msg){

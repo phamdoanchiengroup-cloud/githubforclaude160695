@@ -7,7 +7,7 @@ Phần "Chung" tách từ [[Quyết định của chủ dự án]] ngày 29/11/2
 ## Văn bản gửi ra (chốt 01/12/2026 – BẮT BUỘC)
 - **Không dùng chữ "Chủ sở hữu" trong bất kỳ văn bản nào** (thông báo, quy định, báo cáo, PDF, email gửi người khác) – thay bằng **"Ban điều hành"**.
 - **Không dùng chữ "Rhino" / "RHINO" trong văn bản**; tên công ty ghi **"Công ty TNHH Carbon Billiards"** (đầu trang: CÔNG TY TNHH CARBON BILLIARDS).
-- Đã sửa theo: `kpi-app/thong-bao/` (thông báo 01/12 + quy định cách chấm KPI). Giao diện web chưa đổi (chủ dự án chỉ nói văn bản).
+- Đã sửa theo: `kpi-app/thong-bao/` (thông báo 01/12 + quy định cách chấm KPI). **01/12 (chủ dự án "đổi luôn đi"): giao diện web + thông báo máy chủ + email cũng đổi** – tự động bằng `tests/doi-chu/doi_chu.py` ở mọi bước sinh file; viết chữ mới thì cứ viết "Ban điều hành". Chữ "Rhino" trên web (linh vật, logo) giữ nguyên – quy tắc Rhino chỉ cho văn bản.
 
 ## Cơm trưa
 - **Không cần** (13/10): đối chiếu điểm danh, suất phát sinh sau khóa, suất khách/người chưa có tài khoản, "không ăn cho cả xưởng", cá nhân đổi nơi ăn, cảnh báo bếp sửa món, giới hạn món thay, suất chay.
