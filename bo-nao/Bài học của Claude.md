@@ -4,6 +4,7 @@ Liên quan: [[00 Mục lục]] · [[Nhật ký thay đổi]] · [[Liên kết v�
 
 Những lần Claude làm sai / làm chưa tới và cách tránh lặp lại. Phiên mới đọc lướt trước khi làm.
 
+- **01/12 – Nhầm đơn vị khi quy đổi**: lấy tỷ lệ pcs / SẢN PHẨM (1,62) nhân với số ĐƠN (2.000) → thiếu ~330 pcs. Đơn lẻ có đơn nhiều sản phẩm (642 đơn = 708 sp). → Khi nhân tỷ lệ, kiểm tra tử số / mẫu số cùng đơn vị với số đem nhân.
 - **29/11 – Đòi chuyển phiên khi phiên mới mở được vài phút** (chỉ vì đã đọc 1 artifact lớn) → chủ dự án bực. Quy tắc "chuyển phiên trước khi bị tóm tắt" chỉ áp khi phiên THẬT SỰ dài (nhiều việc lớn đã làm, gần bị tóm tắt / đã bị tóm tắt). Việc mới chủ dự án vừa chốt thì làm luôn trong phiên.
 - **28/11 – Chèn `<style>` vào Index.html bằng `s.rfind('</head>')` làm hỏng cả web** (chuỗi `</head>` còn nằm trong mã JS tạo báo cáo ở cuối file → style chen giữa JS, `login is not defined`). Cách tránh: chèn trước `</head>` ĐẦU TIÊN (`s.find`) hoặc dùng mốc riêng; luôn mở bản xem thử đăng nhập thử sau khi vá Index.
 - **23/11 – Chèn chú thích `// …` vào giữa dòng code bằng thay chuỗi làm MẤT dòng kiểm quyền** (`var q = dbQuyen_(token, true);   // ghi chú if (q.loi) return q.loi;` → phần kiểm quyền thành chú thích, công nhân gọi được hàm). Kiểm thử "công nhân không xem được" bắt được. Cách tránh: chú thích luôn đặt CUỐI dòng sau toàn bộ lệnh; sau khi vá hàm có kiểm quyền thì `grep` lại dòng đó trong bản sinh ra.
