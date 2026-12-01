@@ -5,6 +5,9 @@ Liên quan: [[Quyết định của chủ dự án]] · [[Quyết định – KP
 Phần "Đơn hàng" tách từ [[Quyết định của chủ dự án]] ngày 29/11/2026 (giữ nguyên chữ, chỉ chuyển chỗ). Mảng này: Đơn hàng, Order-Flow, kênh / làn / hạn / ưu tiên, Thống kê đơn. Mục cũ có nhiều mảng thì mỗi file giữ phần thuộc mảng mình, tiêu đề ghi "– phần thuộc mảng này".
 
 
+## Công suất tính theo PCS (ban lãnh đạo, 01/12/2026)
+- **Công suất nhà máy 16.000 pcs/tháng** (thay cách tính 8.000 sp/tháng). **1 pc = 1 ngọn hoặc 1 chuôi hoặc 1 tay nối; 1 gậy (chuôi + ngọn) = 2 pcs; 1 COMBOMAX (gậy + nối) = 3 pcs**; phụ kiện (găng, bao, ốc tăng trọng) = 0. Gậy 1 khúc (One Piece 1450) tạm tính 1 pc – chờ chốt. Quy đổi bằng bộ phân loại web `plPhanLoai_` (GAY 2 · GAY1K 1 · NGON / CHUOI / NOI 1 · PK 0) + COMBOMAX 3.
+
 ## Kênh NỘI ĐỊA (chốt 01/12/2026)
 - **Tab NỘI ĐỊA là kênh mới THAY tab A ĐÔNG** – KHÔNG phải đơn kho. Web xếp NỘI ĐỊA vào **làn 5 (A Đông · Nội địa)** như A ĐÔNG (trước đó tab mới mặc định vào làn Kho). Khi cộng số theo kênh: NỘI ĐỊA tính riêng, không gộp vào Kho.
 
