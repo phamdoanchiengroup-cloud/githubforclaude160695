@@ -25,11 +25,20 @@ function bcsDuLieu_() {
     r.ht = j(layDonHoanThien(t, false));
     r.dg = j(layDongGoiNgay(t, 200));
     try { r.td = j(layThayDoiDon(t)); } catch (e) { r.td = null; }
+    /* 05/12 (chủ dự án): bản Phó TGĐ cần bảng nhân sự của tháng báo cáo – gọi đúng hàm web gọi khi bấm "Báo cáo Phó TGĐ" */
+    try { var x = j(layThongKe(t, bcsThangBC_(), false)); r.ns = x && x.ok ? x : { loi: (x && x.msg) || 'Không tải được số nhân sự.' }; }
+    catch (e) { r.ns = { loi: 'Không tải được số nhân sự: ' + (e && e.message || e) }; }
   } finally { bcsXoaPhien_(t); }
   return r;
 }
+/* Tháng báo cáo mặc định – giống dhBCThMacDinh của web: ngày 1–5 lấy tháng trước, còn lại tháng này */
+function bcsThangBC_() {
+  var hn = homNayVN_(), y = +hn.slice(0, 4), m = +hn.slice(5, 7);
+  if (+hn.slice(8, 10) <= 5) { m--; if (!m) { m = 12; y--; } }
+  return y + '-' + ('0' + m).slice(-2);
+}
 /* Chạy mã báo cáo của web trong vùng riêng (không có trình duyệt) -> chuỗi HTML báo cáo */
-function bcsVeBaoCao_(R, src) {
+function bcsVeBaoCao_(R, src, o) {   // o = { ptgd: 1, ns } -> bản Phó Tổng Giám đốc (05/12)
   src = src || HtmlService.createHtmlOutputFromFile('QuyTrinh').getContent();
   var a = src.indexOf('<script>'), b = src.lastIndexOf('</script>');
   if (a < 0 || b < a) throw new Error('Không đọc được mã báo cáo (QuyTrinh).');
@@ -48,14 +57,14 @@ function bcsVeBaoCao_(R, src) {
     toast: rong, call: rong, ME: { laOwner: true } };
   E.window = E;
   var ten = Object.keys(E);
-  var chay = new Function(ten.join(','), js + '\n;return function(R, w) {' +
+  var chay = new Function(ten.join(','), js + '\n;return function(R, w, o) {' +
     ' DH = R.don; dhHanMoi_(R.don); DH.dongMap = {}; ((R.don.nhan || {}).dong || []).forEach(function(d) { DH.dongMap[d[0]] = d; });' +
     ' dhHTMo(R.ht); if (R.ht && R.ht.ok) DHHT = R.ht;' +
     ' if (R.dg && R.dg.ok) DHDG = R.dg;' +
     ' DHTD = (R.td && R.td.ok) ? R.td : null;' +
-    ' dhBCPDFVe(w); };');
+    ' dhBCPDFVe(w, o); };');
   var ve = chay.apply(null, ten.map(function(k) { return E[k]; }));
-  ve(R, { document: { open: rong, close: rong, write: function(s) { out.push(s); } } });
+  ve(R, { document: { open: rong, close: rong, write: function(s) { out.push(s); } } }, o);
   var h = out.join('');
   if (h.length < 2000) throw new Error('Báo cáo tạo ra rỗng.');
   /* bản gửi đi: bỏ dải "sửa trước khi in" và ô sửa tay của bản web */
@@ -70,7 +79,8 @@ var BCS_CSS_PDF = '<style>.cu{display:none!important}' +
   '.cot,.cot2{display:block!important;white-space:nowrap;font-size:0}.cot>div,.cot2>div{display:inline-block!important;vertical-align:bottom}</style>';
 function bcsDinhKem_(hn) {
   var t0 = new Date().getTime();
-  var h = bcsVeBaoCao_(bcsDuLieu_()).replace('</style>', '.cu{display:none!important}</style>'), ten = 'Bao-cao-san-xuat-' + hn, kq = { tep: [], loi: '' };
+  var R = bcsDuLieu_();   // 05/12 (chủ dự án): đính kèm bản Phó Tổng Giám đốc (rút gọn, có nhân sự) thay bản Giám đốc sản xuất
+  var h = bcsVeBaoCao_(R, null, { ptgd: 1, ns: R.ns }).replace('</style>', '.cu{display:none!important}</style>'), ten = 'Bao-cao-Pho-TGD-' + hn, kq = { tep: [], loi: '' };
   try { kq.tep.push(HtmlService.createHtmlOutput(h.replace('</style>', '</style>' + BCS_CSS_PDF)).getAs('application/pdf').setName(ten + '.pdf')); }
   catch (e) { kq.loi = 'Không tạo được PDF: ' + (e && e.message || e); }
   kq.tep.push(Utilities.newBlob(h, 'text/html', ten + '.html'));

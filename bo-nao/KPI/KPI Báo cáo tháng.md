@@ -27,3 +27,6 @@ Liên quan: [[KPI Cơm trưa]] · [[KPI Bảo mật và vận hành]] · [[00 M�
 - Chủ dự án: "tạo nút tải excel cho bảng báo cáo KPI tháng". Nút **Tải Excel** (`#bc_excel`) cạnh Tải PDF / Xem & in.
 - Web gọi `layBaoCaoThang(ky, mx, 'html')` (máy chủ không đổi, cùng quyền ADMIN / TP – TP chỉ xưởng mình), đọc HTML bằng DOMParser: mỗi `<h2>` → 1 trang tính (tên ≤ 31 ký tự), `<h3>` → dòng tiêu đề, bảng lồng (ô tóm tắt) → nhãn / số / so sánh thành cột, thanh màu bỏ (giữ đúng cột), `<br>` trong ô → 2 dòng. Số kiểu VN → số Excel (`bcxSo`, mã bắt đầu bằng 0 giữ chữ). SheetJS 0.18.5 từ cdnjs (`napThuVien`).
 - File: `tests/bao-cao-excel/bc-excel-web.js`, `va-bc-excel-web.py` (mục vá 60). Kiểm thử `tests/bc-excel-web.js` 9/9 (`XLSX_JS=` file thư viện tải sẵn khi chạy không mạng).
+
+## Email 7h30 đính kèm bản Phó TGĐ (05/12)
+- Chủ dự án chốt: email 7h30 (chỉ gửi chủ dự án) đính kèm **bản Phó Tổng Giám đốc** thay bản GĐSX; thân email giữ nguyên. Máy chủ gọi `layThongKe` tháng báo cáo để có bảng nhân sự (`bcsThangBC_`). Bản GĐSX vẫn mở được bằng nút trên web.
