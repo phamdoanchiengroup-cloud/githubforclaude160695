@@ -3,6 +3,10 @@
 Nhóm: Chung · Cập nhật 29/11/2026
 Liên quan: [[00 Mục lục]] · [[Liên kết và công cụ]] · [[Việc chờ chủ dự án]] · [[Lần dán lên Apps Script]] · [[Quyết định của chủ dự án]] · [[KPI Kiểm thử]]
 
+## 05/12 khuya – KIỂM THỬ ĐẠT HẾT (trừ don-hang 2 lỗi dữ liệu thật) · giọng nữ thư ký · đã mở phiên riêng cho chatbot Zalo
+- Mọi việc đã commit + push (28fce82). Chủ dự án cần: 2-CAP-NHAT.bat cho đợt 07/12 (Code.gs, Index.html, QuyTrinh.html) nếu chưa chạy; điền thông số 8 sản phẩm + tip gậy 1 khúc + ren ngọn 30" (xem [[Nhật ký thay đổi]] 05/12 khuya).
+- Chatbot Zalo làm ở phiên riêng, nhánh `claude/awesome-heisenberg-iulbd6` – không đưa vào nhánh này.
+
 ## 07/12 – Đợt 1 + 2 + 3 rà soát đơn hàng ĐÃ XONG (xem [[Nhật ký thay đổi]]). Còn lỗi vừa / nhẹ chưa sửa trong báo cáo https://claude.ai/artifact/EVFgCWyuDsQhLJxhWrV4eP mục 1; ý tưởng lớn (bảng "Hôm nay", hàng chờ duyệt, thẻ đơn trên điện thoại) chưa làm.
 
 Chỉ giữ khoảng 2 tuần gần nhất (từ 16/11). Phần cũ hơn (15/11 trở về trước), nguyên văn: [[Bàn giao phiên – lưu trữ đến 15-11]].
