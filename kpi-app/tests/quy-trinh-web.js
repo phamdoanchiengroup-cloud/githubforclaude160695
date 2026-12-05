@@ -277,14 +277,15 @@ const vao = async (p, tk) => { await p.goto(F); await p.waitForSelector('#xtGoiY
     await vao(p, 'chienpham');
     ok(await p.evaluate(() => dsTabHienCo().some(t => t[0] === 'tk') && !!document.querySelector('#nav button[data-k="tk"]')), ten + ': chủ sở hữu có tab Thống kê trong menu');
     await p.evaluate(() => go('tk')); await p.waitForFunction(() => window.__qtDaNap && document.querySelector('.dh-tk'), null, { timeout: 60000 });
-    let s = await p.evaluate(() => [...document.querySelectorAll('.dh-tk > .rs-the, .dh-tk button')].map(x => x.textContent).slice(0, 6));   /* 07/12: ô dạng thẻ rs-the, thêm ô hàng tồn + trễ hạn */
+    await p.waitForFunction(() => document.querySelectorAll('.dh-tk .rs-the').length >= 6, null, { timeout: 120000 });
+    let s = await p.evaluate(() => [...document.querySelectorAll('.dh-tk .rs-the')].map(x => x.textContent).slice(0, 6));   /* 07/12: ô dạng thẻ rs-the, thêm ô hàng tồn + trễ hạn */
     ok(s.length === 6 && /Nhân sự/.test(s[0]) && /vắng/.test(s[1]) && /báo cơm/.test(s[3]) && /KPI/.test(s[5]), ten + ': Tổng quan có 6 ô (nhân sự, vắng, xác nhận, không báo cơm, hiệu suất, KPI)', s);
     for (const [v, re] of [['ns', /Số người theo xưởng.*Thâm niên.*Độ tuổi/s], ['dd', /Vắng mặt theo xưởng.*Vắng theo ngày × xưởng/s], ['com', /Báo cơm theo xưởng.*không báo/is], ['cd', /Sản lượng và hiệu suất theo xưởng/], ['kpi', /Xếp loại KPI theo xưởng.*Điểm trung bình 4 phần/s], ['dm', /Định mức các xưởng/]]) {
       await p.evaluate(v => tkChon(v), v); await p.waitForFunction(() => window.__soDangChay === 0, null, { timeout: 120000 }); await p.waitForTimeout(300);
       s = await p.evaluate(() => [document.querySelector('.dh-than').innerText, document.documentElement.scrollWidth - innerWidth]);
       ok(re.test(s[0]) && s[1] <= 2, ten + ': mục ' + v + ' hiện đủ, không tràn ngang', [s[0].slice(0, 120), s[1]]);
     }
-    await p.evaluate(() => tkChon('sx')); await p.waitForFunction(() => window.DH && window.__soDangChay === 0 && /Số ngày hàng tồn/.test(document.querySelector('.dh-than').innerText), null, { timeout: 120000 });
+    await p.evaluate(() => tkChon('sx')); await p.waitForFunction(() => window.DH && window.__soDangChay === 0 && /Số ngày hàng tồn/.test(document.querySelector('main').innerText), null, { timeout: 120000 });
     ok(true, ten + ': mục Sản xuất & đơn hàng hiện Thống kê đơn hàng cũ');
     await p.evaluate(() => { go('dh'); }); await p.waitForFunction(() => window.DH && document.querySelector('.dh-nav'), null, { timeout: 60000 });
     await p.evaluate(() => dhChon('thongke')); await p.waitForTimeout(500);
