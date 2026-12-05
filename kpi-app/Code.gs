@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '05/12/2026 17:03';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 17:10';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -8238,7 +8238,7 @@ function tkCoXem_(me) {
 function tkQuyen_(token) {
   var me = docPhien_(token);
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
-  if (!tkCoXem_(me)) return { loi: sach_({ ok: false, msg: 'Tab Thống kê chỉ mở cho Ban điều hành và Giám đốc.' }) };
+  if (!tkCoXem_(me)) return { loi: sach_({ ok: false, msg: 'Tab Thống kê chỉ mở cho Ban điều hành.' }) };
   return { me: me };
 }
 function qtQuyenXem_(token) {
@@ -10964,7 +10964,7 @@ function dhHanRiengDoc_() { var m = {}; docAnToan_(DH_HR_SHEET).forEach(function
 function dhGanHanRieng_(ds) { var m = dhHanRiengDoc_(); if (!Object.keys(m).length) return; (ds || []).forEach(function(o) { if (!(o.thieu > 0) || o.phu) return; var h = m[dhHrKhoa_(o.maDon, o.tab, o.ten)] || (o.tab === 'ĐƠN ƯU TIÊN' ? m[dhHrKhoa_(o.maDon, 'KHO', o.ten)] : null); if (h) o.hanRieng = h; }); }
 function luuHanRieng(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
-  if (!dhCoUu_(q.me) && !q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ Giám đốc, Phó GĐ sản xuất, chị Kim Loan và Ban điều hành được đặt hạn riêng.' });
+  if (!dhCoUu_(q.me) && !q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành (Giám đốc, Phó GĐ sản xuất, chị Kim Loan) được đặt hạn riêng.' });
   p = p || {}; var ma = String(p.maDon || '').trim().slice(0, 80), tab = String(p.tab || '').trim().slice(0, 60), ten = String(p.ten || '').trim().slice(0, 200);
   var han = String(p.han || '').trim(), ly = String(p.ly || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 200);
   if (!ma || ma === '(không mã)' || !tab || !ten) return sach_({ ok: false, msg: 'Thiếu mã đơn / tab / tên hàng.' });

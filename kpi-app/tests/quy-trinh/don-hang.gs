@@ -2302,7 +2302,7 @@ function dhHanRiengDoc_() { var m = {}; docAnToan_(DH_HR_SHEET).forEach(function
 function dhGanHanRieng_(ds) { var m = dhHanRiengDoc_(); if (!Object.keys(m).length) return; (ds || []).forEach(function(o) { if (!(o.thieu > 0) || o.phu) return; var h = m[dhHrKhoa_(o.maDon, o.tab, o.ten)]; if (h) o.hanRieng = h; }); }
 function luuHanRieng(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
-  if (!dhCoUu_(q.me) && !q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ Giám đốc, Phó GĐ sản xuất, chị Kim Loan và chủ sở hữu được đặt hạn riêng.' });
+  if (!dhCoUu_(q.me) && !q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành (Giám đốc, Phó GĐ sản xuất, chị Kim Loan) được đặt hạn riêng.' });
   p = p || {}; var ma = String(p.maDon || '').trim().slice(0, 80), tab = String(p.tab || '').trim().slice(0, 60), ten = String(p.ten || '').trim().slice(0, 200);
   var han = String(p.han || '').trim(), ly = String(p.ly || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 200);
   if (!ma || ma === '(không mã)' || !tab || !ten) return sach_({ ok: false, msg: 'Thiếu mã đơn / tab / tên hàng.' });

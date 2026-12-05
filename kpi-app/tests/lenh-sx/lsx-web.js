@@ -10,7 +10,7 @@ function lsxDon(k){   /* gom dòng theo mã đơn của 1 kênh (ĐƠN ƯU TIÊN
   var m={}, ds=[];
   ((DH&&DH.don)||[]).forEach(function(o){ if(dhTabK(o.tab)!==k||!(o.sl>0)) return; var ma=o.maDon||'(không mã)', g=m[ma];
     if(!g){ g=m[ma]={ma:ma,dong:[],sl:0,thieu:0,pcs:0,dl:''}; ds.push(g); }
-    g.dong.push(o); g.sl+=o.sl; g.thieu+=(o.thieu||0); g.pcs+=(o.thieu||0)*lsxPcs(o); if(o.dl&&(!g.dl||o.dl<g.dl)) g.dl=o.dl; });
+    g.dong.push(o); g.sl+=o.sl; if(!o.dung){ g.thieu+=(o.thieu||0); g.pcs+=(o.thieu||0)*lsxPcs(o); } else g.dung=(g.dung||0)+(o.thieu||0);   /* dòng tạm dừng: không tính vào phải làm */ if(o.dl&&(!g.dl||o.dl<g.dl)) g.dl=o.dl; });
   ds.sort(function(a,b){ return (a.dl||'9999')<(b.dl||'9999')?-1:(a.dl||'9999')>(b.dl||'9999')?1:(a.ma<b.ma?-1:1); });
   return ds; }
 function lsxNg(s){ return s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):''; }
@@ -35,14 +35,14 @@ function lsxVe(){
     '<div><label>Số lệnh</label><input id="lsxSo" value="'+esc(LSX.so)+'" placeholder="để trống = ......" oninput="LSX.so=this.value"></div>'+
     '<div><label>Ngày ban hành</label><input id="lsxNgay" type="date" value="'+esc(LSX.ngay)+'" onchange="LSX.ngay=this.value"></div></div>'+
     '<div class="row r2"><div><label>Chức danh người ký</label><input value="'+esc(LSX.ky)+'" oninput="LSX.ky=this.value"></div><div><label>Họ tên người ký</label><input value="'+esc(LSX.ten)+'" placeholder="để trống = ký tay" oninput="LSX.ten=this.value"></div></div>'+
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px;gap:8px;flex-wrap:wrap"><b>Chọn đơn muốn in ('+soChon+'/'+ds.length+')</b><span><button class="btn sm" type="button" onclick="lsxHet(1)">Chọn hết</button> <button class="btn sm" type="button" onclick="lsxHet(0)">Bỏ hết</button> <button class="btn sm" type="button" onclick="lsxHet(2)">Chỉ đơn còn thiếu</button></span></div>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px;gap:8px;flex-wrap:wrap"><b>Chọn đơn muốn in (<span id="lsxDem">'+soChon+'</span>/'+ds.length+')</b><span><button class="btn sm" type="button" onclick="lsxHet(1)">Chọn hết</button> <button class="btn sm" type="button" onclick="lsxHet(0)">Bỏ hết</button> <button class="btn sm" type="button" onclick="lsxHet(2)">Chỉ đơn còn thiếu</button></span></div>'+
     '<div class="tw" style="max-height:46vh;overflow:auto"><table class="tbl"><thead><tr><th></th><th>Mã đơn</th><th class="n">Số mã</th><th class="n">SL đặt</th><th class="n">Còn phải làm</th><th class="n">PCS</th><th>Deadline</th></tr></thead><tbody>'+
     (ds.length?ds.map(function(g,i){ var k=LSX.kenh+'|'+g.ma; return '<tr><td><input type="checkbox" id="lsxC'+i+'" data-k="'+esc(k)+'"'+(LSX.chon[k]?' checked':'')+' onchange="LSX.chon[this.dataset.k]=this.checked;lsxDem()" aria-label="Chọn đơn '+esc(g.ma)+'"></td><td><label for="lsxC'+i+'">'+esc(g.ma)+'</label></td><td class="n">'+g.dong.length+'</td><td class="n">'+qtSo(g.sl,0)+'</td><td class="n">'+qtSo(g.thieu,0)+'</td><td class="n">'+qtSo(g.pcs,0)+'</td><td>'+esc(lsxNg(g.dl))+'</td></tr>'; }).join(''):'<tr><td colspan="7">Kênh này chưa có đơn.</td></tr>')+
     '</tbody></table></div>'+
     '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn pri" type="button" id="lsxIn" onclick="lsxIn()">Xem &amp; in PDF</button></div>'+
     '<div class="note" style="margin-top:8px">Bản in lấy số từ Sheet đơn web vừa đọc ('+esc((DH&&DH.luc)||'')+'). Cột Tiến độ = số đã qua từng bộ phận ghi trong Sheet. Trong hộp in chọn "Lưu thành PDF".</div></div>';
   n.innerHTML=h; }
-function lsxDem(){ lsxVe(); }
+function lsxDem(){ var e=document.getElementById('lsxDem'); if(e) e.textContent=lsxDon(LSX.kenh).filter(function(g){ return LSX.chon[LSX.kenh+'|'+g.ma]; }).length; }   /* chỉ cập nhật số đếm – giữ vị trí cuộn, không vẽ lại */
 function lsxHet(v){ lsxDon(LSX.kenh).forEach(function(g){ LSX.chon[LSX.kenh+'|'+g.ma]=v===2?g.thieu>0:!!v; }); lsxVe(); }
 function lsxTienDo(o){
   var p=o.pl||{}, ch=p.loai==='GAY1K'?DH_CHUOI_CHANG.mot:p.loai==='NGON'?DH_CHUOI_CHANG.ngonLe:p.loai==='CHUOI'?DH_CHUOI_CHANG.chuoi:DH_CHANG_THU, r=[];
@@ -58,14 +58,14 @@ function lsxHtml(ds){
   var h='<div class="trang1">'+dau+'<h1>LỆNH SẢN XUẤT</h1><p class="ve">ĐƠN '+E(knH)+' THÁNG '+('0'+th).slice(-2)+'/'+nam+'</p>'+
     '<p><b>Kính gửi:</b> Thành viên Ban điều hành, giám sát, trưởng / phó bộ phận, nhân viên kho và toàn thể công nhân sản xuất.</p>'+
     '<p>Căn cứ đơn '+E(kn)+' đã tổng hợp ngày '+E(lsxNg(dhHomNay()))+', Khối Sản xuất ban hành lệnh sản xuất dưới đây để các bộ phận triển khai theo đúng mã hàng, số lượng và tiến độ từng đơn.</p>'+
-    '<h2>TỔNG HỢP NHANH</h2><table><tr><th>Đơn hàng</th><th>Deadline</th><th class="r">Số mã</th><th class="r">SL đặt</th><th class="r">Còn phải làm</th><th class="r">PCS còn phải làm</th></tr>'+
-    ds.map(function(g){ return '<tr><td>'+E(g.ma)+'</td><td>'+E(lsxNg(g.dl))+'</td><td class="r">'+g.dong.length+'</td><td class="r">'+so(g.sl)+'</td><td class="r">'+so(g.thieu)+'</td><td class="r">'+so(g.pcs)+'</td></tr>'; }).join('')+
+    '<h2>TỔNG HỢP NHANH</h2><table><thead><tr><th>Đơn hàng</th><th>Deadline</th><th class="r">Số mã</th><th class="r">SL đặt</th><th class="r">Còn phải làm</th><th class="r">PCS còn phải làm</th></tr></thead>'+
+    ds.map(function(g){ return '<tr><td>'+E(g.ma)+(g.dung?'<br><span class="sku">tạm dừng '+so(g.dung)+' sp – không tính</span>':'')+'</td><td>'+E(lsxNg(g.dl))+'</td><td class="r">'+g.dong.length+'</td><td class="r">'+so(g.sl)+'</td><td class="r">'+so(g.thieu)+'</td><td class="r">'+so(g.pcs)+'</td></tr>'; }).join('')+
     '<tr class="tong"><td>TỔNG CỘNG</td><td></td><td class="r">'+ds.reduce(function(a,g){return a+g.dong.length},0)+'</td><td class="r">'+so(tSL)+'</td><td class="r">'+so(tTh)+'</td><td class="r">'+so(tP)+'</td></tr></table>'+
     '<p class="nho">PCS = số chi tiết phải làm: 1 gậy (chuôi + ngọn) = 2 pcs · 1 COMBOMAX (gậy + nối) = 3 pcs · ngọn / chuôi / tay nối = 1 pc · phụ kiện = 0.</p>'+
     '<div class="ky"><div><b>Nơi nhận:</b><br>– Các bộ phận sản xuất, kho (để thực hiện);<br>– Phòng HC-NS, Kế toán (để theo dõi);<br>– Lưu: VP.</div><div class="kt"><b>'+E((LSX.ky||'').toUpperCase())+'</b><i>(Ký, ghi rõ họ tên)</i><b class="ten">'+E(LSX.ten)+'</b></div></div></div>';
   ds.forEach(function(g){
-    h+='<div class="don"><h2>ĐƠN '+E(g.ma)+(g.dl?' — DEADLINE '+E(lsxNg(g.dl)):'')+' — '+so(g.sl)+' sản phẩm</h2><table><tr><th style="width:5%">STT</th><th>SẢN PHẨM</th><th style="width:30%">TIẾN ĐỘ</th><th class="r" style="width:9%">SỐ LƯỢNG</th><th class="r" style="width:10%">CÒN PHẢI LÀM</th><th class="r" style="width:8%">PCS CÒN PHẢI LÀM</th></tr>'+
-      g.dong.map(function(o,i){ return '<tr><td class="c">'+(i+1)+'</td><td>'+E(o.ten)+(o.sku&&o.sku!==o.ten?'<br><span class="sku">'+E(o.sku)+'</span>':'')+(o.dung?' <span class="sku">(tạm dừng)</span>':'')+'</td><td class="td">'+E(lsxTienDo(o))+'</td><td class="r">'+so(o.sl)+'</td><td class="r">'+so(o.thieu)+'</td><td class="r">'+so((o.thieu||0)*lsxPcs(o))+'</td></tr>'; }).join('')+
+    h+='<div class="don"><h2>ĐƠN '+E(g.ma)+(g.dl?' — DEADLINE '+E(lsxNg(g.dl)):'')+' — '+so(g.sl)+' sản phẩm</h2><table><thead><tr><th style="width:5%">STT</th><th>SẢN PHẨM</th><th style="width:30%">TIẾN ĐỘ</th><th class="r" style="width:9%">SỐ LƯỢNG</th><th class="r" style="width:10%">CÒN PHẢI LÀM</th><th class="r" style="width:8%">PCS CÒN PHẢI LÀM</th></tr></thead>'+
+      g.dong.map(function(o,i){ return '<tr><td class="c">'+(i+1)+'</td><td>'+E(o.ten)+(o.sku&&o.sku!==o.ten?'<br><span class="sku">'+E(o.sku)+'</span>':'')+(o.dung?' <span class="sku">(tạm dừng – không tính vào phải làm)</span>':'')+'</td><td class="td">'+E(lsxTienDo(o))+'</td><td class="r">'+so(o.sl)+'</td><td class="r">'+(o.dung?'('+so(o.thieu)+')':so(o.thieu))+'</td><td class="r">'+(o.dung?'–':so((o.thieu||0)*lsxPcs(o)))+'</td></tr>'; }).join('')+
       '<tr class="tong"><td></td><td>TỔNG SỐ LƯỢNG</td><td></td><td class="r">'+so(g.sl)+'</td><td class="r">'+so(g.thieu)+'</td><td class="r">'+so(g.pcs)+'</td></tr></table></div>'; });
   var css='@page{size:A4;margin:12mm 13mm 14mm 13mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:"Be Vietnam Pro",Arial,sans-serif;font-size:10pt;color:#1d2a33;margin:0}'+
     '.dau{display:flex;justify-content:space-between;font-size:10pt;border-bottom:2px solid #0f4c5c;padding-bottom:6px}.dau b{color:#0f4c5c}.so{display:flex;justify-content:space-between;font-size:9.5pt;color:#5b6770;margin:6px 0}'+
@@ -82,4 +82,5 @@ function lsxIn(){
   var cu=document.getElementById('lsxFrame'); if(cu) cu.remove();
   var f=document.createElement('iframe'); f.id='lsxFrame'; f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
   var dd=f.contentWindow.document; dd.open(); dd.write(html); dd.close();
-  setTimeout(function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ var w=window.open('','_blank'); if(w){ w.document.write(html); w.document.close(); } } },900); }
+  var inNgay=function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ var w=window.open('','_blank'); if(w){ w.document.write(html); w.document.close(); } } }, xong=false, chay=function(){ if(xong) return; xong=true; inNgay(); };
+  setTimeout(function(){ try{ var fo=f.contentWindow.document.fonts; if(fo&&fo.ready){ fo.ready.then(chay); setTimeout(chay,4000); return; } }catch(e){} chay(); },300); }   /* chờ phông chữ tải xong (tối đa 4 giây) rồi mới in */

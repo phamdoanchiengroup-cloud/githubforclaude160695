@@ -101,7 +101,7 @@ function tkCoXem_(me) {
 function tkQuyen_(token) {
   var me = docPhien_(token);
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
-  if (!tkCoXem_(me)) return { loi: sach_({ ok: false, msg: 'Tab Thống kê chỉ mở cho chủ sở hữu và Giám đốc.' }) };
+  if (!tkCoXem_(me)) return { loi: sach_({ ok: false, msg: 'Tab Thống kê chỉ mở cho Ban điều hành.' }) };
   return { me: me };
 }
 function qtQuyenXem_(token) {

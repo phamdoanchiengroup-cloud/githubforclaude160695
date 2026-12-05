@@ -3888,7 +3888,7 @@ function tkVe(){
   if(!TKThang) TKThang=tkThangNay();
   var D=TKD[TKThang], dsT=tkThangDs(); if(dsT.indexOf(TKThang)<0) dsT.push(TKThang);
   if(TKV!=='td'&&!D) tkTai(false);
-  var h='<div class="dh-dau" style="flex-wrap:wrap"><div style="min-width:0;flex:1 1 260px"><div class="ptitle">Thống kê</div><div class="dh-mota">Tổng hợp nhân sự, điểm danh, báo cơm, công đoạn, định mức, KPI và sản xuất – chủ sở hữu + Giám đốc xem'+(D&&D.luc?' · tính lúc '+esc(D.luc):'')+'</div></div>'+
+  var h='<div class="dh-dau" style="flex-wrap:wrap"><div style="min-width:0;flex:1 1 260px"><div class="ptitle">Thống kê</div><div class="dh-mota">Tổng hợp nhân sự, điểm danh, báo cơm, công đoạn, định mức, KPI và sản xuất – Ban điều hành xem'+(D&&D.luc?' · tính lúc '+esc(D.luc):'')+'</div></div>'+
     '<div class="dh-cu" style="flex-wrap:wrap;gap:6px;max-width:100%"><select aria-label="Chọn tháng" onchange="TKThang=this.value;tkVe()" style="min-height:34px;max-width:100%">'+dsT.map(function(t){return '<option value="'+t+'"'+(t===TKThang?' selected':'')+'>Tháng '+t.slice(5)+'/'+t.slice(0,4)+(t===tkThangNay()?' · đang chạy':'')+'</option>'}).join('')+'</select> <button class="btn sm" type="button" onclick="tkLamMoi()" title="Tính lại từ Sheet">↻ Làm mới</button></div></div>';
   h+='<div class="dh-nav"><div class="dh-sub" role="tablist">'+TK_TAB.filter(function(t){ return t[0]!=='td'||(typeof ME!=='undefined'&&ME&&ME.laOwner); }).map(function(t){return '<button type="button" role="tab"'+(TKV===t[0]?' class="on" aria-current="page"':'')+' onclick="tkChon(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div></div><div class="dh-than">';
   if(TKV==='td') h+=tkVeTD();

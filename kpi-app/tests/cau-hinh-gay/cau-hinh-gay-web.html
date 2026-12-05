@@ -1118,7 +1118,7 @@ function cgO5(t,web,pdf){ var m=t.muc||{}, n=t.ngon||{}, g=cgDocNgon(m.ngon), h=
   return '<div class="cg-o5'+(web?' web':'')+(pdf?' pdf':'')+'">'+o('① LOẠI CHUÔI',m.chuoi,m.chuoi?[h.ghi,h.oz?'phôi '+h.oz+' oz':''].filter(Boolean).join(' · '):'')+o('② LOẠI NGỌN',m.ngon,m.ngon?g.ten:'')+
     o('③ LOẠI REN',m.ren,rt?(rt[9]?'ngọn có ren cái kim loại':'tarô thẳng vào cổ ngọn'):'')+o('④ LOẠI PHÍP',m.phip,'')+o('⑤ LOẠI TIP',m.tip,'')+
     o('CỤC NẶNG NGỌN',m.can?CG_CAN[m.can]:'',cgN((n.can||{}).vt)>0?'cách cổ '+cgF(n.can.vt)+'–'+cgF(cgN(n.can.vt)+cgN(n.can.dai))+' mm':'')+o('CỔ NGỌN',m.co||(n.co||{}).vl,'dài '+cgF((n.co||{}).l)+' mm')+
-    o('CỤC NẶNG CHUÔI',m.canC?(m.canC==='co'?'Có':'Không'):'',m.canC==='co'&&t.chuoi&&cgN((t.chuoi.khoiCan||{}).dai)>0?'dài '+cgF(t.chuoi.khoiCan.dai)+' mm · tâm cách đuôi '+cgF(t.chuoi.khoiCan.vt):'')+'</div>'; }
+    o('CỤC NẶNG CHUÔI',m.canC?(m.canC==='co'?'Có':'Không'):'',m.canC==='co'&&t.chuoi&&cgN((t.chuoi.khoiCan||{}).dai)>0?'dài '+cgF(t.chuoi.khoiCan.dai)+' mm · tâm cách đuôi '+cgF(t.chuoi.khoiCan.vt)+' mm':'')+'</div>'; }
 function cgForm5(t,sai){ var m=t.muc||{}, sel=function(k,nh,ds,ghi){ var v=m[k]||'', co=ds.some(function(x){return x.ma===v});
     return '<label class="cg-o'+(v?' da':' chua')+(sai['muc.'+k]?' sai':'')+'"><span>'+nh+'</span><span class="h"><select data-m="'+k+'" onchange="cgChonMuc(this)"><option value="">— chọn —</option>'+
       ds.map(function(x){ return '<option value="'+esc(x.ma)+'"'+(x.ma===v?' selected':'')+'>'+esc(x.ma+(x.ghi?' · '+x.ghi:''))+'</option>'; }).join('')+(v&&!co?'<option value="'+esc(v)+'" selected>'+esc(v)+' (đã ẩn khỏi danh mục)</option>':'')+'</select></span>'+(ghi?'<em class="cg-goi">'+ghi+'</em>':'')+'</label>'; };
