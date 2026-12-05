@@ -24,7 +24,8 @@ ok(r.ok && uv.length >= 10 && uv.every(u => /Kinh doanh|Marketing/.test(u.boPhan
 const goiY = uv.filter(u => u.goiY);
 ok(goiY.length >= 5 && goiY.every(u => !/Thiết kế|Content|Quay/.test(u.nhom)), 'gợi ý tick sẵn ' + goiY.length + ' người: Kinh doanh + Sàn TMĐT / CSKH / Website (không có thiết kế, content, quay chụp)', goiY.map(u => u.nhom));
 r = c.__goi('taoTaiKhoanBH', gd, { ds: ['C163'] }); ok(!r.ok, 'Giám đốc không tạo được tài khoản', r);
-const chon = goiY.slice(0, 3).map(u => u.maNV);
+const daCo = new Set(c.doc_('TaiKhoan').map(t => String(t.MaNV || '').toUpperCase()));   /* 07/12: dữ liệu thật đã có vài tài khoản BH (vd C163) – chọn người chưa có */
+const chon = goiY.filter(u => !daCo.has(String(u.maNV).toUpperCase())).slice(0, 3).map(u => u.maNV);
 r = c.__goi('taoTaiKhoanBH', own, { ds: chon.concat(['C019', 'X1']) });
 ok(r.ok && r.ds.length === 3 && r.ds.every(z => z.tk === z.maNV.toLowerCase() && z.mk.length >= 8) && r.boQua.length === 2, 'tạo 3 tài khoản BH (tên đăng nhập = mã NV), mật khẩu tạm; bỏ qua C019 + mã lạ (không thuộc KD/MKT)', r);
 const bh1 = ma(chon[0]), bh2 = ma(chon[1]);
@@ -41,7 +42,8 @@ ok(nap && nap.ok && nap.me.vaiTro === 'BH' && !(nap.nhansu || []).length && !(na
 ['layDonHangXuong', 'layThongKe', 'huyBotDon', 'duyetDonBan', 'dsUngVienBH', 'demDonBanCho', 'layQuyTrinh', 'danhSachVanPhong'].forEach(f => { r = c.__goi(f, B1, {}); ok(!r || r.ok !== true, 'BH gọi ' + f + ' → bị chặn', r); });
 ['napComTrua', 'layBongDa', 'layKPIKy', 'layThongKe'].forEach(f => { r = c.__goi(f, B1); ok(r && r.ok === false && !r.hetHan && r.bhChan === 1, '21/11: BH gọi ' + f + ' → bị chặn nhưng KHÔNG báo hết phiên (không bị đăng xuất)', r); });
 r = c.__goi('layDonBan', B1); ok(r.ok, '…và ngay sau đó vẫn vào trang Đơn hàng của tôi bình thường', r.msg);
-r = c.__goi('layManhGiaoDien', B1, 'QuyTrinh'); ok(!r.ok, 'BH không tải được mảnh Đơn hàng / Quy trình', r);
+r = c.__goi('layManhGiaoDien', B1, 'QuyTrinh'); ok(r.ok, '05/12: BH tải được giao diện Quy trình (chỉ để xem tab Hàng lẻ + POD) – dữ liệu quy trình / đơn xưởng vẫn bị chặn ở trên', r.msg);
+r = c.__goi('layManhGiaoDien', B1, 'SoDo'); ok(!r.ok, 'BH không tải được mảnh Sơ đồ', r);
 r = c.__goi('layDonBan', tp); ok(r.ok && r.xem === 1 && r.ds.length === 0, '23/11: TP Sơn vào Order-Flow chế độ CHỈ XEM – không thấy đơn Bán hàng gửi', r);
 r = c.__goi('layDonBan', c077); ok(!r.ok, 'C077 không vào (không có quyền duyệt)', r);
 

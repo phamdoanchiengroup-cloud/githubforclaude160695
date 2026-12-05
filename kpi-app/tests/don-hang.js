@@ -272,6 +272,7 @@ if (process.env.DH) {
   const n = Object.values(ten), xanh = n.filter(x => x === 'xanh').length, doo = n.filter(x => x === 'do').length;
   ok(r.ok && r.don.length > 500, 'đọc ' + r.don.length + ' dòng đơn');
   ok(xanh / n.length >= 0.85 && doo === 0, 'tên hàng chắc chắn ' + xanh + '/' + n.length + ' (≥ 85%), không tên nào đỏ', { xanh, doo, tong: n.length });
+  if (process.env.IN_DO) { const T = {}; r.don.forEach(o => { if (o.pl.tin === 'do') T['ĐỎ | ' + o.ten] = 1; else if (!(o.pl.loai === 'PK' || o.pl.loai === 'NOI' || (o.pl.chuoi && o.pl.ngon && o.pl.tip && o.pl.ren))) T['THIẾU ' + o.pl.loai + ' c=' + o.pl.chuoi + ' n=' + o.pl.ngon + ' t=' + o.pl.tip + ' r=' + o.pl.ren + ' | ' + o.ten] = 1; }); console.log(Object.keys(T).join('\n')); }   // 07/12: in tên đỏ / thiếu thông số
   const kv = {}; r.don.forEach(o => { if (o.pl.loai === 'PK' || o.pl.loai === 'NOI') return; const k = o.pl.loai + '|' + o.pl.kieu + '|' + o.pl.vl; kv[k] = (kv[k] || 0) + o.thieu; });
   if (process.env.IN_KIEU) console.log(kv);
   ok(r.don.every(o => o.pl.kieu && o.pl.vl) && Object.keys(kv).some(k => /NHAY\|/.test(k)) && Object.keys(kv).some(k => /\|PHA\|/.test(k)) && Object.keys(kv).some(k => /PHANHAY/.test(k)), 'mọi dòng có kiểu (đánh / nhảy / phá / phá nhảy) + chất liệu', kv);

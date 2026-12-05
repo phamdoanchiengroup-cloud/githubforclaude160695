@@ -1831,6 +1831,7 @@ function dhLanPT(){ return Math.round(dhLanLe().pct*100)+'%'; }
 function dhLanTxt(){ dhCS(); return DH_LAN5.map(function(x){ return x[1]+' '+Math.round(x[2]*100)+'%'; }).join(' · '); }   /* 17/11 tối: 5 làn */
 function dhLaLe(o){ var t=String((o&&o.tab)||'').toUpperCase().trim(); return !!DH_LE_TAB[t]||/^POD/.test(t); }
 function dhLan1(o){ var t=String((o&&o.tab)||'').toUpperCase().trim(); return !!DH_TAB_BAC1[t]||/^POD/.test(t); }
+function dhHanHL(o){ return (o&&o.dl)||(dhLaSX(o)?dhDlLe(o):''); }   /* 07/12: hạn hiệu lực – deadline, đơn lẻ / POD không ghi thì hạn ngầm (cùng cách với ô Trễ hạn) */
 function dhDlLe(o){ if(!o||o.dl) return ''; if(o._dnk!==o.ngayDat){ o._dnk=o.ngayDat; o._dn=dhDlNgam(o); } return o._dn; }   /* 07/12: nhớ hạn ngầm đơn lẻ (dhSt gọi nhiều lần) */
 function dhDlNgam(o){ var n=dhHanLeN(o); return (o&&!o.dl&&o.ngayDat&&n)?dhCongNgayLam(o.ngayDat,n[1]):''; }
 function dhQua30(o,hn){ return !!(o&&o.dl&&dhCachNgay(o.dl,hn||dhHomNay())>DH_TRE_MAX); }
@@ -2338,7 +2339,7 @@ function dhBCNhanSu(D,e,n,bang,tr){
 /* 07/11 (chủ dự án): MỌI biểu đồ ở Thống kê đưa vào báo cáo gửi Giám đốc sản xuất – mỗi biểu đồ có "Cách đọc" + "Lưu ý / tư vấn" sinh từ số liệu */
 function dhBCThongKe(e,n){
   var hn=dhHomNay(), c=dhCS(), cs=c.sp, ds=DH.don, don=dhGomDon(DH.don), sx=ds.filter(function(o){var l=(o.pl||{}).loai;return o.thieu>0&&l!=='PK'&&l!=='NOI'});
-  var tong=sx.reduce(function(a,o){return a+o.thieu},0), trL=sx.filter(function(o){return o.dl&&o.dl<hn}), tre=trL.reduce(function(a,o){return a+o.thieu},0);
+  var tong=sx.reduce(function(a,o){return a+o.thieu},0), trL=sx.filter(function(o){ var d=dhHanHL(o); return d&&d<hn; }), tre=trL.reduce(function(a,o){return a+o.thieu},0);
   var C=dhChayLoc((DHTD&&!DHTD.loi&&DHTD.chay)||null), ng7=C?C.ngay.slice(-7):[], s7=function(i){return ng7.reduce(function(a,x){return a+x[i]},0)};
   var mau={FC:'#0b5d4f',MIX:'#2a9d8f',GF:'#8fd3c8',KHAC:'#b9b9b9',tre:'#c0302b',con:'#2f7fb0',do:'#c0302b',vang:'#d18a12',xanh:'#1f8a5b',xam:'#8a9692'};
   var hb=function(rows,mx,dv){ mx=Math.max(1,mx||Math.max.apply(null,rows.map(function(r){return r[1]||0}))); return '<div class="hb">'+rows.map(function(r){ var seg=Array.isArray(r[2])?r[2]:[[r[2]||'xanh',r[1]]], w=Math.max(0.5,(r[1]||0)/mx*100);
@@ -2667,7 +2668,8 @@ function dhVeKenh(){
 function dhBoTab(t,bo){ call('boQuaTabDon',[t,!!bo],function(r){ if(!r||!r.ok){toast((r&&r.msg)||'Không lưu được.');return;} toast(r.msg,true); dhTai(true); }); }
 function dhChuY(don){
   var hn=dhHomNay(), out=[];
-  don.forEach(function(g){ if(g.thieu<=0||!g.dl) return; var d=dhCachNgay(hn,g.dl), can=Math.ceil(g.thieu/DH_CS_DON)+DH_DEM, l='';
+  don.forEach(function(g){ var dl=g.dl; if(!dl) (g.dong||[]).forEach(function(o){ var x=o.thieu>0&&dhLaSX(o)?dhDlLe(o):''; if(x&&(!dl||x<dl)) dl=x; });   /* 07/12: đơn lẻ / POD dùng hạn ngầm – khớp ô Trễ hạn */
+    if(g.thieu<=0||!dl) return; var d=dhCachNgay(hn,dl), can=Math.ceil(g.thieu/DH_CS_DON)+DH_DEM, l='';
     if(d<-DH_TRE_MAX) l='qua30'; else if(d<0) l='tre'; else if(d>=0&&d<=DH_SAP) l='sap';
     if(l) out.push({g:g,d:d,can:can,l:l}); });
   var thu={tre:0,sap:1,qua30:3}; out.sort(function(a,b){return (thu[a.l]-thu[b.l])||(a.d-b.d)});
@@ -3623,7 +3625,7 @@ function dhVeOTD(D){ var M=dhMau(), a=[]; if(D.otd.length){ var l=D.otd[D.otd.le
 function dhVeThongKe(ds,don){
   var hn=dhHomNay(), mo=ds.filter(function(o){return o.thieu>0}), h='';
   var cs=dhCS().sp, sx=mo.filter(function(o){var l=(o.pl||{}).loai;return l!=='PK'&&l!=='NOI'});
-  var tong=sx.reduce(function(a,o){return a+o.thieu},0), tre=sx.filter(function(o){return o.dl&&o.dl<hn}).reduce(function(a,o){return a+o.thieu},0);
+  var tong=sx.reduce(function(a,o){return a+o.thieu},0), tre=sx.filter(function(o){ var d=dhHanHL(o); return d&&d<hn; }).reduce(function(a,o){return a+o.thieu},0);
   var C=dhChayLoc((DHTD&&!DHTD.loi&&DHTD.chay)||null), ng7=C?C.ngay.slice(-7):[], s7=function(i){return ng7.reduce(function(a,x){return a+x[i]},0)};
   var kn28=C?Object.keys(C.kenh).reduce(function(a,k){a[0]+=C.kenh[k][0];a[1]+=C.kenh[k][1];return a},[0,0]):[0,0];
   if(!DHTD) dhTaiTD();
@@ -3669,7 +3671,7 @@ function dhVeThongKe(ds,don){
     '<tr class="dh-khoi"><td>Tổng</td>'+DH_VL.map(function(n){return '<td class="qt-so">'+(tN(n)?qtSo(tN(n),0):'–')+'</td>'}).join('')+'<td class="qt-so">'+qtSo(gay.reduce(function(a,o){return a+o.thieu},0),0)+'</td></tr></tbody></table></div>'+
     dhCachDoc('Dùng để lên kế hoạch ghép bộ: mỗi ô = số gậy có chuôi chất liệu hàng và ngọn chất liệu cột. Hai biểu đồ chất liệu ở trên đếm theo <b>khúc</b> (chuôi riêng, ngọn riêng) – không cộng hai biểu đồ thành số sản phẩm.')+'</div>';
   // 5. Pareto nguồn gây trễ – cột + đường cộng dồn
-  var trL=sx.filter(function(o){return o.dl&&o.dl<hn}), P={}; trL.forEach(function(o){ var p=o.pl||{}, k=((DH.dongMap[p.dong]||[])[1])||o.ten; var x=P[k]||(P[k]={sl:0,khoi:dhKhoiSKU(p)}); x.sl+=o.thieu; });
+  var trL=sx.filter(function(o){ var d=dhHanHL(o); return d&&d<hn; }), P={}; trL.forEach(function(o){ var p=o.pl||{}, k=((DH.dongMap[p.dong]||[])[1])||o.ten; var x=P[k]||(P[k]={sl:0,khoi:dhKhoiSKU(p)}); x.sl+=o.thieu; });
   var pk=Object.keys(P).sort(function(a,b){return P[b].sl-P[a].sl}).slice(0,10), cd=0, n80=0;
   h+='<div class="card"><div style="font-weight:600;margin-bottom:6px">Nguồn gây trễ – Pareto dòng gậy trễ</div>'+dhSvgPareto(TKD.par,dhMau())+(function(){ var t=TKD.par.reduce(function(a,x){return a+x[1]},0), c2=0, k80=[]; TKD.par.forEach(function(x){ if(c2/Math.max(1,t)*100<80) k80.push(x[0]); c2+=x[1]; }); n80=k80.length; return dhNX(t?['<b>'+k80.length+' dòng</b> đầu ('+k80.slice(0,4).map(esc).join(', ')+(k80.length>4?'…':'')+') chiếm ~80% số trễ – dồn người, máy, phôi cho các dòng này trước.']:[]); })()+
     dhCachDoc('Nguyên tắc 80/20: vài dòng gậy gây phần lớn số hàng trễ. Cột <b>đỏ</b> ('+n80+' dòng) cộng lại chiếm khoảng 80% số trễ (đường xanh = % cộng dồn, vạch = 80%) – dồn người, máy, phôi cho các dòng này trước. Pareto kiểu Minitab.')+'</div><div class="dh-hai">';

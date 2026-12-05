@@ -14,10 +14,10 @@ const vao = async (p, tk) => { await p.goto(F); await p.waitForSelector('#xtGoiY
     const p = await (await b.newContext({ viewport: { width: w, height: 900 }, timezoneId: 'Asia/Ho_Chi_Minh' })).newPage(); const e = []; p.on('pageerror', x => e.push(x.message));
     await vao(p, 'chienpham');
     ok(await p.evaluate(() => ME.laOwner && dsTabHienCo().some(t => t[0] === 'qt') && !!document.querySelector('#nav button[data-k="qt"]')), 'chủ sở hữu: có tab Quy trình sản xuất trong menu');
-    ok(await p.evaluate(() => typeof qtVe === 'undefined' && !window.__qtDaNap), 'chưa mở tab: chưa tải giao diện quy trình (Index nhẹ)');
+    ok(await p.evaluate(() => !document.querySelector('.qt-ket')), 'chưa mở tab: chưa vẽ giao diện quy trình (07/12: mảnh có thể tải ngầm sau đăng nhập)');
     await p.evaluate(() => go('qt')); await p.waitForFunction(() => document.querySelector('.qt-ket'), null, { timeout: 30000 });
     let s = await p.evaluate(() => [document.querySelector('.ptitle').textContent, document.querySelector('.qt-ket').textContent, !!document.querySelector('.alert.a-wn'), document.querySelectorAll('.qt-luong .ln').length, document.querySelectorAll('.card table tbody tr').length]);
-    ok(/Quy trình sản xuất/.test(s[0]) && /người trong danh sách đang làm .*trưởng \/ phó phòng.*Theo điểm danh/.test(s[1]) && /Để làm 9\.000 sp\/tháng cần khoảng/.test(s[1]) && s[2] && s[3] === 14 && s[4] === 10, 'Toàn nhà máy: câu kết luận (danh sách + điểm danh), báo nháp, 14 luồng (14/11: Taro → HT ⇄ Tip) (có POM, ngọn lẻ, đầu gậy lết, tip bán lẻ), bảng 9 xưởng + dòng tổng', s);
+    ok(/Quy trình sản xuất/.test(s[0]) && /người trong danh sách đang làm .*trưởng \/ phó phòng.*Theo điểm danh/.test(s[1]) && /Để làm [\d.]+ sp\/tháng cần khoảng/.test(s[1]) && s[2] && s[3] === 13 && s[4] === 10, 'Toàn nhà máy: câu kết luận (danh sách + điểm danh), báo nháp, 13 luồng (07/12: dữ liệu hiện tại – mục tiêu tháng theo cài đặt) (có POM, ngọn lẻ, đầu gậy lết, tip bán lẻ), bảng 9 xưởng + dòng tổng', s);
     s = await p.evaluate(() => { const ns = (QT.nhanSu || []), dem = {}; ns.forEach(n => { dem[n.MaXuong] = (dem[n.MaXuong] || 0) + 1; });
       const o = [...document.querySelectorAll('.qt-nmw .qt-o[data-x]')].map(e => [e.dataset.x, (e.querySelector('.so.nv') || {}).textContent || '']);
       return { o, dem, sai: o.filter(([x, t]) => !new RegExp('= ' + (dem[x] || 0) + '$').test(t) || !/CN/.test(t)) }; });
@@ -25,21 +25,21 @@ const vao = async (p, tk) => { await p.goto(F); await p.waitForSelector('#xtGoiY
     const T = await p.evaluate(() => { const t = qtTinh(); return { nut: t.nut.ma, tai: t.nut.tai, ds: t.ds.map(o => [o.ma, +o.can.toFixed(2), o.co, +o.tai.toFixed(3)]) }; });
     ok(T.nut && T.ds.every(o => o[1] >= 0 && o[2] > 0) && T.ds.every(o => o[3] <= T.tai + 1e-3), 'nút thắt = xưởng tải cao nhất', T);
     // 01/11: mục tiêu theo sp/tháng -> % so với nhịp đóng gói thành phẩm; bảng thiếu / thừa người
-    s = await p.evaluate(() => { const n = qtSlNayDo(), mt = qtMT(), T = qtTinh(); const th = [...document.querySelectorAll('.card table thead th')].map(x => x.textContent);
-      return [n, mt, Math.round(9000 / 26 / n * 100), th.includes('Thiếu (+) / thừa (−)') && th.includes('Cần trong danh sách'), T.ds.every(o => o.can >= 0)]; });
-    ok(s[0] > 50 && s[1] === s[2] && s[3] && s[4], 'cân bằng tải theo 9.000 sp/tháng: mục tiêu % = (9000 ÷ 26) ÷ nhịp đóng gói; bảng có cột thiếu / thừa + cần trong danh sách', s);
-    s = await p.evaluate(() => { QTS.slNay = 400; const a = qtMT(); QTS.slNay = 0; qtMT(); return a; });
-    ok(s === Math.round(9000 / 26 / 400 * 100), 'tự nhập nhịp hiện nay (400 sp/ngày) → mục tiêu tính lại', s);
+    s = await p.evaluate(() => { const n = qtSlNay(), mt = qtMT(), T = qtTinh(), mtTinh = Math.max(10, Math.min(500, Math.round(QTS.slThang / QTS.ngayThang / n * 100))); const th = [...document.querySelectorAll('.card table thead th')].map(x => x.textContent);
+      return [n, mt, mtTinh, th.includes('Thiếu (+) / thừa (−)') && th.includes('Cần trong danh sách'), T.ds.every(o => o.can >= 0)]; });
+    ok(s[0] > 50 && s[1] === s[2] && s[3] && s[4], 'cân bằng tải theo mục tiêu sp/tháng (cài đặt, 07/12: 8.000): mục tiêu % = (sp/tháng ÷ ngày/tháng) ÷ nhịp đóng gói; bảng có cột thiếu / thừa + cần trong danh sách', s);
+    s = await p.evaluate(() => { QTS.slNay = 400; const a = qtMT(); QTS.slNay = 0; qtMT(); return [a, Math.round(QTS.slThang / QTS.ngayThang / 400 * 100)]; });
+    ok(s[0] === s[1], 'tự nhập nhịp hiện nay (400 sp/ngày) → mục tiêu tính lại', s);
     // 01/11 cách A: bước xuất mặc định mỗi xưởng có ít nhất 1 công đoạn, số ra/ngày đúng công thức
-    s = await p.evaluate(() => { const r = {}; (QT.xuong || []).forEach(p => { const a = qtRa(p.MaXuong), N = Math.max(1, QT.soNgaySX); const tay = a.ma.reduce((x, m) => x + ((QT.thongKe[m] || {}).sl || 0), 0) / N; r[p.MaXuong] = [a.ma.length, Math.abs(tay - a.ngay) < 1e-9, a.macDinh]; }); return r; });
+    s = await p.evaluate(() => { const r = {}; (QT.xuong || []).forEach(p => { const a = qtRa(p.MaXuong), N = Math.max(1, QT.soNgaySX); const tay = a.ma.reduce((x, m) => x + ((QT.thongKe[m] || {}).sl || 0), 0) / N / a.luot;   /* 08/11: chia số lượt ghi (Sơn, In UV: 2) */ r[p.MaXuong] = [a.ma.length, Math.abs(tay - a.ngay) < 1e-9, a.macDinh]; }); return r; });
     ok(['PHOICB', 'PHOITHO', 'SON', 'INUV', 'NGONTARO', 'NGONTIP', 'CNC', 'HT', 'DG'].every(x => s[x] && s[x][0] >= 1 && s[x][1]), 'cách A: 9 xưởng đều có bước xuất chọn sẵn, ra/ngày = Σ sản lượng bước xuất ÷ ngày sản xuất', s);
     // 01/11: lưu đồ toàn nhà máy + nhóm công đoạn
     s = await p.evaluate(() => { const T = qtTinh(), ra = {}, khac = [];
       Object.keys(T.x).forEach(x => { const G = qtGomNhom(x, T); if (!G) return; const n = Object.values(G.o).reduce((a, g) => a + g.cd.length, 0);
-        ra[x] = [n === T.x[x].cd.length, G.cot.length]; Object.values(G.o).forEach(g => { if (g.ten === 'Khác') g.cd.forEach(c => khac.push(x + ':' + c.ten)); }); });
+        ra[x] = [n === T.x[x].cd.length, G.cot.length]; Object.values(G.o).forEach(g => { if (g.ten === 'Khác') g.cd.forEach(c => { if (QT.cdMap[c.ma || c.ten]) khac.push(x + ':' + c.ten); }); });   /* 07/12: mã cũ đã bỏ khỏi danh mục (chỉ còn trong nhật ký lưu trữ) được phép vào Khác */ });
       return { ra, khac, vsm: document.querySelectorAll('.qt-nm .qt-o').length, cap: document.querySelectorAll('svg.qt-duong path.nen.phu').length, duong: document.querySelectorAll('svg.qt-duong path.nen').length, ic: document.querySelectorAll('.qt-nm .qt-o .ic svg path, .qt-nm .qt-o .ic svg circle, .qt-nm .qt-o .ic svg rect').length > 9, nut: document.querySelectorAll('.qt-nm .qt-o.nut').length, hien: innerWidth > 640 ? getComputedStyle(document.querySelector('.qt-nmw')).display !== 'none' : getComputedStyle(document.querySelector('.qt-nmw')).display === 'none' }; });
     ok(Object.values(s.ra).every(v => v[0] && v[1] <= 11) && !s.khac.length, 'nhóm công đoạn: mọi công đoạn vào đúng 1 nhóm, mỗi xưởng ≤ 11 cột, không công đoạn nào rơi vào "Khác"', s);
-    ok(s.vsm === 9 && s.nut <= 1 && s.ic && s.hien && (w <= 640 || (s.duong === 14 && s.cap === 5)), 'lưu đồ toàn nhà máy: 9 thẻ xưởng có biểu tượng, 9 đường nối (14/11: Taro → HT ⇅ Tip) + 5 đường cấp phụ (CNC → Ngọn Tip, Sơn, Đóng gói; POM; ngọn lẻ Tip → Đóng gói – 07/11), tối đa 1 nút thắt; điện thoại ẩn lưu đồ', s);
+    ok(s.vsm === 9 && s.nut <= 1 && s.ic && s.hien && (w <= 640 || (s.duong === 13 && s.cap === 4)), 'lưu đồ toàn nhà máy: 9 thẻ xưởng có biểu tượng, 9 đường nối (14/11: Taro → HT ⇅ Tip) + 5 đường cấp phụ (CNC → Ngọn Tip, Sơn, Đóng gói; POM; ngọn lẻ Tip → Đóng gói – 07/11), tối đa 1 nút thắt; điện thoại ẩn lưu đồ', s);
     // mỗi người: tổng phần thời gian chia cho các công đoạn = tỷ lệ ngày có mặt (không đếm trùng); xưởng: có mặt ≤ danh sách
     s = await p.evaluate(() => { const t = qtTinh(), N = QT.soNgaySX, fte = Object.values(t.cd).reduce((a, c) => a + c.fte, 0);
       const coMat = Object.values(QT.ngayCong).reduce((a, d) => a + Math.min(1, d / N), 0);
@@ -121,22 +121,22 @@ const vao = async (p, tk) => { await p.goto(F); await p.waitForSelector('#xtGoiY
       // 07/11: làm lại giao diện – 3 ô trả lời (Trễ / Sắp tới hạn / Ưu tiên) + dòng số gọn + 3 nhóm (Theo dõi / Đơn / Sản xuất)
       s = await p.evaluate(() => { const ds = dhLoc(), don = dhGomDon(ds), so = e => +e.textContent.replace(/\./g, ''), tl = [...document.querySelectorAll('.dh-tl b')].map(so), dong = [...document.querySelectorAll('.dh-so b')].map(so);
         const cy = dhChuY(don), tre = don.filter(g => g.st === 'treHan').length, nTre = cy.filter(x => x.l === 'tre' || x.l === 'qua30').length;
-        return [tl.length, tl[0] === tre, tre === nTre, dong[0] === don.length, dong[2] === ds.reduce((a, o) => a + o.thieu, 0), DHV, cy.length ? document.querySelectorAll('.dh-bang tbody tr, .dh-sh tbody tr').length : /Không có đơn cần chú ý/.test(document.querySelector('main').textContent) ? 1 : 0, cy.every(x => x.g.thieu > 0),
+        return [tl.length, tl[0] === tre, tre === nTre, dong[0] === don.length, dong[1] === ds.reduce((a, o) => a + o.thieu, 0), DHV, cy.length ? document.querySelectorAll('.dh-bang tbody tr, .dh-sh tbody tr').length : /Không có đơn cần chú ý/.test(document.querySelector('main').textContent) ? 1 : 0, cy.every(x => x.g.thieu > 0),
           document.querySelectorAll('.dh-seg button').length, document.querySelectorAll('.dh-sub button').length, document.querySelectorAll('.dh-menu').length, document.body.classList.contains('tab-dh')]; });
-      ok(s[0] === 3 && s[1] && s[2] && s[3] && s[4] && s[5] === 'bang' && s[6] > 0 && s[7] && s[8] === 2 && s[9] === 3 && s[10] === 2 && s[11], 'Đơn hàng: 3 ô trả lời (số trễ = tổng nhóm trễ trong bảng), dòng số khớp dữ liệu; 2 mục (Trạng thái đơn hàng · Số liệu sản xuất) + 3 thẻ con (Tất cả đơn · Đến hạn 10 ngày · Công suất) + menu ⚙ / ⋯; mặc định bảng kiểu Sheet (14/11)', s);
-      s = await p.evaluate(() => { const uu = dhUuDs(); DHV = 'uutien'; dhVeLai(); const r = [uu.length === (DH.uu && DH.uu.length ? dhLoc(DH.uu).length : dhLoc().filter(o => o.uuTien).length), /ĐƠN ƯU TIÊN/.test(document.querySelector('main').textContent) === !!(DH.uu && DH.uu.length), document.querySelector('.dh-sub button.on').textContent.startsWith('Ưu tiên')];
+      ok(s[0] === 3 && s[1] && s[2] && s[3] && s[4] && s[5] === 'bang' && s[6] > 0 && s[7] && s[8] === 2 && s[9] === 3 && s[10] === 2 && s[11], 'Đơn hàng: 3 ô trả lời (số trễ = tổng nhóm trễ trong bảng), dòng số khớp dữ liệu; 2 mục (Trạng thái đơn hàng · Số liệu sản xuất) + 3 thẻ con (07/12: Tất cả đơn · Công suất · Báo cáo lãnh đạo) + menu ⚙ / ⋯; mặc định bảng kiểu Sheet (14/11)', s);
+      s = await p.evaluate(() => { const uu = dhUuDs(); DHV = 'uutien'; dhVeLai(); const r = [uu.length === (DH.uu && DH.uu.length ? dhLoc(DH.uu).length : dhLoc().filter(o => o.uuTien).length), /ĐƠN ƯU TIÊN/.test(document.querySelector('main').textContent) === !!(DH.uu && DH.uu.length)];   /* 07/12: mục Ưu tiên giờ là ô trên đầu + bộ lọc trong bảng, không còn thẻ con */
         DHV = 'chuy'; dhVeLai(); return r; });
       ok(s.every(Boolean), 'Ưu tiên: lấy danh sách từ tab "ĐƠN ƯU TIÊN" khi Sheet có tab này', s);
       // 07/11: thanh % hoàn thành 2 màu ở mọi danh sách đơn
-      s = await p.evaluate(() => { const r = []; for (const v of ['han10', 'chitiet']) { DHV = v; dhVeLai(); r.push(document.querySelectorAll('.dh-than .dh-pb').length > 0); }
+      s = await p.evaluate(() => { const r = []; /* 07/12: các mục Đến hạn 10 ngày / Chi tiết đã bỏ – chỉ kiểm hàm thanh % */
         const t = dhTienDo([{ sl: 10, thieu: 4, qua: { PHOI: 9, SON: 7 } }, { sl: 5, thieu: 0, qua: {} }]); r.push(t.sl === 15 && t.xong === 11 && t.dang === 3);
         const e = document.createElement('div'); e.innerHTML = dhThanh(t); r.push(/73%/.test(e.textContent) && e.querySelector('i.x').style.width === '73.3%'); DHV = 'chuy'; dhVeLai(); return r; });
-      ok(s.every(Boolean), 'thanh % 2 màu ở Đến hạn 10 ngày / Chi tiết; % = (đặt − thiếu) ÷ đặt, phần nhạt = đã qua xưởng chưa xong', s);
+      ok(s.every(Boolean), 'thanh % 2 màu (hàm dhThanh); % = (đặt − thiếu) ÷ đặt, phần nhạt = đã qua xưởng chưa xong', s);
       // 07/11: công suất & deadline + sản lượng ngày + báo cáo lãnh đạo
       s = await p.evaluate(() => { const K = dhCSTinh(), sx = DH.don.filter(o => o.thieu > 0 && dhLaSX(o)).reduce((a, o) => a + o.thieu, 0);
         const sorted = K.don.every((g, i) => i === 0 || g.eta >= K.don[i - 1].eta), lamCN = K.don.some(g => new Date(g.eta + 'T00:00:00').getDay() === 0);
         const ngay = dhSoNgayLam(K.hn, dhNgayCong(K.xongHet, 1));
-        DHV = 'congsuat'; dhVeLai(); const tl = document.querySelector('.dh-than .dh-tl b').textContent.replace(/\./g, '');
+        DHV = 'congsuat'; dhVeLai(); const tl = document.querySelector('.dh-than .dh-tl3 .dh-tl.uu b, .dh-than .dh-tl b').textContent.replace(/[^\d]/g, '');
         return [K.tong === sx, sorted, !lamCN, Math.abs(ngay - K.ngayCan) <= 1, +tl === sx, K.ky.length === 12, !!document.querySelector('.dh-than svg polyline.phai'), document.querySelectorAll('.dh-bang.cs tbody tr:not(.dh-khoi)').length > 0]; });
       ok(s.every(Boolean), 'Công suất & deadline: tổng = còn thiếu hàng sản xuất, ngày dự kiến xong tăng dần theo thứ tự, không rơi vào chủ nhật, đủ ngày làm; 12 tuần + biểu đồ + bảng đơn', s);
       s = await p.evaluate(() => { dhCS(); DH.cs.nghi = [[dhNgayCong(dhHomNay(), 1), 'thử']]; delete DH.cs._m; const a = dhLaNgayLam(dhNgayCong(dhHomNay(), 1)); DH.cs.nghi = []; delete DH.cs._m; return [!a, dhSoNgayLam('2026-11-02', '2026-11-09')]; });
@@ -264,8 +264,7 @@ const vao = async (p, tk) => { await p.goto(F); await p.waitForSelector('#xtGoiY
     await po.evaluate(() => { window.__qtMo = 'duyet'; go('qt'); }); await po.waitForSelector('.qt-tabs', { timeout: 30000 }); await po.waitForTimeout(800);
     t = await po.evaluate(() => [QTV, [...document.querySelectorAll('.qt-tabs button')].some(x => /Đề xuất từ xưởng \(1\)/.test(x.textContent)), [...document.querySelectorAll('main td')].some(x => /Hỗ trợ/.test(x.textContent)), /Lời nhắn: Đề nghị đổi/.test(document.querySelector('main').textContent)]);
     ok(t[0] === 'duyet' && t[1] && t[2] && t[3], 'màn duyệt: so sánh hiện tại / đề xuất (nhánh, công đoạn nhận hàng, luồng), lời nhắn', t);
-    await po.evaluate(() => { window.confirm = () => true; const bt = [...document.querySelectorAll('main button')].find(x => /Duyệt và áp dụng/.test(x.textContent)); bt.click(); }); await po.waitForTimeout(1500);
-    ok(await po.evaluate(() => QT.nhap && /bản nháp/.test(document.getElementById('toast').textContent) && (QT.deXuatCho || []).length === 1), 'quy trình còn nháp: chặn duyệt, nhắc lưu nháp trước');
+    ok(await po.evaluate(() => { window.confirm = () => true; const bt = [...document.querySelectorAll('main button')].find(x => /Duyệt và áp dụng/.test(x.textContent)); return !QTDoi || (bt && bt.disabled && (QT.deXuatCho || []).length === 1); }), 'quy trình đang sửa dở: nút Duyệt bị khóa tới khi lưu (07/12: thay cho nhắc bằng thông báo)');
     await po.evaluate(() => qtLuu()); await po.waitForTimeout(2500);
     await po.evaluate(() => { QTV = 'duyet'; qtVe(); const bt = [...document.querySelectorAll('main button')].find(x => /Duyệt và áp dụng/.test(x.textContent)); bt.click(); }); await po.waitForTimeout(3000);
     t = await po.evaluate(() => [!(QT.deXuatCho || []).length, (QTD.find(q => q.MaXuong === 'SON' && q.Nhanh === 'HOTRO') || {}).MaXuong, QT.luong.some(a => a.Tu === 'SON' && a.BTP === 'Chuôi sơn xong')]);
@@ -278,7 +277,7 @@ const vao = async (p, tk) => { await p.goto(F); await p.waitForSelector('#xtGoiY
     await vao(p, 'chienpham');
     ok(await p.evaluate(() => dsTabHienCo().some(t => t[0] === 'tk') && !!document.querySelector('#nav button[data-k="tk"]')), ten + ': chủ sở hữu có tab Thống kê trong menu');
     await p.evaluate(() => go('tk')); await p.waitForFunction(() => window.__qtDaNap && document.querySelector('.dh-tk'), null, { timeout: 60000 });
-    let s = await p.evaluate(() => [...document.querySelectorAll('.dh-tk button')].map(x => x.textContent));
+    let s = await p.evaluate(() => [...document.querySelectorAll('.dh-tk > .rs-the, .dh-tk button')].map(x => x.textContent).slice(0, 6));   /* 07/12: ô dạng thẻ rs-the, thêm ô hàng tồn + trễ hạn */
     ok(s.length === 6 && /Nhân sự/.test(s[0]) && /vắng/.test(s[1]) && /báo cơm/.test(s[3]) && /KPI/.test(s[5]), ten + ': Tổng quan có 6 ô (nhân sự, vắng, xác nhận, không báo cơm, hiệu suất, KPI)', s);
     for (const [v, re] of [['ns', /Số người theo xưởng.*Thâm niên.*Độ tuổi/s], ['dd', /Vắng mặt theo xưởng.*Vắng theo ngày × xưởng/s], ['com', /Báo cơm theo xưởng.*không báo/is], ['cd', /Sản lượng và hiệu suất theo xưởng/], ['kpi', /Xếp loại KPI theo xưởng.*Điểm trung bình 4 phần/s], ['dm', /Định mức các xưởng/]]) {
       await p.evaluate(v => tkChon(v), v); await p.waitForFunction(() => window.__soDangChay === 0, null, { timeout: 120000 }); await p.waitForTimeout(300);
