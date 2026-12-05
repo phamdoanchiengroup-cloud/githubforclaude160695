@@ -285,7 +285,7 @@ const vao = async (p, tk) => { await p.goto(F); await p.waitForSelector('#xtGoiY
       s = await p.evaluate(() => [document.querySelector('.dh-than').innerText, document.documentElement.scrollWidth - innerWidth]);
       ok(re.test(s[0]) && s[1] <= 2, ten + ': mục ' + v + ' hiện đủ, không tràn ngang', [s[0].slice(0, 120), s[1]]);
     }
-    await p.evaluate(() => tkChon('sx')); await p.waitForFunction(() => window.DH && window.__soDangChay === 0 && /Số ngày hàng tồn/.test(document.querySelector('main').innerText), null, { timeout: 120000 });
+    await p.evaluate(() => tkChon('sx')); await p.waitForFunction(() => window.DH && window.__soDangChay === 0 && /Số ngày hàng tồn/.test(document.querySelector('main').textContent)   /* ô in hoa bằng CSS → innerText ra chữ HOA */, null, { timeout: 120000 });
     ok(true, ten + ': mục Sản xuất & đơn hàng hiện Thống kê đơn hàng cũ');
     await p.evaluate(() => { go('dh'); }); await p.waitForFunction(() => window.DH && document.querySelector('.dh-nav'), null, { timeout: 60000 });
     await p.evaluate(() => dhChon('thongke')); await p.waitForTimeout(500);
