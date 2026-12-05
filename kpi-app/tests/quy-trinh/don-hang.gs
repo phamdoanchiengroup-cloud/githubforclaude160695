@@ -12,8 +12,8 @@
    lần sau gặp đúng tên đó dùng luôn. Giai đoạn đầu chỉ tài khoản chủ sở hữu (qtQuyen_).
    ===================================================================== */
 var DH_SHEET_ID = '1FKrF_wyQcl0SpDhvoRBg7VoaBzgzhSJ7zZ5U2A5ReMU';   // Sheet "Trạng thái đơn hàng" (chia sẻ cho tài khoản chạy web)
-var DH_TABS = ['DEALER', 'KHO', 'WEB LẺ CUSTOM', 'WEB LẺ ĐƠN THƯỜNG', 'OEM', 'A ĐÔNG', 'POD-A.BÁCH', 'POD-ECOMSTONE'];   // 07/11: thêm kênh POD-ECOMSTONE (chưa có đơn vẫn là kênh)
-var DH_NHAN_TAB = { 'DEALER': 'Dealer', 'KHO': 'Kho', 'WEB LẺ CUSTOM': 'Web lẻ – Custom', 'WEB LẺ ĐƠN THƯỜNG': 'Web lẻ – Thường', 'OEM': 'OEM', 'A ĐÔNG': 'A Đông', 'POD-A.BÁCH': 'POD – A.Bách', 'POD-ECOMSTONE': 'POD – Ecomstone' };
+var DH_TABS = ['DEALER', 'KHO', 'WEB LẺ CUSTOM', 'WEB LẺ ĐƠN THƯỜNG', 'NỘI ĐỊA', 'POD-A.BÁCH', 'POD-ECOMSTONE', 'OEM'];   /* 05/12 (chủ dự án): bỏ kênh A ĐÔNG, NỘI ĐỊA vào chỗ đó, OEM xuống cuối */   // 07/11: thêm kênh POD-ECOMSTONE (chưa có đơn vẫn là kênh)
+var DH_NHAN_TAB = { 'DEALER': 'Dealer', 'KHO': 'Kho', 'WEB LẺ CUSTOM': 'Web lẻ – Custom', 'WEB LẺ ĐƠN THƯỜNG': 'Web lẻ – Thường', 'OEM': 'OEM', 'NỘI ĐỊA': 'Nội địa', 'A ĐÔNG': 'A Đông', 'POD-A.BÁCH': 'POD – A.Bách', 'POD-ECOMSTONE': 'POD – Ecomstone' };
 var DH_CACHE_GIAY = 300;   // Sheet đơn thay đổi liên tục: nhớ tạm 5 phút, có nút "Làm mới"
 var PL_SHEET = 'PhanLoaiSKU';
 var PL_COT = ['TenChuan', 'TenHang', 'LoaiHang', 'Dong', 'Chuoi', 'Ngon', 'Tip', 'Ren', 'GhiChu', 'NguoiSua', 'ThoiDiem'];
@@ -503,7 +503,7 @@ function dhDocDonGoc_(lamMoi) {   // 16/11 khuya: bản đọc thẳng Sheet (ch
   var bo = dhTabBo_(), moi = [];
   ss.getSheets().forEach(function(sh) {
     var ten = String(sh.getName()).trim();   // 13/11: tab " POD-ECOMSTONE" có dấu cách đầu tên -> so theo tên đã cắt
-    if (moi.length >= DH_TAB_MOI_MAX || DH_TABS.indexOf(ten) >= 0 || bo.indexOf(ten) >= 0 || DH_TAB_LOAI.test(ten)) return;
+    if (moi.length >= DH_TAB_MOI_MAX || DH_TABS.indexOf(ten) >= 0 || bo.indexOf(ten) >= 0 || DH_TAB_LOAI.test(ten) || ten === 'A ĐÔNG') return;   // 05/12 (chủ dự án): bỏ kênh A ĐÔNG (thay bằng NỘI ĐỊA)
     try { if (sh.isSheetHidden && sh.isSheetHidden()) return; } catch (e) {}   // tab ẩn (tổng hợp / nháp): không đọc
     if (!dhCoCotChuan_(sh)) return;
     var meta = {}, r = dhDocTab_(sh, ten, nam, DH_TAB_MOI_DONG, meta);
@@ -1329,7 +1329,7 @@ function dhCongSuat_() {
    - pt = % công suất của làn 1 Lẻ + POD · 2 Dealer · 3 Kho · 4 OEM · 5 A Đông (số nguyên, tổng 100; làn 0% chỉ nhận phần dư).
    - du = thứ tự nhận phần công suất dư (đủ 5 làn). kenh = tab kênh -> làn (chỉ lưu kênh khác quy tắc mặc định; tab mới mặc định vào Kho).
    - Web (dhMoPhong) và máy chủ (dbkMoPhong_, Bán hàng) cùng đọc cs.lan. Mỗi lần đổi ghi nhật ký + 20 lần gần nhất (DH_LAN_LS). */
-var DH_LAN_MAC = { pt: [10, 20, 50, 5, 15], du: [2, 3, 4, 5, 1] }, DH_LAN_TEN = ['', 'Lẻ + POD', 'Dealer', 'Kho', 'OEM', 'A Đông'];
+var DH_LAN_MAC = { pt: [10, 20, 50, 5, 15], du: [2, 3, 4, 5, 1] }, DH_LAN_TEN = ['', 'Lẻ + POD', 'Dealer', 'Kho', 'OEM', 'Nội địa'];
 function dhLanGoc_(tab) { var t = String(tab || '').toUpperCase().trim(); if (t === 'WEB LẺ CUSTOM' || t === 'WEB LẺ ĐƠN THƯỜNG' || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG' || t === 'NỘI ĐỊA') return 5; return 3; }
 function dhLanKiem_(o) {   // -> { loi } | { pt, du, kenh }
   o = o || {};

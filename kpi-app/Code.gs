@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '01/12/2026 23:23';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 16:54';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -8649,9 +8649,9 @@ function apCachDem(token, o) {
    lần sau gặp đúng tên đó dùng luôn. Giai đoạn đầu chỉ tài khoản chủ sở hữu (qtQuyen_).
    ===================================================================== */
 var DH_SHEET_ID = '1FKrF_wyQcl0SpDhvoRBg7VoaBzgzhSJ7zZ5U2A5ReMU';   // Sheet "Trạng thái đơn hàng" (chia sẻ cho tài khoản chạy web)
-var DH_TABS = ['DEALER', 'KHO', 'ĐƠN ƯU TIÊN', 'WEB LẺ CUSTOM', 'WEB LẺ ĐƠN THƯỜNG', 'OEM', 'A ĐÔNG', 'POD-A.BÁCH', 'POD-ECOMSTONE'];   // 07/11: thêm kênh POD-ECOMSTONE (chưa có đơn vẫn là kênh)
+var DH_TABS = ['DEALER', 'KHO', 'ĐƠN ƯU TIÊN', 'WEB LẺ CUSTOM', 'WEB LẺ ĐƠN THƯỜNG', 'NỘI ĐỊA', 'POD-A.BÁCH', 'POD-ECOMSTONE', 'OEM'];   /* 05/12 (chủ dự án): bỏ kênh A ĐÔNG, NỘI ĐỊA vào chỗ đó, OEM xuống cuối */   // 07/11: thêm kênh POD-ECOMSTONE (chưa có đơn vẫn là kênh)
 function dhTabK_(t) { return t === 'ĐƠN ƯU TIÊN' ? 'KHO' : t; }   // 28/11 tối (chủ dự án): đơn tab ĐƠN ƯU TIÊN tính vào kênh Kho trong mọi thống kê
-var DH_NHAN_TAB = { 'DEALER': 'Dealer', 'KHO': 'Kho', 'ĐƠN ƯU TIÊN': 'Kho', 'WEB LẺ CUSTOM': 'Web lẻ – Custom', 'WEB LẺ ĐƠN THƯỜNG': 'Web lẻ – Thường', 'OEM': 'OEM', 'A ĐÔNG': 'A Đông', 'POD-A.BÁCH': 'POD – A.Bách', 'POD-ECOMSTONE': 'POD – Ecomstone' };
+var DH_NHAN_TAB = { 'DEALER': 'Dealer', 'KHO': 'Kho', 'ĐƠN ƯU TIÊN': 'Kho', 'WEB LẺ CUSTOM': 'Web lẻ – Custom', 'WEB LẺ ĐƠN THƯỜNG': 'Web lẻ – Thường', 'OEM': 'OEM', 'NỘI ĐỊA': 'Nội địa', 'A ĐÔNG': 'A Đông', 'POD-A.BÁCH': 'POD – A.Bách', 'POD-ECOMSTONE': 'POD – Ecomstone' };
 var DH_CACHE_GIAY = 300;   // Sheet đơn thay đổi liên tục: nhớ tạm 5 phút, có nút "Làm mới"
 var PL_SHEET = 'PhanLoaiSKU';
 var PL_COT = ['TenChuan', 'TenHang', 'LoaiHang', 'Dong', 'Chuoi', 'Ngon', 'Tip', 'Ren', 'GhiChu', 'NguoiSua', 'ThoiDiem'];
@@ -9141,7 +9141,7 @@ function dhDocDonGoc_(lamMoi) {   // 16/11 khuya: bản đọc thẳng Sheet (ch
   var bo = dhTabBo_(), moi = [];
   ss.getSheets().forEach(function(sh) {
     var ten = String(sh.getName()).trim();   // 13/11: tab " POD-ECOMSTONE" có dấu cách đầu tên -> so theo tên đã cắt
-    if (moi.length >= DH_TAB_MOI_MAX || DH_TABS.indexOf(ten) >= 0 || bo.indexOf(ten) >= 0 || DH_TAB_LOAI.test(ten)) return;
+    if (moi.length >= DH_TAB_MOI_MAX || DH_TABS.indexOf(ten) >= 0 || bo.indexOf(ten) >= 0 || DH_TAB_LOAI.test(ten) || ten === 'A ĐÔNG') return;   // 05/12 (chủ dự án): bỏ kênh A ĐÔNG (thay bằng NỘI ĐỊA)
     try { if (sh.isSheetHidden && sh.isSheetHidden()) return; } catch (e) {}   // tab ẩn (tổng hợp / nháp): không đọc
     if (!dhCoCotChuan_(sh)) return;
     var meta = {}, r = dhDocTab_(sh, ten, nam, DH_TAB_MOI_DONG, meta);
@@ -9980,7 +9980,7 @@ function dhCongSuat_() {
    - pt = % công suất của làn 1 Lẻ + POD · 2 Dealer · 3 Kho · 4 OEM · 5 A Đông (số nguyên, tổng 100; làn 0% chỉ nhận phần dư).
    - du = thứ tự nhận phần công suất dư (đủ 5 làn). kenh = tab kênh -> làn (chỉ lưu kênh khác quy tắc mặc định; tab mới mặc định vào Kho).
    - Web (dhMoPhong) và máy chủ (dbkMoPhong_, Bán hàng) cùng đọc cs.lan. Mỗi lần đổi ghi nhật ký + 20 lần gần nhất (DH_LAN_LS). */
-var DH_LAN_MAC = { pt: [10, 20, 50, 5, 15], du: [2, 3, 4, 5, 1] }, DH_LAN_TEN = ['', 'Lẻ + POD', 'Dealer', 'Kho', 'OEM', 'A Đông'];
+var DH_LAN_MAC = { pt: [10, 20, 50, 5, 15], du: [2, 3, 4, 5, 1] }, DH_LAN_TEN = ['', 'Lẻ + POD', 'Dealer', 'Kho', 'OEM', 'Nội địa'];
 function dhLanGoc_(tab) { var t = String(tab || '').toUpperCase().trim(); if (t === 'WEB LẺ CUSTOM' || t === 'WEB LẺ ĐƠN THƯỜNG' || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG' || t === 'NỘI ĐỊA') return 5; return 3; }
 function dhLanKiem_(o) {   // -> { loi } | { pt, du, kenh }
   o = o || {};
@@ -12571,7 +12571,7 @@ function dhkRa_() {
      Người duyệt (C019 / C056 / C067 + chủ sở hữu) thấy ở Việc hôm nay + trang Đơn bán hàng: Đồng ý (= gắn ★ ưu tiên cả đơn,
      cùng chỗ với nút ★ trên bảng đơn) / Không đồng ý (lý do bắt buộc). Bán hàng thấy trạng thái đề nghị của mình. Kiểm thử: tests/thu-don.js */
 DHH_COT.DeNghiUu = ['Id', 'Luc', 'MaDon', 'Tabs', 'LyDo', 'NguoiTao', 'Tk', 'MaNV', 'TrangThai', 'KetQua', 'NguoiXuLy', 'TkXuLy', 'LucXuLy', 'LyDoXuLy', 'Lenh', 'NgayCan'];   // NgayCan = khách cần trước ngày (không bắt buộc)
-var DBT_LAN_TEN = ['', 'Lẻ + POD', 'Dealer', 'Kho', 'OEM', 'A Đông'], DBT_GIO_MAX = 60, DBT_LUI_MAX = 400, DBT_DN_WEB = 40;
+var DBT_LAN_TEN = ['', 'Lẻ + POD', 'Dealer', 'Kho', 'OEM', 'Nội địa'], DBT_GIO_MAX = 60, DBT_LUI_MAX = 400, DBT_DN_WEB = 40;
 function dbtLan_(tab) { var t = dhTabK_(String(tab || '').toUpperCase().trim()), kn = dhLanCfg_().kenh || {}; if (kn[t]) return kn[t]; if (DBK_TAB_BAC1[t] || /^POD/.test(t)) return 1; if (t === 'DEALER') return 2; if (t === 'OEM') return 4; if (t === 'A ĐÔNG' || t === 'NỘI ĐỊA') return 5; return 3; }
 /* nhóm đơn đang làm như dbkMoPhong_ (còn thiếu, không phụ kiện / hàng nối, không tạm dừng): 'mã|tab' -> { ma, tab, dl, ten:{} } */
 function dbtNhom_(G) {

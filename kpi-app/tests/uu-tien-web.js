@@ -85,7 +85,7 @@ ok(c.dhCoNote_({ maNV: 'C077' }) && c.dhCoUu_({ maNV: 'C056' }), 'C077 sửa đ�
     DHLN.pt = [10, 10, 70, 0, 10]; dhLnXem(); out.kq = DHLN.kq; out.ve = dhLnVe();
     out.sauXem = [DH_LAN5.map(x => x[2]).join(), DH_LAN_DU.join(), JSON.stringify(DH_LAN_KENH)];
     DH.q = { thay: false }; out.veKhach = dhLnVe(); return JSON.parse(JSON.stringify(out)); });
-  ok(v.lan.join() === '2,2,3' && v.txt === 'Lẻ + POD 10% · Dealer 30% · Kho 40% · OEM 0% · A Đông 20%' && v.du === '5,2,3,4,1', '17/11 khuya: web đọc cấu hình làn từ máy chủ (OEM vào làn Dealer, tỷ lệ + thứ tự dư mới)', v);
+  ok(v.lan.join() === '2,2,3' && v.txt === 'Lẻ + POD 10% · Dealer 30% · Kho 40% · OEM 0% · Nội địa 20%' && v.du === '5,2,3,4,1', '17/11 khuya: web đọc cấu hình làn từ máy chủ (OEM vào làn Dealer, tỷ lệ + thứ tự dư mới)', v);
   ok(/Chỉnh chia làn/.test(v.ve0) && v.ln.pt.join() === '10,30,40,0,20' && v.ln.kenh.OEM === 2 && v.ln.kenh.KHO === 3, 'chủ sở hữu bấm "Chỉnh chia làn" → ô sửa điền sẵn tỷ lệ, kênh → làn hiện tại', v.ln);
   ok(v.tong === 120 && v.du2 === '2,5,3,4,1', 'gõ % thì tổng tự cộng (120% → báo phải 100%); ↓ đổi thứ tự nhận phần dư', [v.tong, v.du2]);
   ok(v.kq && v.kq.cu[3].eta && v.kq.moi[3].eta && v.kq.moi[3].eta < v.kq.cu[3].eta && /Xong hết: hiện tại → mới/.test(v.ve) && /Cả nhà máy/.test(v.ve), 'Xem trước: Kho 40% → 70% thì Kho xong sớm hơn (' + (v.kq && v.kq.cu[3].eta) + ' → ' + (v.kq && v.kq.moi[3].eta) + '), bảng từng làn + cả nhà máy', v.kq);

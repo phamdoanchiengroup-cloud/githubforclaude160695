@@ -18,7 +18,7 @@ const tab = (ten, so, kieu) => { const r = [H]; for (let i = 0; i < so; i++) {
   const ngay = 1 + rnd(16), thang = rnd(4) ? 11 : 10, dl = kieu === 'le' && rnd(2) ? '' : (rnd(6) === 0 ? '05/10' : (10 + rnd(18)) + '/' + (rnd(3) ? 12 : 11));
   r.push(['#' + ten.slice(0, 3).replace(/\W/g, 'X') + i + '-' + ('0' + ngay).slice(-2) + '/' + thang, TEN[rnd(TEN.length)], '', sl, thieu, dl, '', qua || '', qua ? Math.floor(qua / 2) : '', '', '', '', '']); }
   return r; };
-const TABS = { DEALER: tab('DEALER', 14), KHO: tab('KHO', 16), 'WEB LẺ ĐƠN THƯỜNG': tab('WEB', 18, 'le'), 'WEB LẺ CUSTOM': tab('CUS', 8, 'le'), OEM: tab('OEM', 12), 'A ĐÔNG': tab('ADO', 6), 'POD-A.BÁCH': tab('POD', 9, 'le') };
+const TABS = { DEALER: tab('DEALER', 14), KHO: tab('KHO', 16), 'WEB LẺ ĐƠN THƯỜNG': tab('WEB', 18, 'le'), 'WEB LẺ CUSTOM': tab('CUS', 8, 'le'), OEM: tab('OEM', 12), 'NỘI ĐỊA': tab('ADO', 6), 'POD-A.BÁCH': tab('POD', 9, 'le') };
 ['GAY NOVA X1 MAU DO', 'NGON RHINO 12.4', 'CHUOI CARBON EVO'].forEach((ten, i) => TABS.KHO.push(['#KHO-DUNG-02/11', ten, '', 60, i === 2 ? 0 : 60, '30/11', '', '', '', '', '', '', '']));   // 17/11: đơn sẽ tạm dừng cả đơn (mã thứ 3 đã xong)
 TABS.OEM.push(['#OEM-HUY-01/11', 'GAY NOVA X1 MAU DO', '', 40, 40, '20/12', '', '', '', '', '', '', '']);   // sẽ hủy
 TABS['ĐẾN HẠN 10 NGÀY'] = [['KÊNH', 'MÃ ĐƠN', 'LOẠI HÀNG CẦN SẢN XUẤT', 'SL ĐẶT', 'CÒN THIẾU', 'HẠN DÙNG', 'CÒN (NGÀY)', 'DEADLINE', 'HẠN MỚI HT ĐƠN CŨ', 'MÃ DÒNG WEB']];

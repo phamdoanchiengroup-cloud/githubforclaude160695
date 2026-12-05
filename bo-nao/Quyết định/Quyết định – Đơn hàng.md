@@ -8,7 +8,7 @@ Phần "Đơn hàng" tách từ [[Quyết định của chủ dự án]] ngày 2
 ## Kênh Kho chỉ theo đơn AIR / SEA (chốt với Bán hàng 05/12/2026)
 - Mọi đơn kênh Kho phục vụ đi air / sea. **Sau khi OAKSEA19 đi xong (08/12): kiểm kho 1 lượt, xóa hết đơn Kho cũ, từ đó chỉ nhận đơn Kho theo từng chuyến AIR / SEA.**
 - Đơn tháng 12 theo "Lệnh sản xuất đơn Kho tháng 12/2026" (tổng hợp 03/12): AIR Amazon 09/12 (80) · AIR Houston 10/12 (156) · AIR Houston 25/12 (226) · OAKSEA20 tàu 18/12 (1.682 = GĐ1 EVO 532 · GĐ2 Z Wave + Cuebots 414 · GĐ3 còn lại 736) – tổng 2.144 sp ≈ 4.366 pcs. Người ký: Giám đốc sản xuất.
-- Chủ dự án muốn sau này tạo PDF "Lệnh sản xuất" theo mẫu này cho mỗi đợt.
+- PDF "Lệnh sản xuất": **làm trên web (cách A, chốt 05/12)** – tab Đơn hàng → ⋯ → Lệnh sản xuất; tiêu đề theo kênh, chọn đơn muốn in. Kênh hiển thị: **bỏ A ĐÔNG, NỘI ĐỊA vào chỗ đó, OEM xuống cuối** (05/12).
 
 ## Công suất tính theo PCS (ban lãnh đạo, 01/12/2026)
 - **Công suất nhà máy 16.000 pcs/tháng** (thay cách tính 8.000 sp/tháng). **1 pc = 1 ngọn hoặc 1 chuôi hoặc 1 tay nối; 1 gậy (chuôi + ngọn) = 2 pcs; 1 COMBOMAX (gậy + nối) = 3 pcs**; phụ kiện (găng, bao, ốc tăng trọng) = 0. Gậy 1 khúc (One Piece 1450) tạm tính 1 pc – chờ chốt. Quy đổi bằng bộ phân loại web `plPhanLoai_` (GAY 2 · GAY1K 1 · NGON / CHUOI / NOI 1 · PK 0) + COMBOMAX 3.
