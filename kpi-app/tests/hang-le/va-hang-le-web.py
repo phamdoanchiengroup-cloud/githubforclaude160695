@@ -20,7 +20,7 @@ _t62("    try{ comTai(); }catch(e){}\n", "    try{ comTai(); }catch(e){}\n    tr
 _k62 = s.rfind('</body>')
 s = s[:_k62] + """<script>
 /* ===== 62. HÀNG LẺ + POD (05/12) – Lâm C160 (In UV), Thắng C477 (Hoàn thiện), Linh C191 (Đóng gói) + chủ sở hữu; giao diện ở mảnh QuyTrinh.html, máy chủ kiểm quyền ở layHangLe / hlQuet ===== */
-function hlCoXem(){ return !!(ME&&(ME.laOwner||ME.hlBp||['C160','C477','C191'].indexOf(String(ME.maNV||'').toUpperCase())>=0)); }   /* 06/12: + người quét thay (máy chủ gửi ME.hlBp) */
+function hlCoXem(){ return !!(ME&&(ME.laOwner||ME.hlBp||ME.vaiTro==='BH'||['C160','C477','C191'].indexOf(String(ME.maNV||'').toUpperCase())>=0)); }   /* 06/12: + người quét thay (máy chủ gửi ME.hlBp) */
 function hlThemTab(a){ a=a||[]; if(!hlCoXem()||a.some(function(t){ return t[0]==='hl'; })) return a; return a.concat([['hl','Hàng lẻ + POD']]); }   /* người quét thay có vai trò không sẵn tab (vd. công nhân) */
 function vHL(){
   if(!hlCoXem()){ $('main').innerHTML='<div class="alert a-wn">Tab này mở cho người phụ trách hàng lẻ.</div>'; return; }
@@ -33,7 +33,7 @@ function vHL(){
 function hlLinkDoc(){
   if(window.__hlLinkXong) return; window.__hlLinkXong=1;
   try{ google.script.url.getLocation(function(loc){ var id=loc&&loc.parameter&&loc.parameter.hl; if(!id) return; id=String(id).toLowerCase();
-    if(!hlCoXem()){ hlXemMo(id); return; }   /* 06/12: người khác quét tem -> chỉ xem thông tin */
+    if(!hlCoXem()||ME.vaiTro==='BH'){ hlXemMo(id); return; }   /* 05/12 tối: Bán hàng quét tem chỉ xem */   /* 06/12: người khác quét tem -> chỉ xem thông tin */
     var chay=function(){ if(!window.HL||!window.hlLinkXuLy) return setTimeout(chay,300); if(HL.d&&HL.d.ds) hlLinkXuLy(id); else { HL.cho=id; } };
     go('hl'); chay(); }); }catch(e){}
 }
@@ -48,7 +48,7 @@ function hlXemMo(id){ call('hlXem',[id],function(r){
   else h+='<div style="font-size:22px;font-weight:800">'+esc(x.ma)+(x.n>1?' · cây '+x.k+'/'+x.n:'')+'</div><div style="font-size:17px;font-weight:700">'+esc(x.sku||x.ten)+'</div>'+(x.sku?'<div style="color:var(--ink3)">'+esc(x.ten)+'</div>':'')+
     (x.custom?'<div style="background:#fff3c4;color:#5a4300;border-radius:6px;padding:6px 8px;margin:6px 0;font-size:15px">✎ '+esc(x.custom)+'</div>':'')+
     '<div style="margin-top:6px"><b>Trạng thái:</b> '+esc(x.tt||'')+(x.lyDo?' ('+esc(x.lyDo)+')':'')+'</div><div><b>Kênh:</b> '+esc(x.kenh||'')+(x.han?' · <b>Hạn:</b> '+esc(x.han.slice(8,10)+'/'+x.han.slice(5,7))+(x.tre?' <b style="color:#e05b4f">(trễ)</b>':''):'')+'</div>';
-  if(r&&r.ls&&r.ls.length) h+='<div style="margin-top:8px;font-size:13px"><b>Lịch sử</b>'+r.ls.map(function(l){ return '<div>'+esc(l.luc.slice(11)+' '+l.luc.slice(8,10)+'/'+l.luc.slice(5,7))+' · '+esc(HL_TTX[l.hd]||l.hd)+(l.bp&&HL_BPX[l.bp]?' '+HL_BPX[l.bp]:'')+(l.ve?' → làm lại '+esc(HL_BPX[l.ve]||l.ve):'')+' · '+esc(l.ai)+(l.gc?' · '+esc(l.gc):'')+'</div>'; }).join('')+'</div>';
+  if(r&&r.ls&&r.ls.length) h+='<div style="margin-top:8px;font-size:13px"><b>Lịch sử</b>'+r.ls.map(function(l){ return '<div>'+esc(l.luc.slice(11)+' '+l.luc.slice(8,10)+'/'+l.luc.slice(5,7))+' · '+esc(HL_TTX[l.hd]||l.hd)+(l.bp&&HL_BPX[l.bp]?' '+HL_BPX[l.bp]:'')+(l.ve?' → làm lại '+esc(HL_BPX[l.ve]||l.ve):'')+(l.ai?' · '+esc(l.ai):'')+(l.gc?' · '+esc(l.gc):'')+'</div>'; }).join('')+'</div>';
   h+='<div style="text-align:right;margin-top:10px"><button class="btn" type="button" onclick="document.getElementById(\\'hlXemN\\').remove()">Đóng</button></div></div>';
   n.innerHTML=h; n.onclick=function(e){ if(e.target===n) n.remove(); }; document.body.appendChild(n); }); }
 </script>

@@ -10,10 +10,14 @@ function hlTai(lai){ if(HL.tai) return; HL.tai=true; if(!HL.d) hlVe();
 function hlNg(s){ if(!s) return ''; var d=new Date(s.slice(0,10)+'T00:00:00'); return ['CN','T2','T3','T4','T5','T6','T7'][d.getDay()]+' '+s.slice(8,10)+'/'+s.slice(5,7); }
 function hlTuoi(luc){ if(!luc) return ''; var h=(Date.now()-new Date(luc.replace(' ','T')+':00').getTime())/3600000; return h<1?'< 1 giờ':h<24?Math.floor(h)+' giờ':Math.floor(h/24)+' ngày'; }
 function hlDs(){ return (HL.d&&HL.d.ds)||[]; }
+/* 05/12 tối: tài khoản Bán hàng – chỉ xem + tra cứu (máy chủ chặn mọi thao tác ghi) */
+function hlChiXem(){ return !!((HL.d&&HL.d.xem)||(window.ME&&ME.vaiTro==='BH')); }
+var HL_TTB={CHO:'Chưa in',UV:'Đã in UV',HT:'Đang hoàn thiện',DG:'Đóng gói đã nhận',GUI:'Đã gửi khách'};
 function hlLoc(){ var q=String(HL.q||'').trim().toUpperCase(), ds=hlDs();
   if(q) return ds.filter(function(x){ return (String(x.ma)+' '+x.sku+' '+x.ten).toUpperCase().indexOf(q)>=0; });
   if(HL.tt==='LAI') return ds.filter(function(x){ return x.lai; });
   if(HL.tt) return ds.filter(function(x){ return !x.lai&&x.st===HL.tt; });
+  if(hlChiXem()) return ds.filter(function(x){ return hlKenhCua(x)===HL.kenh; });   /* Bán hàng: tab kênh = mọi cây của kênh */
   return ds.filter(function(x){ return !x.lai&&x.st==='CHO'&&hlKenhCua(x)===HL.kenh; }); }
 function hlNhom(ds){ var theoDat=!HL.tt&&!HL.q, m={}, out=[];
   ds.forEach(function(x){ var k=theoDat?(x.ngayDat||''):(x.luc?x.luc.slice(0,10):''), g=m[k]; if(!g){ g=m[k]={k:k,ds:[]}; out.push(g); } g.ds.push(x); });
@@ -23,8 +27,9 @@ function hlMau(g){ var hn=(HL.d&&HL.d.hn)||dhHomNay(); if(g.tre) return 'do'; if
 function hlVe(){
   if(typeof tabHienTai!=='undefined'&&tabHienTai!=='hl') return;
   var M=$('main'); if(!M) return;
-  var dau='<div class="dh-dau" style="flex-wrap:wrap"><div style="flex:1 1 240px"><div class="ptitle">Hàng lẻ + POD</div><div class="dh-mota">'+(HL.d&&HL.d.luc?'Sheet đơn đọc lúc '+esc(HL.d.luc)+' · ':'')+'In UV → Hoàn thiện → Đóng gói → Gửi khách</div></div>'+
-    '<div class="hl-nut"><button class="btn pri" type="button" onclick="hlQuetMo()">📷 Quét</button> <button class="btn" type="button" onclick="hlInTem()">🖨 In tem</button> <button class="btn" type="button" onclick="hlBBMo()">📋 Giao nhận theo ngày</button> <button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳</button>'+(HL.d&&HL.d.chu?' <button class="btn" type="button" onclick="hlKiemTra()" title="Kiểm tra quyền ghi Sheet đơn (không sửa gì)">🔎 Kiểm tra quyền ghi Sheet</button> <button class="btn" type="button" onclick="hlThayMo()" title="Ai được quét thay khi người phụ trách nghỉ">👥 Người quét thay</button>':'')+'</div></div>';
+  var xem=hlChiXem();
+  var dau='<div class="dh-dau" style="flex-wrap:wrap"><div style="flex:1 1 240px"><div class="ptitle">Hàng lẻ + POD'+(xem?' <span class="tag" style="font-size:12px;vertical-align:middle">chỉ xem</span>':'')+'</div><div class="dh-mota">'+(HL.d&&HL.d.luc?'Sheet đơn đọc lúc '+esc(HL.d.luc)+' · ':'')+'In UV → Hoàn thiện → Đóng gói → Gửi khách'+(xem?' · bấm vào cây để xem lịch sử':'')+'</div></div>'+
+    (xem?'<div class="hl-nut"><button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳ Tải lại</button></div></div>':'<div class="hl-nut"><button class="btn pri" type="button" onclick="hlQuetMo()">📷 Quét</button> <button class="btn" type="button" onclick="hlInTem()">🖨 In tem</button> <button class="btn" type="button" onclick="hlBBMo()">📋 Giao nhận theo ngày</button> <button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳</button>'+(HL.d&&HL.d.chu?' <button class="btn" type="button" onclick="hlKiemTra()" title="Kiểm tra quyền ghi Sheet đơn (không sửa gì)">🔎 Kiểm tra quyền ghi Sheet</button> <button class="btn" type="button" onclick="hlThayMo()" title="Ai được quét thay khi người phụ trách nghỉ">👥 Người quét thay</button>':'')+'</div></div>');
   if(!HL.d){ M.innerHTML=dau+'<div class="pdesc">Đang tải…</div>'; hlTai(); return; }
   if(HL.d.loi){ M.innerHTML=dau+'<div class="alert a-wn">'+esc(HL.d.loi)+'</div>'; return; }
   var ds=hlDs(), dem=function(f){ return ds.filter(f).length; }, hn=HL.d.hn;
@@ -36,7 +41,8 @@ function hlVe(){
     ((HL.d.chu||HL.d.bp==='DG')?'<button type="button" class="'+(HL.cheDo==='GUI'?'on':'')+'" onclick="HL.cheDo=\'GUI\';hlVe()">Gửi khách</button>':'')+
     '<button type="button" class="'+(HL.cheDo==='HONG'?'on':'')+'" onclick="HL.cheDo=\'HONG\';hlVe()">Hỏng → làm lại</button>'+
     (HL.d.chu&&HL.cheDo==='NHAN'?' <select onchange="HL.bp=this.value" aria-label="Bộ phận nhận">'+['UV','HT','DG'].map(function(b){ return '<option value="'+b+'"'+(HL.bp===b?' selected':'')+'>'+HL_BPT[b]+'</option>'; }).join('')+'</select>':'')+'</div>';
-  var tabs='<div class="dh-tabs hl-tabs" role="tablist">'+HL_KENH.map(function(k){ var n=dem(function(x){return !x.lai&&x.st==='CHO'&&hlKenhCua(x)===k[0]}); return '<button type="button" role="tab" class="dh-tabb'+(!HL.tt&&HL.kenh===k[0]?' on':'')+'" onclick="HL.tt=\'\';HL.kenh=\''+k[0]+'\';HL.q=\'\';hlVe()">'+k[1]+' <i>'+n+'</i></button>'; }).join('')+'</div>'+
+  if(xem) cd='';
+  var tabs='<div class="dh-tabs hl-tabs" role="tablist">'+HL_KENH.map(function(k){ var n=xem?dem(function(x){return hlKenhCua(x)===k[0]}):dem(function(x){return !x.lai&&x.st==='CHO'&&hlKenhCua(x)===k[0]}); return '<button type="button" role="tab" class="dh-tabb'+(!HL.tt&&HL.kenh===k[0]?' on':'')+'" onclick="HL.tt=\'\';HL.kenh=\''+k[0]+'\';HL.q=\'\';hlVe()">'+k[1]+' <i>'+n+'</i></button>'; }).join('')+'</div>'+
     '<div class="dh-tabs hl-tabs" role="tablist">'+HL_TT.map(function(t){ var n=t[0]==='LAI'?dem(function(x){return x.lai}):dem(function(x){return !x.lai&&x.st===t[0]}); return '<button type="button" role="tab" class="dh-tabb'+(HL.tt===t[0]?' on':'')+(t[0]==='LAI'&&n?' hl-dolai':'')+'" onclick="HL.tt=\''+t[0]+'\';HL.q=\'\';hlVe()">'+t[1]+' <i>'+n+'</i></button>'; }).join('')+'</div>';
   var tim='<input class="hl-tim" type="search" placeholder="Tìm mã đơn / SKU…" value="'+esc(HL.q)+'" oninput="HL.q=this.value;clearTimeout(HL.tq);HL.tq=setTimeout(hlVeDs,250)" aria-label="Tìm mã đơn hoặc SKU">';
   M.innerHTML=dau+sum+cd+tabs+tim+'<div id="hlDs"></div>'; hlVeDs(); }
@@ -46,8 +52,13 @@ function hlVeDs(){
   box.innerHTML=nh.map(function(g){ var key=(HL.tt||HL.kenh)+'|'+g.k, mo=HL.mo[key]||HL.q;
     return '<div class="hl-card '+hlMau(g)+'"><button type="button" class="hl-cdau" onclick="HL.mo[\''+esc(key)+'\']=!HL.mo[\''+esc(key)+'\'];hlVeDs()" aria-expanded="'+(!!mo)+'">'+
       '<b>'+(g.k?(theoDat?'Ngày đặt ':'Ngày nhận ')+hlNg(g.k):(theoDat?'Chưa rõ ngày đặt':'Theo số trên Sheet (chưa quét)'))+'</b><span>'+g.ds.length+' cây'+(g.han?' · hạn sớm '+hlNg(g.han):'')+(g.tre?' · <em>'+g.tre+' trễ</em>':'')+(!theoDat&&g.lau?' · lâu nhất '+hlTuoi(g.lau):'')+'</span></button>'+
-      (mo?'<div class="hl-ds">'+g.ds.map(hlDong).join('')+'<div class="hl-tac"><button class="btn sm" type="button" onclick="hlChonHet(\''+esc(key)+'\')">Chọn cả ngày</button> <button class="btn sm pri" type="button" onclick="hlLamChon()">'+hlNhanNut()+' đã chọn</button> <button class="btn sm" type="button" onclick="hlInTem(1)">🖨 In tem đã chọn</button></div></div>':'')+'</div>'; }).join('');
+      (mo&&hlChiXem()?'<div class="hl-ds">'+g.ds.map(hlDongXem).join('')+'</div>':'')+
+      (mo&&!hlChiXem()?'<div class="hl-ds">'+g.ds.map(hlDong).join('')+'<div class="hl-tac"><button class="btn sm" type="button" onclick="hlChonHet(\''+esc(key)+'\')">Chọn cả ngày</button> <button class="btn sm pri" type="button" onclick="hlLamChon()">'+hlNhanNut()+' đã chọn</button> <button class="btn sm" type="button" onclick="hlInTem(1)">🖨 In tem đã chọn</button></div></div>':'')+'</div>'; }).join('');
 }
+function hlDongXem(x){ var tt=x.lai?'Làm lại tại '+(HL_BPT[x.lai]||x.lai):(HL_TTB[x.st]||x.st);
+  return '<button type="button" class="hl-dong'+(x.tre?' tre':'')+'" style="display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#e1e7e6);font:inherit;color:inherit;cursor:pointer" onclick="hlXemMo(\''+esc(x.id)+'\')">'+
+  '<span><b class="hl-ma">'+esc(x.ma||'(không mã)')+(x.n>1?' · cây '+x.k+'/'+x.n:'')+'</b> <span class="hl-sku">'+esc(x.sku||x.ten)+'</span>'+(x.sku?'<br><small>'+esc(x.ten)+'</small>':'')+
+  (x.custom?'<br><span class="hl-cus">✎ '+esc(x.custom)+'</span>':'')+'<br><b style="color:'+(x.lai||x.tre?'#b42a25':x.st==='GUI'?'#17643a':'#0b4f4a')+'">'+esc(tt)+'</b><small>'+(x.luc?' · lúc '+esc(x.luc.slice(11))+' '+esc(x.luc.slice(8,10)+'/'+x.luc.slice(5,7)):'')+' · '+esc(x.kenh||'')+(x.han?' · hạn '+hlNg(x.han):'')+(x.tre?' · <em>trễ</em>':'')+(x.vanDon?' · vận đơn '+esc(x.vanDon):'')+'</small></span></button>'; }
 function hlNhanNut(){ return HL.cheDo==='GUI'?'Gửi khách':HL.cheDo==='HONG'?'Báo hỏng':'Nhận'; }
 function hlDong(x){ return '<label class="hl-dong'+(x.tre?' tre':'')+'"><input type="checkbox" data-id="'+esc(x.id)+'"'+(HL.chon[x.id]?' checked':'')+' onchange="HL.chon[this.dataset.id]=this.checked">'+
   '<span><b class="hl-ma">'+esc(x.ma||'(không mã)')+(x.n>1?' · cây '+x.k+'/'+x.n:'')+'</b> <span class="hl-sku">'+esc(x.sku||x.ten)+'</span>'+(x.sku?'<br><small>'+esc(x.ten)+'</small>':'')+

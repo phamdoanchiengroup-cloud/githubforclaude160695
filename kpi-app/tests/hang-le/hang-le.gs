@@ -8,9 +8,10 @@ var HL_SHEET = 'HangLeTheoDoi', HL_COT = ['Luc', 'Id', 'Tab', 'MaDon', 'Ten', 'S
 var HL_MAU_GUI = '#c6efce', HL_MAU_COT = 40;   // 06/12 (chủ dự án): màu dòng đã gửi khách trên Sheet đơn + tab HT
 var HL_NGUOI = { C160: 'UV', C477: 'HT', C191: 'DG' }, HL_THU = { CHO: 0, UV: 1, HT: 2, DG: 3, GUI: 4 }, HL_TEN = { CHO: 'Chưa in', UV: 'Đã in UV', HT: 'Đang Hoàn thiện', DG: 'Đóng gói đã nhận', GUI: 'Đã gửi khách', LAI: 'Làm lại' };
 function hlLaTab_(t) { t = String(t || '').toUpperCase().trim(); return t === 'WEB LẺ CUSTOM' || t === 'WEB LẺ ĐƠN THƯỜNG' || /^POD/.test(t); }
-function hlQuyen_(token) {
+function hlQuyen_(token, xem) {
   var me = docPhien_(token);
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
+  if (me.vaiTro === 'BH') return xem ? { me: me, bp: '', chu: false, xem: true } : { loi: sach_({ ok: false, msg: 'Tài khoản Bán hàng chỉ xem được tab Hàng lẻ + POD.' }) };   // 05/12 tối: Bán hàng chỉ xem
   var bp = hlBpCua_(me.maNV);
   if (!me.laOwner && !bp) return { loi: sach_({ ok: false, msg: 'Tab Hàng lẻ chỉ mở cho Lâm (In UV), Thắng (Hoàn thiện), Linh (Đóng gói), người quét thay và ban điều hành phụ trách.' }) };
   return { me: me, bp: bp, chu: !!me.laOwner };
@@ -98,9 +99,13 @@ function hlTinh_() {
   ds.forEach(function(x) { x.tre = !!(x.han && x.st !== 'GUI' && x.han < hn); });
   return { ds: ds, luc: d.luc };
 }
+/* 05/12 tối (chủ dự án: 3 bạn bán hàng lẻ làm việc trực tiếp với khách cần nắm tình trạng đơn): tài khoản Bán hàng (BH) CHỈ XEM + tra cứu.
+   Chỉ layHangLe và hlXem đặt __CHO_BH – mọi hàm ghi (hlQuet, hlThayLuu, …) vẫn bị docPhien_ chặn với BH. Bản cho BH bỏ tên người quét và số dòng Sheet. */
 function layHangLe(token) {
-  var q = hlQuyen_(token); if (q.loi) return q.loi;
+  __CHO_BH = true;
+  var q = hlQuyen_(token, true); if (q.loi) return q.loi;
   var t = hlTinh_(), url = '';
+  if (q.xem) return sach_({ ok: true, xem: true, ds: t.ds.map(function(x) { var y = {}; for (var k in x) if (k !== 'nguoi' && k !== 'dong') y[k] = x[k]; return y; }), luc: t.luc, url: '', bp: '', chu: false, ten: q.me.ten || '', hn: homNayVN_() });
   try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
   return sach_({ ok: true, ds: t.ds, luc: t.luc, url: url, bp: q.bp, chu: q.chu, ten: q.me.ten || '', hn: homNayVN_() });
 }
@@ -234,12 +239,14 @@ function hlChuyenHT_(ds, donKeys, me) {
 }
 /* 06/12 (chủ dự án): MỌI tài khoản đăng nhập quét tem đều XEM được thông tin cây (chỉ xem, không ghi) */
 function hlXem(token, ma) {
+  __CHO_BH = true;   // 05/12 tối: Bán hàng xem thông tin cây (chỉ đọc)
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   var m = String(ma || '').match(/(?:hl=)?([0-9a-z]{3,9}-\d{1,3})\s*$/i), id = m ? m[1].toLowerCase() : '';
   if (!id) return sach_({ ok: false, msg: 'Tem không đúng định dạng.' });
   var x = hlTinh_().ds.filter(function(y) { return y.id === id; })[0];
   var ls = doc_(HL_SHEET).filter(function(r) { return String(r.Id) === id; }).map(function(r) { return { luc: hlNgay_(r.Luc), hd: String(r.HanhDong), bp: String(r.BoPhan || ''), ve: String(r.VeCD || ''), ai: String(r.HoTen || r.Nguoi || ''), gc: String(r.GhiChu || '') }; }).slice(-12);
+  if (me.vaiTro === 'BH') ls = ls.map(function(l) { var y = {}; for (var k in l) if (k !== 'ai') y[k] = l[k]; return y; });   // Bán hàng: không cần tên người quét
   if (!x) return sach_({ ok: true, khong: true, ls: ls, msg: 'Cây này không còn trong đơn lẻ đang mở (đã giao xong và chuyển HT, hoặc tem cũ).' });
   return sach_({ ok: true, x: { ma: x.ma, sku: x.sku, ten: x.ten, custom: x.custom, kenh: x.kenh, k: x.k, n: x.n, han: x.han, tre: x.tre, st: x.lai ? 'LAI' : x.st, tt: x.lai ? 'Làm lại tại ' + ({ UV: 'In UV', HT: 'Hoàn thiện', DG: 'Đóng gói' }[x.lai]) : HL_TEN[x.st], lyDo: x.lyDo || '' }, ls: ls });
 }
