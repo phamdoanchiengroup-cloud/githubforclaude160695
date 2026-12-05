@@ -91,6 +91,7 @@ function hlQuetMo(){
   var cu=document.getElementById('hlQ'); if(cu) cu.remove();
   var n=document.createElement('div'); n.id='hlQ'; n.setAttribute('role','dialog'); n.setAttribute('aria-label','Quét tem QR');
   n.innerHTML='<div class="hl-qhop"><div class="hl-qdau"><b>📷 Quét tem · '+esc(hlNhanNut())+(HL.cheDo==='NHAN'&&HL.d?' vào '+esc(HL_BPT[HL.d.chu?HL.bp:HL.d.bp]||''):'')+'</b><button class="btn sm" type="button" onclick="hlQuetDong()" aria-label="Đóng">✕</button></div>'+
+    '<div class="hl-chup"><label class="btn pri" for="hlAnh">📸 Chụp tem</label><input id="hlAnh" type="file" accept="image/*" capture="environment" hidden onchange="hlAnhDoc(this)"><span class="pdesc">Chụp rõ 1 tem, web tự đọc mã (dùng khi khung camera bên dưới không mở được)</span></div><div id="hlAnhF" hidden></div>'+   /* 07/12 (chủ dự án chọn cách A): Apps Script khóa camera trực tiếp -> chụp ảnh tem rồi đọc mã */
     '<div id="hlCam" class="hl-cam"></div><div class="hl-tay"><input id="hlTay" placeholder="Súng quét / gõ mã cây hoặc số cuối mã đơn" autocomplete="off" onkeydown="if(event.key===\'Enter\'){hlTayGui(this.value);this.value=\'\';}"><button class="btn sm" type="button" onclick="hlTayGui($(\'hlTay\').value);$(\'hlTay\').value=\'\'">OK</button></div>'+
     '<div id="hlKq" class="hl-kq" aria-live="polite"></div></div>';
   document.body.appendChild(n); HL.dangQuet=true; setTimeout(function(){ try{ $('hlTay').focus(); }catch(e){} },100); hlCamBat(); }
@@ -102,6 +103,13 @@ function hlCamBat(){
       HL.cam.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},function(t){ if(t===HL.camGan&&Date.now()-HL.camLuc<3000) return; HL.camGan=t; HL.camLuc=Date.now(); try{ navigator.vibrate&&navigator.vibrate(80); }catch(e){} hlQuetMa(t); },function(){})
         .catch(function(e){ box.innerHTML='<div class="note">Trình duyệt chưa cho dùng camera trong web ('+esc(String(e&&e.message||e).slice(0,80))+'). Dùng <b>camera điện thoại / Zalo</b> quét tem (mở link), hoặc <b>súng quét</b> / gõ mã ở ô bên dưới.</div>'; });
     }catch(e){ box.innerHTML='<div class="note">Không mở được camera. Dùng camera điện thoại / Zalo quét tem, hoặc gõ mã ở ô dưới.</div>'; } }); }
+function hlAnhDoc(inp){ var f=inp.files&&inp.files[0]; inp.value=''; if(!f) return; var k=$('hlKq'); if(k) k.innerHTML='<div class="hl-kqo" id="hlAnhCho">Đang đọc mã trong ảnh…</div>'+k.innerHTML;
+  var xong=function(t,loi){ var c=document.getElementById('hlAnhCho'); if(c) c.remove();
+    if(t){ try{ navigator.vibrate&&navigator.vibrate(80); }catch(e){} hlQuetMa(t); }
+    else if(k) k.innerHTML='<div class="hl-kqo sai">Không đọc được mã trong ảnh'+(loi?' ('+esc(String(loi).slice(0,60))+')':'')+'. Chụp gần hơn, đủ sáng, tem nằm giữa khung rồi thử lại – hoặc gõ mã ở ô dưới.</div>'+k.innerHTML; };
+  var thuBD=function(){ if(!window.BarcodeDetector||!window.createImageBitmap) return xong('',''); createImageBitmap(f).then(function(b){ return new BarcodeDetector({formats:['qr_code']}).detect(b); }).then(function(r){ xong(r&&r[0]&&r[0].rawValue||''); }).catch(function(e){ xong('',e&&e.message); }); };
+  napThuVien('https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js','Html5Qrcode',function(){
+    try{ var q=new Html5Qrcode('hlAnhF'); q.scanFile(f,false).then(function(t){ try{ q.clear(); }catch(e){} xong(t); }).catch(function(){ try{ q.clear(); }catch(e){} thuBD(); }); }catch(e){ thuBD(); } }); }
 function hlMaTu(t){ var m=String(t||'').match(/(?:hl=)?([0-9a-z]{3,9}-\d{1,3})\s*$/i); return m?m[1].toLowerCase():''; }
 function hlTayGui(v){ v=String(v||'').trim(); if(!v) return; var id=hlMaTu(v); if(id){ hlQuetMa(id); return; }
   var q=v.toUpperCase(), ds=hlDs().filter(function(x){ return x.st!=='GUI'&&(String(x.ma).toUpperCase().replace(/[^A-Z0-9]/g,'').indexOf(q.replace(/[^A-Z0-9]/g,''))>=0); }).slice(0,8);
@@ -155,6 +163,7 @@ function hlInTem(){   /* 07/12: luôn chỉ in cây đã tích chọn (trước:
   '.hl-dk{display:inline-block;background:#e3f1ff;color:#0b3e75;border-radius:4px;padding:1px 6px;font-size:13px;font-weight:600;margin-top:2px}.hl-dk.qua{background:#fde5e3;color:#8f1f1a}.hl-dk.chua{background:#eef0f2;color:#3f4a53;font-weight:500}'+
   '.hl-cus{display:inline-block;background:#fff3c4;color:#5a4300;border-radius:4px;padding:1px 6px;font-size:13px;margin-top:2px}.hl-cus.big{font-size:15px;display:block;margin:4px 0}.hl-tac{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}'+
   '#hlQ{position:fixed;inset:0;z-index:9500;background:rgba(5,10,14,.75);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:12px}.hl-qhop{background:var(--panel,#fff);border-radius:12px;width:100%;max-width:520px;padding:12px}.hl-qdau{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}'+
+  '.hl-chup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}.hl-chup .btn{min-height:44px;font-size:16px;cursor:pointer}'+
   '.hl-cam{width:100%;min-height:120px;border-radius:8px;overflow:hidden;background:#000;color:#fff}.hl-cam .note{color:var(--ink);background:var(--panel2)}.hl-tay{display:flex;gap:6px;margin:8px 0}.hl-tay input{flex:1;min-width:0;font-size:16px}'+
   '.hl-kq{max-height:45vh;overflow:auto}.hl-kqo{border-radius:8px;padding:8px 10px;margin:6px 0;border:2px solid var(--line)}.hl-kqo.dung{border-color:#1e7f5c}.hl-kqo.canh{border-color:#e08a1e}.hl-kqo.sai{border-color:#c0392b}.hl-kqma{font-size:20px;font-weight:800}.hl-kqsku{font-size:16px;font-weight:700}.hl-kqtt{margin-top:4px;font-weight:600}'+
   '.hl-kqnoi{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9600;background:var(--panel,#fff);border-radius:12px;padding:10px;width:min(480px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.5)}';
