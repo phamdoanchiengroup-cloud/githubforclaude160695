@@ -2925,7 +2925,7 @@ function napTaiKhoan(token) {
       TenDangNhap: x.TenDangNhap, HoTen: x.HoTen, VaiTro: x.VaiTro,
       MaXuong: x.MaXuong, TrangThai: x.TrangThai, MaNV: x.MaNV || '',
       DoiMatKhauLanDau: x.DoiMatKhauLanDau,
-      LanDangNhapCuoi: x.LanDangNhapCuoi ? String(x.LanDangNhapCuoi).slice(0, 19).replace('T', ' ') : ''
+      LanDangNhapCuoi: x.LanDangNhapCuoi ? (x.LanDangNhapCuoi instanceof Date ? Utilities.formatDate(x.LanDangNhapCuoi, TZ_VN, 'yyyy-MM-dd HH:mm:ss') : String(x.LanDangNhapCuoi).slice(0, 19).replace('T', ' ')) : ''
     };
   }));
 }
@@ -7777,7 +7777,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '05/12/2026 21:59';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 22:21';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
