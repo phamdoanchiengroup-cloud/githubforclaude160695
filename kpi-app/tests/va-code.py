@@ -1393,6 +1393,7 @@ exec(io.open(os.path.join(os.path.dirname(__file__), 'hang-le', 'va-hang-le.py')
 exec(io.open(os.path.join(os.path.dirname(__file__), 'sl-dong-goi', 'va-sldg.py'), encoding='utf-8').read())   # 06/12: sổ sản lượng Đóng gói (pcs)
 exec(io.open(os.path.join(os.path.dirname(__file__), 'ban-giao', 'va-ban-giao.py'), encoding='utf-8').read())   # 06/12: bàn giao xưởng
 exec(io.open(os.path.join(os.path.dirname(__file__), 'ngay-vn', 'va-ngay-vn.py'), encoding='utf-8').read())   # 07/12: ngày đăng nhập cuối theo giờ VN
+exec(io.open(os.path.join(os.path.dirname(__file__), 'chan-nv', 'va-chan-nv.py'), encoding='utf-8').read())   # 07/12: chặn tab C077 + Đơn hàng chỉ xem
 exec(io.open(os.path.join(os.path.dirname(__file__), 'doi-chu', 'doi_chu.py'), encoding='utf-8').read())   # 01/12: chữ hiển thị không dùng "Chủ sở hữu"
 s = doi_chu(s)
 io.open(RA, 'w', encoding='utf-8').write(s)

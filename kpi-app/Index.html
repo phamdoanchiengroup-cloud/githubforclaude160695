@@ -2056,7 +2056,10 @@ var BOTBAR={
   BH:['bh'],
   HR:['dash','ns','dd','com']
 };
-function dsTabHienCo(){
+var CHAN_NV_WEB={C077:['nk','khvt','bgx','dx','ns']};   /* 07/12 (chủ dự án): Phó GĐ Lê Công Hiếu không dùng 5 mục này */
+function chanTabWeb(k){var c=CHAN_NV_WEB[String((ME&&ME.maNV)||'').trim().toUpperCase()];return !!(c&&c.indexOf(k)>=0);}
+function dsTabHienCo(){ return dsTabHienCo0().filter(function(t){return !chanTabWeb(t[0]);}); }
+function dsTabHienCo0(){
   var tabChiOwner={pq:1, ptdm:1, log:1, kpiql:1, qt:1, tk:1};   /* 14/11: Đơn hàng mở cho ban điều hành + TP/PP */   // qt: Quy trình sản xuất (31/10), dh: Đơn hàng (01/11), tk: Thống kê (07/11) – chỉ chủ sở hữu
   return hlThemTab(TABS[ME.vaiTro]).filter(function(t){ if(t[0]==='hl') return hlCoXem(); if(t[0]==='sldg') return sldgCoXem(); return ME.laOwner || !tabChiOwner[t[0]] || (t[0]==='qt'&&ME.vaiTro==='TP') || (t[0]==='tk'&&tkCoXem()); });   // 03/11: TP/PP xem Quy trình xưởng mình
 }
@@ -2925,6 +2928,7 @@ function capNhatChamDX(){
   });
 }
 function go(k,btn){
+  if(chanTabWeb(k)) k='homnay';   // 07/12: tab bị chặn theo mã NV
   // Nếu gọi không kèm nút (vd từ banner), tự tìm nút nav tương ứng
   Array.prototype.forEach.call(document.querySelectorAll('#nav button,#botbar button'),function(b){
     b.classList.toggle('on', b.getAttribute('data-k')===k);
@@ -9917,7 +9921,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '05/12/2026 22:43';
+var KPI_BAN = '05/12/2026 22:49';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -11254,7 +11258,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='4dd7e447eb', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='3f39cc511e', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;

@@ -797,6 +797,7 @@ function docAnToan_(name) {
 
 /* ===== NHẬT KÝ SẢN XUẤT ===== */
 function chotCa(token, rows, boQuaTrung) {
+  var __chan = chanTab_(token, 'nk'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   if (me.vaiTro !== 'TP' && me.vaiTro !== 'ADMIN') return sach_({ ok: false, msg: 'Không có quyền nhập nhật ký.' });
@@ -1076,6 +1077,7 @@ function duyetNhomNguoi(token, maDongList, gioDung, lyDo, suaList) {
 
 /* Từ chối nhiều dòng (cả người trong một ngày) */
 function tuChoiNhieu(token, maDongList) {
+  var __chan = chanTab_(token, 'nk'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -1410,6 +1412,7 @@ function luuKCS(token, o) {
 
 /* ===== NHÂN SỰ ===== */
 function luuNhanSu(token, o) {
+  var __chan = chanTab_(token, 'ns'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -1553,6 +1556,7 @@ function ganCongDoanChoNhieu(token, maCD, maNVList, khongGoBot) {
 
 /* Lấy hồ sơ chi tiết một nhân viên: thông tin, nhật ký, lỗi, KPI theo tháng */
 function hoSoNhanVien(token, maNV) {
+  var __chan = chanTab_(token, 'ns', maNV); if (__chan) return __chan;   // 07/12: chặn theo mã NV (hồ sơ mình vẫn xem)
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   // Hồ sơ có SĐT, địa chỉ, CCCD: chỉ ban điều hành, nhân sự, trưởng/phó phòng (trong xưởng) xem được.
@@ -1595,6 +1599,7 @@ function hoSoNhanVien(token, maNV) {
 
 /* Cập nhật thông tin nhân viên */
 function suaNhanSu(token, o) {
+  var __chan = chanTab_(token, 'ns'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -1798,6 +1803,7 @@ function congNhanGuiSuaHoSo(token, o) {
 /* TP/ADMIN duyệt hoặc từ chối yêu cầu sửa hồ sơ.
    dongY = true: ghi 4 trường vào NhanSu. false: chỉ đánh dấu từ chối. */
 function duyetSuaHoSo(token, maYC, dongY) {
+  var __chan = chanTab_(token, 'ns'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -1838,6 +1844,7 @@ function duyetSuaHoSo(token, maYC, dongY) {
 
 /* Duyệt TẤT CẢ yêu cầu sửa hồ sơ đang chờ (ADMIN: toàn nhà máy; TP: xưởng mình) */
 function duyetTatCaSuaHoSo(token) {
+  var __chan = chanTab_(token, 'ns'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -2690,6 +2697,7 @@ function guiDeXuat(token, o) {
 }
 
 function duyetDeXuat(token, maDX, dongY, ghiChu) {
+  var __chan = chanTab_(token, 'dx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -2727,6 +2735,7 @@ function duyetDeXuat(token, maDX, dongY, ghiChu) {
 
 /* Duyệt TẤT CẢ đề xuất đang "Chờ duyệt" trong một lần gọi. Chỉ ADMIN. */
 function duyetTatCaDeXuat(token) {
+  var __chan = chanTab_(token, 'dx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -2765,6 +2774,7 @@ function duyetTatCaDeXuat(token) {
 
 /* ===== ĐỊNH MỨC & CÔNG ĐOẠN ===== */
 function luuDinhMuc(token, o) {
+  var __chan = chanTab_(token, 'dx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -2815,6 +2825,7 @@ function luuCongDoan(token, o) {
 
 /* Sửa công đoạn đã có: tên + định mức (chỉ ADMIN) */
 function suaCongDoan(token, maCD, tenMoi, dinhMucMoi, dvtMoi) {
+  var __chan = chanTab_(token, 'dx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -4552,6 +4563,7 @@ function taoSheetThongBao_() {
 
 /* Ban điều hành từ chối một dòng ĐÃ CHỐT. lyDo có thể rỗng. */
 function banDieuHanhTuChoi(token, maDong, lyDo) {
+  var __chan = chanTab_(token, 'nk'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -4599,6 +4611,7 @@ function banDieuHanhTuChoi(token, maDong, lyDo) {
 /* Ban điều hành từ chối HÀNG LOẠT nhiều dòng đã chốt. Không cần lý do.
    Trả về số dòng từ chối được. Gửi thông báo gộp cho từng TP theo xưởng. */
 function banDieuHanhTuChoiNhieu(token, maDongList) {
+  var __chan = chanTab_(token, 'nk'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -4946,6 +4959,7 @@ function phanTichDinhMucCu_(token, kieu, giaTri) {   // bản trước 21/10 –
    LƯU Ý: sửa định mức sẽ tính lại KPI của các tháng CHƯA CHỐT (theo hiện trạng).
    ============================================================ */
 function banDieuHanhSuaDinhMuc(token, maCD, dinhMucMoi, lyDo) {
+  var __chan = chanTab_(token, 'dx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok:false, hetHan:true, msg:'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -4995,6 +5009,7 @@ function banDieuHanhSuaDinhMuc(token, maCD, dinhMucMoi, lyDo) {
    dsList: [{ maCD, dinhMucMoi }, ...]. Cập nhật nhiều công đoạn trong một lượt, trả tổng kết.
    Chỉ ADMIN. Bỏ qua (không tính lỗi) các dòng trùng định mức cũ hoặc giá trị không hợp lệ. */
 function banDieuHanhSuaDinhMucNhieu(token, dsList, lyDo) {
+  var __chan = chanTab_(token, 'dx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok:false, hetHan:true, msg:'Phiên đăng nhập đã hết hạn.' });
   khoa_();
@@ -6980,6 +6995,7 @@ function nhapNhanSuNgoaiSX_() {
 /* Web: danh sách bộ phận ngoài sản xuất – chỉ chủ sở hữu */
 var NS_NGOAI_THU = ['Ban điều hành', 'Kinh doanh', 'Marketing', 'Kho', 'Bếp + tạp vụ', 'Xưởng May'];
 function layNhanSuNgoaiSX(token) {
+  var __chan = chanTab_(token, 'ns'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ tài khoản Ban điều hành xem được.' });
@@ -7018,6 +7034,7 @@ function nsThamNien_(v) {   // số tháng tròn từ ngày vào làm tới hôm
    "KPI - Nhân sự ngoài sản xuất (hồ sơ)" (file là bản gốc: thêm / sửa / ghi "Nghỉ việc" ở file rồi bấm). Chỉ chủ sở hữu.
    Không tạo tài khoản, không vào KPI / điểm danh / cơm trưa. */
 function capNhatNgoaiSXTuFile(token) {
+  var __chan = chanTab_(token, 'ns'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   if (!me.laOwner) return sach_({ ok: false, msg: 'Chỉ tài khoản Ban điều hành được cập nhật.' });
@@ -7725,6 +7742,7 @@ function luuHoSoThieu(token, o) {
 
 /* Ban điều hành / nhân sự (cả nhà máy), trưởng / phó phòng (xưởng mình): ai còn thiếu hồ sơ */
 function thongKeHoSoThieu(token) {
+  var __chan = chanTab_(token, 'ns'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var me = docPhien_(token);
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
   var toanBo = xemCaNhaMay_(me) || me.vaiTro === 'HR';
@@ -7777,7 +7795,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '05/12/2026 22:43';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 22:49';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -9107,6 +9125,7 @@ function dhQuyenDon_(token) {
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
   if (me.vaiTro !== 'ADMIN' && me.vaiTro !== 'TP') return { loi: sach_({ ok: false, msg: 'Tab Đơn hàng mở cho ban điều hành và trưởng / phó phòng.' }) };
   var bp = dhBoPhanCua_(me);
+  if (dhChiXem_(me)) return { me: me, bp: '', xemTatCa: true, sua: [], thay: false, note: false, chiXem: true };   // 07/12: C077 chỉ xem
   return { me: me, bp: bp, xemTatCa: true, sua: me.laOwner ? ['*'] : (bp ? [bp] : []), thay: !!me.laOwner, note: dhCoNote_(me) };
 }
 function dhXoaCacheDon_() {
@@ -9324,6 +9343,7 @@ function dhDocGN_(sh, dong, meta, cotTD) {   // đọc 1 dòng: SL + hẹn từn
 }
 function luuDonGiaoNhan(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   p = p || {};
   var tab = String(p.tab || ''), dong = Number(p.dong) || 0;
   if (!tab || dong < 2) return sach_({ ok: false, msg: 'Thiếu vị trí dòng đơn – mở lại tab Đơn hàng rồi thử lại.' });
@@ -9507,6 +9527,7 @@ function dhBTPSheet_() {
 }
 function luuBTPDon(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   if ((q.sua || []).indexOf('*') < 0) return sach_({ ok: false, msg: 'Chỉ chủ dự án được cấu hình bán thành phẩm cho mã sản phẩm.' });
   p = p || {};
   var ten = String(p.ten || '').trim();
@@ -10577,6 +10598,7 @@ function tkTinh_(thang, lamMoi) {
    Lưu ý: nội dung cột này cũng được dùng khi phân loại sản phẩm (vd "CHỈ ĐẶT NỐI"). */
 var DH_NOTE_NV = { C019: 1, C056: 1, C067: 1, C077: 1 };   // 15/11 tối: 4 tài khoản (Giám đốc, 2 Phó GĐ SX C056 + C077, chị Kim Loan) sửa Note + deadline
 function dhCoNote_(me) {
+  if (dhChiXem_(me)) return false;   // 07/12
   if (!me) return false;
   if (me.laOwner) return true;
   var ma = String(me.maNV || '').trim().toUpperCase();
@@ -10586,6 +10608,7 @@ function dhCoNote_(me) {
 }
 function luuGhiChuDon(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   if (!q.note) return sach_({ ok: false, msg: 'Chỉ C019, C056, C077, C067 được ghi Note cho mã hàng.' });
   p = p || {};
   var tab = String(p.tab || ''), dong = Number(p.dong) || 0;
@@ -10655,10 +10678,11 @@ function dhP2Gan_(o, vSL, vHen, nam) {
    Chữ "ưu tiên" gõ thẳng trong Sheet đơn vẫn được tính như cũ. */
 var DH_UU_NV = ['C019', 'C056', 'C077', 'C067'];   // C019 Giám đốc · C056 Phó GĐ SX (chủ dự án) · C077 Phó GĐ SX · C067 Đinh Kim Loan
 var DH_UU_SHEET = 'DonUuTien', DH_UU_COT = ['Khoa', 'NguoiGan', 'MaNV', 'ThoiDiem'];
-function dhCoUu_(me) { if (!me || DH_UU_NV.indexOf(String(me.maNV || '').trim().toUpperCase()) < 0) return false; var ma = String(me.maNV).trim().toUpperCase(); return doc_('TaiKhoan').filter(function(t) { return String(t.MaNV || '').trim().toUpperCase() === ma && String(t.TrangThai).trim() === 'Đang dùng'; }).length === 1; }   // 16/11 rà soát: mã NV gắn đúng 1 tài khoản đang dùng (như dhCoNote_)
+function dhCoUu_(me) { if (!me || dhChiXem_(me) || DH_UU_NV.indexOf(String(me.maNV || '').trim().toUpperCase()) < 0) return false; var ma = String(me.maNV).trim().toUpperCase(); return doc_('TaiKhoan').filter(function(t) { return String(t.MaNV || '').trim().toUpperCase() === ma && String(t.TrangThai).trim() === 'Đang dùng'; }).length === 1; }   // 16/11 rà soát: mã NV gắn đúng 1 tài khoản đang dùng (như dhCoNote_)
 function dhUuWebDoc_() { var m = {}; docAnToan_(DH_UU_SHEET).forEach(function(r) { var k = String(r.Khoa || '').replace(/^'/, ''); if (k) m[k] = { ai: String(r.NguoiGan || ''), luc: String(r.ThoiDiem || '') }; }); return m; }
 function luuUuTienDon(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   if (!dhCoUu_(q.me)) return sach_({ ok: false, msg: 'Chỉ Giám đốc, Phó GĐ sản xuất và chị Kim Loan được gắn ưu tiên.' });
   p = p || {}; var ma = String(p.maDon || '').trim().slice(0, 80), tab = String(p.tab || '').trim().slice(0, 60);
   if (!ma || !tab || ma === '(không mã)') return sach_({ ok: false, msg: 'Đơn không có mã – không gắn ưu tiên được.' });
@@ -10820,6 +10844,7 @@ function dhCaiTab10b_() {   // 17/11 tối: trigger sửa của file riêng tab 
 /* Web: 4 tài khoản bấm "Làm mới ngay" */
 function lamMoiTab10(token) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   if (!dhCoUu_(q.me)) return sach_({ ok: false, msg: 'Chỉ Giám đốc, 2 Phó GĐ sản xuất và chị Kim Loan làm mới được tab này.' });
   var l; try { l = dh10Khoa_(); } catch (e) { return sach_({ ok: false, msg: 'Đang có người ghi Sheet – thử lại sau vài giây.' }); }
   try { var r = dhTab10Tao_(); try { dhCaiTab10_(); } catch (e2) {} ghiLog_(q.me, 'Làm mới tab ĐẾN HẠN 10 NGÀY', r.n + ' dòng', '', ''); return sach_({ ok: true, msg: 'Đã làm mới tab "ĐẾN HẠN 10 NGÀY" (file "' + DH10_FILE + '"): ' + r.n + ' dòng' + (r.dongBo && r.dongBo.chep ? ' (trước đó đã chép ' + r.dongBo.chep + ' ô về tab kênh)' : '') + '.', tab10: dhTab10TT_() }); }
@@ -10834,6 +10859,7 @@ function lamMoiTab10(token) {
    Ô đang là CÔNG THỨC thì bỏ qua (báo lại), ô khác vẫn ghi. Kiểm số web đang thấy để phát hiện người khác vừa sửa. */
 function luuCotPhuDon(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   p = p || {};
   var tab = String(p.tab || ''), dong = Number(p.dong) || 0, toan = (q.sua || []).indexOf('*') >= 0, actor = String(p.bp || q.bp || '').toUpperCase();
   if (!tab || dong < 2) return sach_({ ok: false, msg: 'Thiếu vị trí dòng đơn – mở lại tab Đơn hàng rồi thử lại.' });
@@ -10897,6 +10923,7 @@ function luuCotPhuDon(token, p) {
    Một khóa, mở Sheet một lần; ô là CÔNG THỨC thì bỏ qua (báo lại); số web đang thấy khác Sheet -> hỏi ghi đè (xungDot). */
 function luuBangDon(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   p = p || {};
   var toan = (q.sua || []).indexOf('*') >= 0, uu = dhCoUu_(q.me), coSL = toan || uu, coDG = toan || uu || q.bp === 'DG';
   var ds = Array.isArray(p.ds) ? p.ds.slice(0, 300) : [];
@@ -10969,6 +10996,7 @@ function dhHanRiengDoc_() { var m = {}; docAnToan_(DH_HR_SHEET).forEach(function
 function dhGanHanRieng_(ds) { var m = dhHanRiengDoc_(); if (!Object.keys(m).length) return; (ds || []).forEach(function(o) { if (!(o.thieu > 0) || o.phu) return; var h = m[dhHrKhoa_(o.maDon, o.tab, o.ten)] || (o.tab === 'ĐƠN ƯU TIÊN' ? m[dhHrKhoa_(o.maDon, 'KHO', o.ten)] : null); if (h) o.hanRieng = h; }); }
 function luuHanRieng(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   if (!dhCoUu_(q.me) && !q.me.laOwner) return sach_({ ok: false, msg: 'Chỉ Ban điều hành (Giám đốc, Phó GĐ sản xuất, chị Kim Loan) được đặt hạn riêng.' });
   p = p || {}; var ma = String(p.maDon || '').trim().slice(0, 80), tab = String(p.tab || '').trim().slice(0, 60), ten = String(p.ten || '').trim().slice(0, 200);
   var han = String(p.han || '').trim(), ly = String(p.ly || '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 200);
@@ -11145,6 +11173,7 @@ function dhhLenh_(p) { var l = String(p && p.lenh || ''); return /^[A-Za-z0-9_-]
 /* p = { loai: 'HUY' | 'BOT' | 'HUY_DON' | 'DUNG' | 'DUNG_DON' (17/11 tạm dừng mã / cả đơn), tab, dong, ten, maDon, slMoi (BOT), hen (DUNG, tùy chọn), lyDo, lenh } */
 function huyBotDon(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   if (!dhCoHuy_(q.me)) return sach_({ ok: false, msg: 'Chỉ Giám đốc (C019), Phó GĐ sản xuất (C056) và chị Kim Loan (C067) được hủy / bớt mã.' });
   p = p || {};
   var loai = String(p.loai || ''); if (['HUY', 'BOT', 'HUY_DON', 'DUNG', 'DUNG_DON'].indexOf(loai) < 0) return sach_({ ok: false, msg: 'Thao tác không hợp lệ.' });
@@ -11224,6 +11253,7 @@ function huyBotDon(token, p) {
    Trả màu cũ chỉ khi dòng còn đúng tên + vẫn đang xám như lúc hủy; ai đã đổi màu dòng thì giữ màu họ đổi, báo lại. */
 function hoanTacHuyDon(token, p) {
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
+  if (q.chiXem) return sach_({ ok: false, msg: 'Tài khoản của bạn chỉ được xem tab Đơn hàng, không sửa.' });   // 07/12
   if (!dhCoHuy_(q.me)) return sach_({ ok: false, msg: 'Chỉ Giám đốc (C019), Phó GĐ sản xuất (C056) và chị Kim Loan (C067) được hoàn tác.' });
   p = p || {};
   var ly = dhhLy_(p.lyDo); if (ly.loi) return sach_({ ok: false, msg: ly.loi });
@@ -15242,6 +15272,7 @@ function xuatTocDoSheet(token) {
    Số đơn tính ở trình duyệt từ cùng dữ liệu tab Đơn hàng (layDonHangXuong + layDonHoanThien). Máy chủ chỉ cấp thêm 5 mục chính
    (chuôi · ngọn · ren · phíp · tip) của bản cấu hình ĐÃ DUYỆT (hiệu lực) mỗi dòng gậy – không kèm số đo (tài liệu mật vẫn chỉ 4 mã NV). */
 function layMucDongGay(token) {
+  var __chan = chanTab_(token, 'khvt'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var q = dhQuyenDon_(token); if (q.loi) return q.loi;
   var muc = {}, ds = [];
   try { ds = ss_().getSheetByName(CG_SHEET) ? doc_(CG_SHEET) : []; } catch (e) { ds = []; }
@@ -15690,6 +15721,7 @@ function bgxPhieu_(rows) {   // gộp dòng -> phiếu
   return ds.sort(function(a, b) { return a.luc < b.luc ? 1 : -1; });
 }
 function layBGX(token, tu, den) {
+  var __chan = chanTab_(token, 'bgx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var q = bgxQuyen_(token); if (q.loi) return q.loi;
   var hn = homNayVN_(); den = /^\d{4}-\d{2}-\d{2}$/.test(String(den || '')) ? String(den) : hn; tu = /^\d{4}-\d{2}-\d{2}$/.test(String(tu || '')) ? String(tu) : congNgay_(den, -6);
   var rows = bgxDoc_().filter(function(r) { return !q.x || r.TuXuong === q.x || r.DenXuong === q.x; });
@@ -15698,6 +15730,7 @@ function layBGX(token, tu, den) {
 }
 /* p = {loai, ngay, tu, den, kenh, gc, ds: [{ma, ten, sl, don, gc}]} */
 function taoBGX(token, p) {
+  var __chan = chanTab_(token, 'bgx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var q = bgxQuyen_(token); if (q.loi) return q.loi; p = p || {};
   var hn = homNayVN_(), loai = String(p.loai || 'GIAO').toUpperCase(), ngay = String(p.ngay || hn), tu = String(p.tu || q.x || ''), den = loai === 'HONG' ? 'PHE' : String(p.den || ''), kenh = String(p.kenh || '');
   var xs = bgxXuong_().map(function(x) { return x.ma; }), loi = function(m) { return sach_({ ok: false, msg: m }); };
@@ -15731,6 +15764,7 @@ function taoBGX(token, p) {
 }
 /* Bên nhận: kq = {ok: true|false, nhan: {dòng: số thực nhận}, gc}. Từ chối thì không ghi số nhận. Người lập (hoặc ban điều hành) hủy phiếu còn chờ: kq = {huy: true} */
 function nhanBGX(token, id, kq) {
+  var __chan = chanTab_(token, 'bgx'); if (__chan) return __chan;   // 07/12: chặn theo mã NV
   var q = bgxQuyen_(token); if (q.loi) return q.loi; kq = kq || {};
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
@@ -15753,3 +15787,18 @@ function nhanBGX(token, id, kq) {
   } finally { lock.releaseLock(); }
   return layBGX(token, kq.xemTu, kq.xemDen);
 }
+
+/* ===== CHẶN TAB THEO MÃ NHÂN VIÊN (07/12, chủ dự án) =====
+   C077 (Phó GĐ Lê Công Hiếu): không dùng Nhật ký, Kế hoạch vật tư, Bàn giao xưởng, Duyệt định mức, Nhân sự;
+   tab Đơn hàng chỉ xem (không sửa, không ghi Note, không gắn ưu tiên / hạn riêng).
+   Web ẩn tab theo CHAN_NV_WEB (Index.html); máy chủ chặn ở từng hàm qua chanTab_(). */
+var CHAN_NV = { C077: { tab: ['nk', 'khvt', 'bgx', 'dx', 'ns'], dhChiXem: true } };
+function chanNVCua_(me) { return me ? CHAN_NV[String(me.maNV || '').trim().toUpperCase()] || null : null; }
+function chanTab_(token, tab, maXem) {
+  var me = null; try { me = docPhien_(token); } catch (e) { me = null; }
+  var c = chanNVCua_(me);
+  if (!c || c.tab.indexOf(tab) < 0) return null;
+  if (maXem !== undefined && String(maXem) === String(me.maNV)) return null;   // hồ sơ của chính mình vẫn xem được
+  return sach_({ ok: false, msg: 'Tài khoản của bạn không được dùng mục này.' });
+}
+function dhChiXem_(me) { var c = chanNVCua_(me); return !!(c && c.dhChiXem); }
