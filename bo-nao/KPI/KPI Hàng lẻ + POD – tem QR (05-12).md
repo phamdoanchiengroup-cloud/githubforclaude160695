@@ -12,6 +12,11 @@ Liên quan: [[KPI Đơn hàng giao nhận theo bộ phận (14-11)]] · [[Quyế
 - Quét: 📷 camera trong web (html5-qrcode 2.3.8 cdnjs) – **có thể bị Google chặn camera trong khung web → thử trên điện thoại thật**; dự phòng: camera điện thoại / Zalo mở link tem; súng quét / gõ mã hoặc số cuối mã đơn. Tem: qrcode-generator 1.4.4, A4 3 cột, 36 mm; gậy 2 khúc 2 tem (GẬY + CHUÔI), ngọn / chuôi / nối / gậy 1 khúc lẻ 1 tem; tem có mã đơn, SKU, custom, kênh, hạn, k/n.
 - Kiểm thử `tests/hang-le-web.js` 18/18 (QR_LIB = thư mục thư viện tải sẵn khi không mạng).
 
+## 06/12 – bổ sung
+- Dòng gửi đủ → tô xanh trên Sheet đơn; mã đơn gửi đủ mọi cây → tự chuyển sang tab HT-<năm> (chép theo tên cột, cột 0 = mã đơn, tô xanh) rồi xóa khỏi tab kênh (chủ dự án: "đổi màu dòng để Kim Loan dễ thấy và chuyển sang HT-2026"). Không chuyển nếu đơn có dòng tạm dừng / dòng Sheet vừa đổi tên (báo để Kim Loan chuyển tay).
+- Người không có tab quét tem (link) → `hlXem` xem thông tin (chỉ xem).
+- Hướng dẫn gửi các thành viên: `kpi-app/thong-bao/Huong-dan-quy-trinh-hang-le-POD-tem-QR.pdf`.
+
 ## Chờ / để sau
 - Thử camera trong web trên điện thoại thật (Android Chrome / iPhone Safari).
 - Mở cho ban điều hành khi chủ dự án thấy ổn. Báo cáo tỷ lệ hỏng theo công đoạn, nhắc 8h / 15h – giai đoạn 2.

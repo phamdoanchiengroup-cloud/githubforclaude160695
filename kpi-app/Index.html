@@ -8993,7 +8993,7 @@ function chiXemDon(){
 </script>
 <script>
 /* ===== 19. PHẦN GIAO DIỆN TẢI SAU (12/10) – SoDo.html, HoatAnh.html: chỉ tải khi cần, nhớ lại theo phiên bản ===== */
-var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "8e4cb6eff6", "CauHinhGay": "a56ca2c673d4eba1", "DonBan": "a3eda6664b52e43a"};
+var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "bb45e5c339", "CauHinhGay": "a56ca2c673d4eba1", "DonBan": "a3eda6664b52e43a"};
 var __manh={da:{},cho:{}};
 function ganManh_(nd){
   var js=[], ngoai=String(nd).replace(/<script>([\s\S]*?)<\/script>/g,function(_,x){js.push(x);return ''});
@@ -9915,7 +9915,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '05/12/2026 21:01';
+var KPI_BAN = '05/12/2026 21:15';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -11252,7 +11252,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='882da9a42b', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='e85090d52d', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;
@@ -12504,11 +12504,26 @@ function vHL(){
 }
 /* Mở web bằng link trên tem QR: ?hl=<mã cây> */
 function hlLinkDoc(){
-  if(window.__hlLinkXong||!hlCoXem()) return; window.__hlLinkXong=1;
-  try{ google.script.url.getLocation(function(loc){ var id=loc&&loc.parameter&&loc.parameter.hl; if(!id) return;
-    var chay=function(){ if(!window.HL||!window.hlLinkXuLy) return setTimeout(chay,300); if(HL.d&&HL.d.ds) hlLinkXuLy(String(id).toLowerCase()); else { HL.cho=String(id).toLowerCase(); } };
+  if(window.__hlLinkXong) return; window.__hlLinkXong=1;
+  try{ google.script.url.getLocation(function(loc){ var id=loc&&loc.parameter&&loc.parameter.hl; if(!id) return; id=String(id).toLowerCase();
+    if(!hlCoXem()){ hlXemMo(id); return; }   /* 06/12: người khác quét tem -> chỉ xem thông tin */
+    var chay=function(){ if(!window.HL||!window.hlLinkXuLy) return setTimeout(chay,300); if(HL.d&&HL.d.ds) hlLinkXuLy(id); else { HL.cho=id; } };
     go('hl'); chay(); }); }catch(e){}
 }
+/* 06/12 (chủ dự án): mọi tài khoản quét tem QR đều xem được thông tin cây (chỉ xem) */
+var HL_TTX={NHAN:'Nhận',GUI:'Gửi khách',HONG:'Báo hỏng',SUA:'Sửa trạng thái',CHUYEN_HT:'Chuyển tab HT'}, HL_BPX={UV:'In UV',HT:'Hoàn thiện',DG:'Đóng gói'};
+function hlXemMo(id){ call('hlXem',[id],function(r){
+  var cu=document.getElementById('hlXemN'); if(cu) cu.remove(); var n=document.createElement('div'); n.id='hlXemN'; n.setAttribute('role','dialog'); n.setAttribute('aria-label','Thông tin cây hàng lẻ');
+  n.style.cssText='position:fixed;inset:0;z-index:9600;background:rgba(5,10,14,.7);display:flex;align-items:flex-start;justify-content:center;padding:60px 12px;overflow:auto';
+  var x=r&&r.x, h='<div class="card" style="max-width:480px;width:100%;margin:0">';
+  if(!r||!r.ok) h+='<div class="alert a-wn">'+esc((r&&r.msg)||'Không đọc được tem.')+'</div>';
+  else if(!x) h+='<div class="alert a-wn">'+esc(r.msg)+'</div>';
+  else h+='<div style="font-size:22px;font-weight:800">'+esc(x.ma)+(x.n>1?' · cây '+x.k+'/'+x.n:'')+'</div><div style="font-size:17px;font-weight:700">'+esc(x.sku||x.ten)+'</div>'+(x.sku?'<div style="color:var(--ink3)">'+esc(x.ten)+'</div>':'')+
+    (x.custom?'<div style="background:#fff3c4;color:#5a4300;border-radius:6px;padding:6px 8px;margin:6px 0;font-size:15px">✎ '+esc(x.custom)+'</div>':'')+
+    '<div style="margin-top:6px"><b>Trạng thái:</b> '+esc(x.tt||'')+(x.lyDo?' ('+esc(x.lyDo)+')':'')+'</div><div><b>Kênh:</b> '+esc(x.kenh||'')+(x.han?' · <b>Hạn:</b> '+esc(x.han.slice(8,10)+'/'+x.han.slice(5,7))+(x.tre?' <b style="color:#e05b4f">(trễ)</b>':''):'')+'</div>';
+  if(r&&r.ls&&r.ls.length) h+='<div style="margin-top:8px;font-size:13px"><b>Lịch sử</b>'+r.ls.map(function(l){ return '<div>'+esc(l.luc.slice(11)+' '+l.luc.slice(8,10)+'/'+l.luc.slice(5,7))+' · '+esc(HL_TTX[l.hd]||l.hd)+(l.bp&&HL_BPX[l.bp]?' '+HL_BPX[l.bp]:'')+(l.ve?' → làm lại '+esc(HL_BPX[l.ve]||l.ve):'')+' · '+esc(l.ai)+(l.gc?' · '+esc(l.gc):'')+'</div>'; }).join('')+'</div>';
+  h+='<div style="text-align:right;margin-top:10px"><button class="btn" type="button" onclick="document.getElementById(\'hlXemN\').remove()">Đóng</button></div></div>';
+  n.innerHTML=h; n.onclick=function(e){ if(e.target===n) n.remove(); }; document.body.appendChild(n); }); }
 </script>
 </body>
 </html>

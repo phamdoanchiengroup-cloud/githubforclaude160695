@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '05/12/2026 21:01';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 21:14';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -15177,6 +15177,7 @@ function layMucDongGay(token) {
    Web tự ghi ngược số lũy kế vào cột UV / Hoàn thiện / Đóng gói / Hàng đi của dòng đơn trong Sheet đơn (chỉ tăng, không ghi đè ô công thức).
    Quyền (chủ dự án chốt 05/12): chỉ 3 người trên + chủ sở hữu. */
 var HL_SHEET = 'HangLeTheoDoi', HL_COT = ['Luc', 'Id', 'Tab', 'MaDon', 'Ten', 'Sku', 'Cay', 'HanhDong', 'BoPhan', 'VeCD', 'Nguoi', 'HoTen', 'GhiChu', 'VanDon'];
+var HL_MAU_GUI = '#c6efce', HL_MAU_COT = 40;   // 06/12 (chủ dự án): màu dòng đã gửi khách trên Sheet đơn + tab HT
 var HL_NGUOI = { C160: 'UV', C477: 'HT', C191: 'DG' }, HL_THU = { CHO: 0, UV: 1, HT: 2, DG: 3, GUI: 4 }, HL_TEN = { CHO: 'Chưa in', UV: 'Đã in UV', HT: 'Đang Hoàn thiện', DG: 'Đóng gói đã nhận', GUI: 'Đã gửi khách', LAI: 'Làm lại' };
 function hlLaTab_(t) { t = String(t || '').toUpperCase().trim(); return t === 'WEB LẺ CUSTOM' || t === 'WEB LẺ ĐƠN THƯỜNG' || /^POD/.test(t); }
 function hlQuyen_(token) {
@@ -15266,9 +15267,10 @@ function hlQuet(token, ids, cheDo, opt) {
     kq.push(hlKq_(x, true, canh));
   });
   if (ghi.length) themNhieu_(HL_SHEET, ghi);
-  var sheet = '';
+  var sheet = '', chuyen = [];
   try { sheet = hlGhiSheet_(t.ds, dongDoi); } catch (e) { sheet = 'Chưa ghi được Sheet đơn: ' + String(e && e.message || e).slice(0, 150); }
-  return sach_({ ok: true, kq: kq, n: ghi.length, sheet: sheet, luc: luc });
+  if (cheDo === 'GUI') { try { chuyen = hlChuyenHT_(t.ds, kq.filter(function(k) { return k.ok; }).map(function(k) { var x = map[k.id]; return x.tab + '|' + x.ma; }), q.me); } catch (e2) { sheet += (sheet ? ' · ' : '') + 'Chưa chuyển được sang tab HT: ' + String(e2 && e2.message || e2).slice(0, 150); } }
+  return sach_({ ok: true, kq: kq, n: ghi.length, sheet: sheet, chuyen: chuyen, luc: luc });
 }
 function hlKq_(x, ok, msg, trung) { return { id: x.id, ok: ok, trung: !!trung, msg: msg || '', ma: x.ma, sku: x.sku, ten: x.ten, custom: x.custom, k: x.k, n: x.n, st: x.st, lai: x.lai || '', ten2: HL_TEN[x.lai ? 'LAI' : x.st], kenh: x.kenh, han: x.han || '', tre: !!x.tre }; }
 /* Ghi ngược số lũy kế vào Sheet đơn cho các dòng vừa đổi: UV / HT / DG = số cây đã tới công đoạn đó trở đi; Hàng đi = số cây đã gửi. Chỉ tăng. */
@@ -15288,7 +15290,63 @@ function hlGhiSheet_(ds, dongDoi) {
       var cu = dhSo_(o.getValue()) || 0, moi = den(p[0]);
       if (moi > cu) { o.setValue(moi); so++; }
     });
+    if (cay.length && cay.every(function(x) { return x.st === 'GUI'; })) { try { sh.getRange(dong, 1, 1, Math.min(sh.getLastColumn(), HL_MAU_COT)).setBackground(HL_MAU_GUI); } catch (eM) {} }   // 06/12: dòng đã gửi đủ -> tô xanh cho Kim Loan dễ thấy
   });
   if (so) { try { dhXoaCacheDon_(); } catch (e) {} }
   return loi.length ? 'Sheet đơn: ' + loi.join('; ') : '';
+}
+
+/* 06/12 (chủ dự án): đơn lẻ đã GỬI KHÁCH ĐỦ mọi cây (mọi dòng của mã đơn trong tab, không dòng tạm dừng) -> chép cả đơn sang tab HT-<năm> (theo tên cột, tô xanh) rồi xóa khỏi tab kênh
+   – đúng cách Kim Loan vẫn làm tay (DH_TAB_HT). Ghi nhật ký HanhDong = CHUYEN_HT. */
+function hlTabHT_(ss) {
+  var nam = Utilities.formatDate(new Date(), TZ_VN, 'yyyy'), ds = ss.getSheets().filter(function(sh) { return DH_TAB_HT.test(String(sh.getName()).trim()); });
+  return ds.filter(function(sh) { return String(sh.getName()).indexOf(nam) >= 0; })[0] || ds.sort(function(a, b) { return a.getName() < b.getName() ? 1 : -1; })[0] || null;
+}
+function hlChuyenHT_(ds, donKeys, me) {
+  donKeys = donKeys.filter(function(k, i, a) { return k && a.indexOf(k) === i; }); if (!donKeys.length) return [];
+  var d = dhDocDon_(false), ss = SpreadsheetApp.openById(DH_SHEET_ID), ht = hlTabHT_(ss), out = [], xoa = {}, nk = [];
+  if (!ht) return ['Không thấy tab HT-<năm> trong Sheet đơn – chưa chuyển.'];
+  var htMeta = dhMetaTab_(ht, ht.getName()); if (!htMeta) return ['Không đọc được tiêu đề tab ' + ht.getName() + '.'];
+  var htCot = Math.max(1, ht.getLastColumn()), htHdr = ht.getRange(htMeta.hdr, 1, 1, htCot).getValues()[0].map(function(x) { return plChuan_(String(x == null ? '' : x)); });
+  var cayCua = {}; ds.forEach(function(x) { var k = x.tab + '|' + x.dong; (cayCua[k] = cayCua[k] || []).push(x); });
+  donKeys.forEach(function(dk) {
+    var tab = dk.split('|')[0], ma = dk.slice(tab.length + 1);
+    var dong = (d.don || []).filter(function(o) { return o.tab === tab && (o.maDon || '') === ma && o.sl > 0; });
+    if (!dong.length || dong.some(function(o) { return o.dung; })) return;
+    var du = dong.every(function(o) { var c = cayCua[o.tab + '|' + o.dong] || []; return c.length >= Math.max(1, Math.round(o.sl)) && c.every(function(x) { return x.st === 'GUI'; }); });
+    if (!du) return;
+    var src = dhTabGhi_(ss, tab); if (!src) return;
+    var m = dhMetaTab_(src, tab); if (!m) return;
+    var sCot = Math.max(1, src.getLastColumn()), sHdr = src.getRange(m.hdr, 1, 1, sCot).getValues()[0].map(function(x) { return plChuan_(String(x == null ? '' : x)); });
+    var map = htHdr.map(function(h, i) { if (i === 0) return 0; if (!h) return -1; var j = sHdr.indexOf(h); return j; });
+    var rows = [], sai = false;
+    dong.slice().sort(function(a, b) { return a.dong - b.dong; }).forEach(function(o, i) {
+      var v = src.getRange(o.dong, 1, 1, sCot).getValues()[0];
+      if (plChuan_(String(v[m.ten] || '')) !== plChuan_(o.ten)) { sai = true; return; }
+      var r = map.map(function(j) { return j >= 0 ? v[j] : ''; });
+      if (i === 0 && !String(r[0] || '').trim()) r[0] = ma;
+      rows.push(r);
+    });
+    if (sai || !rows.length) { out.push(ma + ': dòng trong Sheet vừa đổi – chưa chuyển, để Kim Loan chuyển tay.'); return; }
+    var r0 = ht.getLastRow() + 1;
+    ht.getRange(r0, 1, rows.length, htCot).setValues(rows);
+    try { ht.getRange(r0, 1, rows.length, Math.min(htCot, HL_MAU_COT)).setBackground(HL_MAU_GUI); } catch (eM) {}
+    dong.forEach(function(o) { (xoa[tab] = xoa[tab] || []).push(o.dong); });
+    nk.push({ Luc: Utilities.formatDate(new Date(), TZ_VN, 'yyyy-MM-dd HH:mm'), Id: '', Tab: tab, MaDon: ma, Ten: dong.length + ' dòng', HanhDong: 'CHUYEN_HT', BoPhan: ht.getName(), Nguoi: me.tk || '', HoTen: me.ten || '' });
+    out.push(ma + ' → ' + ht.getName());
+  });
+  Object.keys(xoa).forEach(function(tab) { var src = dhTabGhi_(ss, tab); xoa[tab].sort(function(a, b) { return b - a; }).forEach(function(r) { src.deleteRow(r); }); });
+  if (nk.length) { themNhieu_(HL_SHEET, nk); try { dhXoaCacheDon_(); } catch (e) {} }
+  return out;
+}
+/* 06/12 (chủ dự án): MỌI tài khoản đăng nhập quét tem đều XEM được thông tin cây (chỉ xem, không ghi) */
+function hlXem(token, ma) {
+  var me = docPhien_(token);
+  if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' });
+  var m = String(ma || '').match(/(?:hl=)?([0-9a-z]{3,9}-\d{1,3})\s*$/i), id = m ? m[1].toLowerCase() : '';
+  if (!id) return sach_({ ok: false, msg: 'Tem không đúng định dạng.' });
+  var x = hlTinh_().ds.filter(function(y) { return y.id === id; })[0];
+  var ls = doc_(HL_SHEET).filter(function(r) { return String(r.Id) === id; }).map(function(r) { return { luc: hlNgay_(r.Luc), hd: String(r.HanhDong), bp: String(r.BoPhan || ''), ve: String(r.VeCD || ''), ai: String(r.HoTen || r.Nguoi || ''), gc: String(r.GhiChu || '') }; }).slice(-12);
+  if (!x) return sach_({ ok: true, khong: true, ls: ls, msg: 'Cây này không còn trong đơn lẻ đang mở (đã giao xong và chuyển HT, hoặc tem cũ).' });
+  return sach_({ ok: true, x: { ma: x.ma, sku: x.sku, ten: x.ten, custom: x.custom, kenh: x.kenh, k: x.k, n: x.n, han: x.han, tre: x.tre, st: x.lai ? 'LAI' : x.st, tt: x.lai ? 'Làm lại tại ' + ({ UV: 'In UV', HT: 'Hoàn thiện', DG: 'Đóng gói' }[x.lai]) : HL_TEN[x.st], lyDo: x.lyDo || '' }, ls: ls });
 }

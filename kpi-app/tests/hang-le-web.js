@@ -60,6 +60,22 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   ok(s.a && s.a.st === 'GUI' && s.b && s.b.lai === 'HT', 'tải lại: trạng thái lấy đúng từ nhật ký HangLeTheoDoi', s);
   s = await l.evaluate(id => { const nk = __MAY_CHU.doc_('HangLeTheoDoi'); return nk.filter(r => r.Id === id).map(r => r.HanhDong + ':' + r.BoPhan).join(','); }, ids[0]);
   ok(s === 'NHAN:DG,GUI:', 'nhật ký ghi từng lần quét (bản xem thử: mỗi trang có máy chủ giả lập riêng)', s);
+  // 06/12: gửi khách đủ cả đơn -> tô xanh + chuyển sang tab HT-<năm>, xóa khỏi tab kênh
+  const don1 = await l.evaluate(() => { const dem = {}; HL.d.ds.forEach(x => { const k = x.tab + '|' + x.ma; dem[k] = (dem[k] || 0) + 1; }); const dd = __MAY_CHU.dhDocDon_(false).don; const x = HL.d.ds.find(x => x.ma && x.st !== 'GUI' && !x.lai && dem[x.tab + '|' + x.ma] === 1 && dd.filter(o => o.tab === x.tab && o.maDon === x.ma && o.sl > 0).length === 1 && !dd.some(o => o.tab === x.tab && o.maDon === x.ma && o.dung)); return x && { id: x.id, ma: x.ma, tab: x.tab }; }).catch(() => null);
+  if (don1) {
+    const ht0 = await l.evaluate(() => { const sh = __MAY_CHU.ss_().getSheets().find(s => /^HT[\s\-_.]*\d{4}$/i.test(String(s.getName()).trim())); return sh ? sh.getLastRow() : -1; });
+    await l.evaluate(i => { window.prompt = () => ''; HL.cheDo = 'NHAN'; HL.chon = {}; HL.chon[i] = true; hlLamChon(); }, don1.id);
+    await l.waitForFunction(i => HL.d.ds.find(x => x.id === i).st === 'DG', don1.id, { timeout: 30000 });
+    const r = await l.evaluate(i => new Promise(res => call('hlQuet', [[i], 'GUI', { vanDon: '' }], res)), don1.id);
+    const ht1 = await l.evaluate(() => { const sh = __MAY_CHU.ss_().getSheets().find(s => /^HT[\s\-_.]*\d{4}$/i.test(String(s.getName()).trim())); return sh ? sh.getLastRow() : -1; });
+    const con = await l.evaluate(d => { const sh = __MAY_CHU.ss_().getSheetByName(d.tab); return sh.getDataRange().getValues().some(r => String(r[0]).trim() === d.ma); }, don1);
+    ok(ht0 > 0 && (r.chuyen || []).length === 1 && ht1 > ht0 && !con, 'gửi khách đủ đơn → chuyển sang tab HT-<năm>, xóa khỏi tab kênh', { ht0, ht1, chuyen: r.chuyen, sheet: r.sheet, con });
+  } else ok(false, 'không tìm được đơn 1 cây để thử chuyển HT');
+  // người khác quét tem -> xem thông tin
+  const cn = await vao('c068');
+  await cn.evaluate(i => hlXemMo(i), ids[1]); await cn.waitForSelector('#hlXemN .card', { timeout: 30000 });
+  s = await cn.evaluate(() => document.querySelector('#hlXemN').textContent);
+  ok(!(await cn.evaluate(() => hlCoXem())) && /Trạng thái/.test(s) && s.length > 30, 'công nhân (không có tab) quét tem → xem được mã đơn, SKU, custom, trạng thái', s.slice(0, 200));
   // in tem
   await p.evaluate(ids => { HL.chon = {}; ids.forEach(i => HL.chon[i] = true); window.print = () => {}; hlInTem(1); }, [ids[1]]);
   await p.waitForFunction(() => window.__hlTem, null, { timeout: 20000 }).catch(() => {});

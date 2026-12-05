@@ -4511,7 +4511,8 @@ function hlGui(ids,o,cb){ call('hlQuet',[ids,HL.cheDo,o],function(r){
     if(!r||!r.ok){ toast((r&&r.msg)||'Không ghi được'); return; }
     (r.kq||[]).forEach(function(k){ var x=hlDs().filter(function(y){ return y.id===k.id; })[0]; if(x&&k.ok){ x.st=k.st; x.lai=k.lai||undefined; x.luc=r.luc; x.nguoi=(ME&&ME.ten)||''; x.doan=0; } });
     var okN=(r.kq||[]).filter(function(k){return k.ok}).length, sai=(r.kq||[]).filter(function(k){return !k.ok});
-    toast('Đã ghi '+okN+' cây'+(sai.length?' · '+sai.length+' bỏ qua ('+sai[0].msg+')':'')+(r.sheet?' · '+r.sheet:''),okN>0);
+    toast('Đã ghi '+okN+' cây'+(sai.length?' · '+sai.length+' bỏ qua ('+sai[0].msg+')':'')+(r.sheet?' · '+r.sheet:'')+((r.chuyen||[]).length?' · Chuyển tab HT: '+r.chuyen.join('; '):''),okN>0);
+    if((r.chuyen||[]).length) setTimeout(function(){ HL.d=null; hlTai(true); },1200);   /* đơn đã chuyển HT: tải lại số dòng mới */
     if(cb) cb(r); hlVe(); hlQuetKq(r); }); }
 /* ---------- QUÉT ---------- */
 function hlQuetMo(){
