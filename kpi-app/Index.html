@@ -9917,7 +9917,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '05/12/2026 22:00';
+var KPI_BAN = '05/12/2026 22:08';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -11254,7 +11254,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='d6a7acf151', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='707ce69bef', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;
@@ -12618,6 +12618,34 @@ function vBGX(){
   taiManh('QuyTrinh',function(ok,msg){ if(tabHienTai!=='bgx')return; if(ok&&window.__qtDaNap){ bgxTai(); return; }
     $('main').innerHTML='<div class="ptitle">Bàn giao xưởng</div><div class="alert a-bd">'+esc(msg||'Không tải được.')+' <button class="btn sm" type="button" onclick="vBGX()">Thử lại</button></div>'; });
 }
+</script>
+<style>
+/* 65. Ô ngày luôn hiện dd/mm/yyyy (07/12) */
+html.dd-on input.dd-vn{position:relative}
+html.dd-on input.dd-vn::-webkit-datetime-edit{color:transparent}
+html.dd-on input.dd-vn::-webkit-datetime-edit-fields-wrapper{color:transparent}
+html.dd-on input.dd-vn::-webkit-datetime-edit-day-field:focus,html.dd-on input.dd-vn::-webkit-datetime-edit-month-field:focus,html.dd-on input.dd-vn::-webkit-datetime-edit-year-field:focus{background:transparent;color:transparent}
+html.dd-on input.dd-vn::before{content:attr(data-dd);position:absolute;left:var(--dd-pl,12px);top:50%;transform:translateY(-50%);color:var(--dd-mau,inherit);pointer-events:none;white-space:nowrap}
+html.dd-on input.dd-vn.dd-rong::before{opacity:.55}
+</style>
+<script>
+/* ===== 65. Ô NGÀY dd/mm/yyyy (07/12) ===== */
+(function(){
+  var ua=navigator.userAgent||''; if(!/Chrome\/|CriOS|Edg\//.test(ua)||/iPhone|iPad|iPod/.test(ua)) return;   /* Chromium máy tính + Android */
+  document.documentElement.classList.add('dd-on');
+  function vn(v){ return /^\d{4}-\d{2}-\d{2}$/.test(v)?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(0,4):''; }
+  function ve(el){ var t=vn(el.value); el.setAttribute('data-dd',t||'dd/mm/yyyy'); el.classList.toggle('dd-rong',!t); }
+  function nang(el){ if(el.__dd) { ve(el); return; } el.__dd=1; el.classList.add('dd-vn');
+    try{ var cs=getComputedStyle(el); el.style.setProperty('--dd-pl',(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.borderLeftWidth)||0)+'px'); el.style.setProperty('--dd-mau',cs.color); }catch(e){}
+    el.addEventListener('input',function(){ ve(el); }); el.addEventListener('change',function(){ ve(el); }); ve(el); }
+  window.ddNang=function(goc){ var a=(goc||document).querySelectorAll('input[type=date]'); for(var i=0;i<a.length;i++) nang(a[i]); };
+  /* gán .value / .valueAsDate bằng mã -> cập nhật chữ */
+  ['value','valueAsDate','valueAsNumber'].forEach(function(k){ var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,k); if(!d||!d.set) return;
+    Object.defineProperty(HTMLInputElement.prototype,k,{configurable:true,enumerable:d.enumerable,get:d.get,set:function(v){ d.set.call(this,v); if(this.__dd) ve(this); }}); });
+  var hen=0; function quet(){ hen=0; ddNang(); }
+  try{ new MutationObserver(function(){ if(!hen){ hen=1; (window.requestAnimationFrame||setTimeout)(quet); } }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',quet); else quet();
+})();
 </script>
 </body>
 </html>

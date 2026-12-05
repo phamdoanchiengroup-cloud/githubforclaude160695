@@ -39,3 +39,6 @@ Phần "Giao diện" tách từ [[Quyết định của chủ dự án]] ngày 2
 
 ## Tiện ích TP / PP / chủ sở hữu (chốt 29/11)
 - Chủ dự án chọn làm **cả 14 tiện ích** Claude đề xuất (tìm nhanh, ghim, giao ca, khen tại chỗ không cộng điểm, chuỗi ngày đạt theo XƯỞNG không theo người, TV họp đầu ca, gửi Zalo bằng ảnh, xem như TP chỉ xem, email báo việc mặc định tắt…). – [[KPI Tiện ích TP, PP và chủ sở hữu (29-11)]]
+
+## 07/12 – định dạng ngày
+- Mọi ngày trên web hiện **dd/mm/yyyy** (kể cả ô chọn ngày của trình duyệt – mục 65). Ô ngày mới thêm sau này tự theo, không cần làm gì thêm.
