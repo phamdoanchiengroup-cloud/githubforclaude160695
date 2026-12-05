@@ -642,6 +642,7 @@ function napDuLieuLoi_(token, phan) {
   if (!me) return sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn. Đăng nhập lại.' });
   if (me.phaiDoiMK) return sach_({ ok: false, phaiDoiMK: true, me: me, msg: 'Cần đổi mật khẩu lần đầu trước khi dùng hệ thống.' });
   me.banMay = KPI_BAN_MAY;
+  try { me.hlBp = hlBpCua_(me.maNV); } catch (eHL) { me.hlBp = ''; }   // 06/12: hàng lẻ – bộ phận quét (người chính / người quét thay)
   try { me.dbDuyet = dhCoHuy_(me) ? 1 : 0; } catch (eDB) { me.dbDuyet = 0; }   // 16/11 khuya: duyệt đơn Bán hàng
   if (me.laOwner) { try { tt4CaiLich_(); } catch (e) {} try { ldCaiLich_(); } catch (e) {} try { dmtsCaiLich_(); } catch (e) {} }   // + lịch tính sẵn định mức mỗi giờ (29/11)   // + lịch dọn dẹp hằng tháng   // 08/11 đợt 4: tự cài lịch giữ nóng đăng nhập
   try { me.hoSoThieu = hsVaiTroPhai_(me.vaiTroGoc || me.vaiTro) ? hoSoThieu_(hsCuaToi_(me)) : []; } catch (e) { me.hoSoThieu = []; }   // hồ sơ bắt buộc (22/10) – mọi nhánh, kể cả bếp / nhóm báo cơm
@@ -6748,6 +6749,7 @@ function layManhGiaoDien(token, ten) {
   if (!Object.prototype.hasOwnProperty.call(MANH_GD, ten)) return sach_({ ok: false, msg: 'Không có phần giao diện này.' });
   var vt = MANH_GD[ten];
   if (ten === 'CauHinhGay') { if (!cgQuyenCua_(me)) return sach_({ ok: false, msg: 'Tài khoản không xem được phần này.' }); vt = null; }
+  if (ten === 'QuyTrinh' && hlBpCua_(me.maNV)) vt = null;   // 06/12: người quét thay hàng lẻ (có thể là công nhân) cần giao diện quét
   if (vt && vt.indexOf(me.vaiTro) < 0 && vt.indexOf(me.vaiTroGoc) < 0) return sach_({ ok: false, msg: 'Tài khoản không xem được phần này.' });
   // Đọc nội dung thô (không kiểm tra cú pháp HTML – bản 3D rất dài, kiểm tra có thể báo lỗi dù file có thật); không được mới thử cách cũ
   var loi = '';
@@ -7775,7 +7777,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '05/12/2026 21:28';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 21:53';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -15183,9 +15185,53 @@ function hlLaTab_(t) { t = String(t || '').toUpperCase().trim(); return t === 'W
 function hlQuyen_(token) {
   var me = docPhien_(token);
   if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
-  var ma = String(me.maNV || '').trim().toUpperCase(), bp = HL_NGUOI[ma] || '';
-  if (!me.laOwner && !bp) return { loi: sach_({ ok: false, msg: 'Tab Hàng lẻ chỉ mở cho Lâm (In UV), Thắng (Hoàn thiện), Linh (Đóng gói) và ban điều hành phụ trách.' }) };
+  var bp = hlBpCua_(me.maNV);
+  if (!me.laOwner && !bp) return { loi: sach_({ ok: false, msg: 'Tab Hàng lẻ chỉ mở cho Lâm (In UV), Thắng (Hoàn thiện), Linh (Đóng gói), người quét thay và ban điều hành phụ trách.' }) };
   return { me: me, bp: bp, chu: !!me.laOwner };
+}
+/* 06/12 (chủ dự án): NGƯỜI QUÉT THAY khi Lâm / Thắng / Linh nghỉ. Mặc định 3 trưởng phòng: TP In UV C083, TP Hoàn thiện C043, TP Đóng gói C069 (Tuyết Anh).
+   Ban điều hành thêm / bớt mã NV trên web (ô "👥 Người quét thay") – lưu Script Properties HL_THAY = {MaNV: 'UV'|'HT'|'DG'}. Nhật ký quét luôn ghi đúng tên người quét thật. */
+var HL_THAY_MD = { C083: 'UV', C043: 'HT', C069: 'DG' };
+function hlThayDs_() {
+  var v = null; try { v = PropertiesService.getScriptProperties().getProperty('HL_THAY'); } catch (e) {}
+  if (v === null || v === undefined || v === '') { var o = {}; Object.keys(HL_THAY_MD).forEach(function(k) { o[k] = HL_THAY_MD[k]; }); return o; }
+  try { var x = JSON.parse(v); return (x && typeof x === 'object') ? x : {}; } catch (e2) { return {}; }
+}
+function hlBpCua_(ma) {
+  ma = String(ma || '').trim().toUpperCase(); if (!ma) return '';
+  if (HL_NGUOI[ma]) return HL_NGUOI[ma];
+  var t = hlThayDs_()[ma]; return (t === 'UV' || t === 'HT' || t === 'DG') ? t : '';
+}
+function hlThayKq_() {
+  var ten = {}, tk = {};
+  try { doc_('NhanSu').forEach(function(r) { ten[String(r.MaNV || '').trim().toUpperCase()] = String(r.HoTen || ''); }); } catch (e) {}
+  try { doc_('TaiKhoan').forEach(function(r) { var m = String(r.MaNV || '').trim().toUpperCase(); if (m && String(r.TrangThai).trim() === 'Đang dùng') tk[m] = String(r.TenDangNhap || ''); }); } catch (e) {}
+  var ds = [], t = hlThayDs_();
+  Object.keys(HL_NGUOI).forEach(function(m) { ds.push({ ma: m, bp: HL_NGUOI[m], ten: ten[m] || '', tk: tk[m] || '', chinh: 1 }); });
+  Object.keys(t).forEach(function(m) { if (!HL_NGUOI[m]) ds.push({ ma: m, bp: t[m], ten: ten[m] || '', tk: tk[m] || '', chinh: 0 }); });
+  return sach_({ ok: true, ds: ds });
+}
+function hlThayLay(token) {
+  var q = hlQuyen_(token); if (q.loi) return q.loi;
+  if (!q.chu) return sach_({ ok: false, msg: 'Chỉ ban điều hành xem / sửa danh sách người quét thay.' });
+  return hlThayKq_();
+}
+/* bp = 'UV' | 'HT' | 'DG' để thêm / đổi; bp rỗng để bỏ */
+function hlThayLuu(token, ma, bp) {
+  var q = hlQuyen_(token); if (q.loi) return q.loi;
+  if (!q.chu) return sach_({ ok: false, msg: 'Chỉ ban điều hành sửa danh sách người quét thay.' });
+  ma = String(ma || '').trim().toUpperCase(); bp = String(bp || '').trim().toUpperCase();
+  if (!/^[A-Z]{1,4}\d{1,6}$/.test(ma)) return sach_({ ok: false, msg: 'Mã nhân viên không hợp lệ (vd. C083).' });
+  if (HL_NGUOI[ma]) return sach_({ ok: false, msg: ma + ' là người phụ trách chính, không cần thêm.' });
+  if (bp && !/^(UV|HT|DG)$/.test(bp)) return sach_({ ok: false, msg: 'Bộ phận phải là In UV / Hoàn thiện / Đóng gói.' });
+  if (bp && !doc_('NhanSu').some(function(r) { return String(r.MaNV || '').trim().toUpperCase() === ma; })) return sach_({ ok: false, msg: 'Không thấy mã ' + ma + ' trong danh sách nhân sự.' });
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var t = hlThayDs_(); if (bp) t[ma] = bp; else delete t[ma];
+    PropertiesService.getScriptProperties().setProperty('HL_THAY', JSON.stringify(t));
+  } finally { lock.releaseLock(); }
+  try { them_('NhatKyThaoTac', { ThoiDiem: new Date(), TenDangNhap: q.me.tk, HoTen: q.me.ten || '', HanhDong: 'Hàng lẻ: người quét thay', ChiTiet: ma, GiaTriCu: '', GiaTriMoi: bp || '(bỏ)' }); } catch (e) {}
+  return hlThayKq_();
 }
 function hlBam_(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(36); }
 function hlId_(o, k) { return hlBam_(String(o.tab).toUpperCase().trim() + '|' + String(o.maDon || '').trim() + '|' + String(o.ten || '').trim()) + '-' + k; }
@@ -15290,7 +15336,7 @@ function hlGhiSheet_(ds, dongDoi) {
       var cu = dhSo_(o.getValue()) || 0, moi = den(p[0]);
       if (moi > cu) { o.setValue(moi); so++; }
     });
-    if (cay.length && cay.every(function(x) { return x.st === 'GUI'; })) { try { sh.getRange(dong, 1, 1, Math.min(sh.getLastColumn(), HL_MAU_COT)).setBackground(HL_MAU_GUI); } catch (eM) {} }   // 06/12: dòng đã gửi đủ -> tô xanh cho Kim Loan dễ thấy
+    if (cay.length && cay.every(function(x) { return x.st === 'GUI'; })) hlTo_(sh, dong, 1);   // 06/12: dòng đã gửi đủ -> tô xanh cho Kim Loan dễ thấy
   });
   if (so) { try { dhXoaCacheDon_(); } catch (e) {} }
   return loi.length ? 'Sheet đơn: ' + loi.join('; ') : '';
@@ -15302,13 +15348,32 @@ function hlTabHT_(ss) {
   var nam = Utilities.formatDate(new Date(), TZ_VN, 'yyyy'), ds = ss.getSheets().filter(function(sh) { return DH_TAB_HT.test(String(sh.getName()).trim()); });
   return ds.filter(function(sh) { return String(sh.getName()).indexOf(nam) >= 0; })[0] || ds.sort(function(a, b) { return a.getName() < b.getName() ? 1 : -1; })[0] || null;
 }
+/* 06/12 (kết quả 🔎 trên Sheet thật: WEB LẺ ĐƠN THƯỜNG khóa J:J, POD-A.BÁCH khóa A:H – tài khoản chạy web không sửa được):
+   vùng khóa mà tài khoản chạy web KHÔNG sửa được -> [{a1, c1, c2}] (cả trang: c1 = 1, c2 = 9999) */
+function hlChuCot_(n) { var t = ''; while (n > 0) { var m = (n - 1) % 26; t = String.fromCharCode(65 + m) + t; n = Math.floor((n - 1) / 26); } return t; }
+function hlKhoa_(sh) {
+  var out = [];
+  try {
+    sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function(p) { if (!p.canEdit()) out.push({ a1: 'cả trang', c1: 1, c2: 9999 }); });
+    sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(function(p) { if (p.canEdit()) return; var r = p.getRange(); out.push({ a1: r.getA1Notation(), c1: r.getColumn(), c2: r.getColumn() + r.getNumColumns() - 1 }); });
+  } catch (e) {}
+  return out;
+}
+/* Tô xanh dòng đã gửi; vướng vùng khóa thì tô phần cột sau vùng khóa cuối cùng */
+function hlTo_(sh, dong, n) {
+  var het = Math.min(Math.max(1, sh.getLastColumn()), HL_MAU_COT);
+  try { sh.getRange(dong, 1, n, het).setBackground(HL_MAU_GUI); return; } catch (e) {}
+  var tu = 1; hlKhoa_(sh).forEach(function(k) { if (k.c2 + 1 > tu) tu = k.c2 + 1; });
+  if (tu <= het) { try { sh.getRange(dong, tu, n, het - tu + 1).setBackground(HL_MAU_GUI); } catch (e2) {} }
+}
 function hlChuyenHT_(ds, donKeys, me) {
   donKeys = donKeys.filter(function(k, i, a) { return k && a.indexOf(k) === i; }); if (!donKeys.length) return [];
   var d = dhDocDon_(false), ss = SpreadsheetApp.openById(DH_SHEET_ID), ht = hlTabHT_(ss), out = [], xoa = {}, nk = [];
   if (!ht) return ['Không thấy tab HT-<năm> trong Sheet đơn – chưa chuyển.'];
+  var khHT = hlKhoa_(ht); if (khHT.length) return ['Tab ' + ht.getName() + ' đang khóa vùng ' + khHT.map(function(k) { return k.a1; }).join(', ') + ' – chưa chuyển (dòng đã tô xanh để chuyển tay).'];
   var htMeta = dhMetaTab_(ht, ht.getName()); if (!htMeta) return ['Không đọc được tiêu đề tab ' + ht.getName() + '.'];
   var htCot = Math.max(1, ht.getLastColumn()), htHdr = ht.getRange(htMeta.hdr, 1, 1, htCot).getValues()[0].map(function(x) { return plChuan_(String(x == null ? '' : x)); });
-  var cayCua = {}; ds.forEach(function(x) { var k = x.tab + '|' + x.dong; (cayCua[k] = cayCua[k] || []).push(x); });
+  var khoa = {}, cayCua = {}; ds.forEach(function(x) { var k = x.tab + '|' + x.dong; (cayCua[k] = cayCua[k] || []).push(x); });
   donKeys.forEach(function(dk) {
     var tab = dk.split('|')[0], ma = dk.slice(tab.length + 1);
     var dong = (d.don || []).filter(function(o) { return o.tab === tab && (o.maDon || '') === ma && o.sl > 0; });
@@ -15316,6 +15381,8 @@ function hlChuyenHT_(ds, donKeys, me) {
     var du = dong.every(function(o) { var c = cayCua[o.tab + '|' + o.dong] || []; return c.length >= Math.max(1, Math.round(o.sl)) && c.every(function(x) { return x.st === 'GUI'; }); });
     if (!du) return;
     var src = dhTabGhi_(ss, tab); if (!src) return;
+    if (!(tab in khoa)) khoa[tab] = hlKhoa_(src);
+    if (khoa[tab].length) { out.push(ma + ': tab ' + tab + ' đang khóa vùng ' + khoa[tab].map(function(k) { return k.a1; }).join(', ') + ' (tài khoản chạy web không được sửa) – chưa chuyển sang HT, dòng đã tô xanh để chuyển tay.'); return; }
     var m = dhMetaTab_(src, tab); if (!m) return;
     var sCot = Math.max(1, src.getLastColumn()), sHdr = src.getRange(m.hdr, 1, 1, sCot).getValues()[0].map(function(x) { return plChuan_(String(x == null ? '' : x)); });
     var map = htHdr.map(function(h, i) { if (i === 0) return 0; if (!h) return -1; var j = sHdr.indexOf(h); return j; });
@@ -15330,12 +15397,12 @@ function hlChuyenHT_(ds, donKeys, me) {
     if (sai || !rows.length) { out.push(ma + ': dòng trong Sheet vừa đổi – chưa chuyển, để Kim Loan chuyển tay.'); return; }
     var r0 = ht.getLastRow() + 1;
     ht.getRange(r0, 1, rows.length, htCot).setValues(rows);
-    try { ht.getRange(r0, 1, rows.length, Math.min(htCot, HL_MAU_COT)).setBackground(HL_MAU_GUI); } catch (eM) {}
+    hlTo_(ht, r0, rows.length);
     dong.forEach(function(o) { (xoa[tab] = xoa[tab] || []).push(o.dong); });
     nk.push({ Luc: Utilities.formatDate(new Date(), TZ_VN, 'yyyy-MM-dd HH:mm'), Id: '', Tab: tab, MaDon: ma, Ten: dong.length + ' dòng', HanhDong: 'CHUYEN_HT', BoPhan: ht.getName(), Nguoi: me.tk || '', HoTen: me.ten || '' });
     out.push(ma + ' → ' + ht.getName());
   });
-  Object.keys(xoa).forEach(function(tab) { var src = dhTabGhi_(ss, tab); xoa[tab].sort(function(a, b) { return b - a; }).forEach(function(r) { src.deleteRow(r); }); });
+  Object.keys(xoa).forEach(function(tab) { var src = dhTabGhi_(ss, tab); xoa[tab].sort(function(a, b) { return b - a; }).forEach(function(r) { try { src.deleteRow(r); } catch (eX) { out.push('Đã chép sang HT nhưng chưa xóa được dòng ' + r + ' ở tab ' + tab + ' – xóa tay: ' + String(eX && eX.message || eX).slice(0, 80)); } }); });
   if (nk.length) { themNhieu_(HL_SHEET, nk); try { dhXoaCacheDon_(); } catch (e) {} }
   return out;
 }
@@ -15369,7 +15436,12 @@ function hlKiemTraGhi(token) {
       sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function(p) { r.khoa.push({ loai: 'cả tab', mo: p.getDescription() || '', sua: p.canEdit() }); });
       sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(function(p) { var g = p.getRange(); r.khoa.push({ loai: g ? g.getA1Notation() : 'vùng', mo: p.getDescription() || '', sua: p.canEdit() }); });
     } catch (e) { r.loi.push('không đọc được vùng khóa: ' + String(e && e.message || e).slice(0, 80)); }
-    r.khoa.forEach(function(k) { if (!k.sua) r.loi.push('vùng khóa ' + k.loai + (k.mo ? ' (' + k.mo + ')' : '') + ' KHÔNG cho tài khoản chạy web sửa → không ghi / xóa dòng được'); });
+    var kh = hlKhoa_(sh), cotGhi = [m.qty && m.qty.UV, m.qty && m.qty.HT, m.qty && m.qty.DG, m.tra].filter(function(c) { return c != null && c >= 0; });
+    var chan = cotGhi.filter(function(c) { return kh.some(function(k) { return c + 1 >= k.c1 && c + 1 <= k.c2; }); });
+    r.ghi = chan.length ? 0 : 1; r.xoa = kh.length ? 0 : 1;   // 06/12: tách ghi số (4 cột) và chuyển HT (xóa cả dòng)
+    if (chan.length) r.loi.push('KHÔNG ghi được số vào cột ' + chan.map(function(c) { return hlChuCot_(c + 1); }).join(', ') + ' (nằm trong vùng khóa)');
+    if (kh.length && hlLaTab_(ten)) r.loi.push('ghi số được, nhưng KHÔNG tự chuyển đơn đã gửi sang HT được (xóa dòng vướng vùng khóa ' + kh.map(function(k) { return k.a1; }).join(', ') + ') – dòng vẫn tô xanh để chuyển tay');
+    if (kh.length && !hlLaTab_(ten)) r.loi.push('vùng khóa ' + kh.map(function(k) { return k.a1; }).join(', ') + ' – web không chép dòng vào được');
     kq.push(r);
   });
   if (!ht) kq.push({ tab: 'HT-' + Utilities.formatDate(new Date(), TZ_VN, 'yyyy'), cot: {}, khoa: [], loi: ['không có tab HT-<năm> → không tự chuyển được'] });
@@ -15388,4 +15460,81 @@ function hlNhatKy(token, tu, den) {
       hd: String(r.HanhDong || ''), bp: String(r.BoPhan || ''), ve: String(r.VeCD || ''), ai: String(r.HoTen || r.Nguoi || ''), gc: String(r.GhiChu || ''), vd: String(r.VanDon || ''), custom: x.custom || '' };
   }).filter(function(r) { var d = r.luc.slice(0, 10); return d >= tu && d <= den; }).sort(function(a, b) { return a.luc < b.luc ? -1 : 1; });
   return sach_({ ok: true, ds: ds, tu: tu, den: den });
+}
+
+/* ===== SẢN LƯỢNG ĐÓNG GÓI THEO PCS (06/12/2026, chủ dự án) =====
+   Sổ theo dõi riêng của TP Đóng gói Tuyết Anh (C069): mỗi ngày tự nhập số đóng gói được – ngọn, chuôi, nối, gậy, combo.
+   Quy đổi pcs (chủ dự án chốt 05/12): ngọn / chuôi / nối = 1 · gậy (chuôi + ngọn) = 2 · combo (gậy + nối) = 3.
+   Định mức tháng = số ngày làm việc của tháng (bỏ Chủ nhật + ngày lễ chung) × 620 pcs/ngày. KHÔNG đọc Sheet đơn (số trên Sheet chưa sát thực tế).
+   Lưu ở sheet SanLuongDongGoi (CSDL KPI), mỗi ngày 1 dòng. Quyền: Tuyết Anh + ban điều hành. */
+var SLDG_SHEET = 'SanLuongDongGoi', SLDG_COT = ['Ngay', 'Ngon', 'Chuoi', 'Noi', 'Gay', 'Combo', 'Pcs', 'GhiChu', 'Nguoi', 'HoTen', 'Luc'];
+var SLDG_DM_NGAY = 620, SLDG_NGUOI = { C069: 1 }, SLDG_HE = { Ngon: 1, Chuoi: 1, Noi: 1, Gay: 2, Combo: 3 };
+function sldgQuyen_(token) {
+  var me = docPhien_(token);
+  if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
+  if (!me.laOwner && !SLDG_NGUOI[String(me.maNV || '').trim().toUpperCase()]) return { loi: sach_({ ok: false, msg: 'Sổ sản lượng Đóng gói chỉ mở cho TP Đóng gói và ban điều hành.' }) };
+  return { me: me };
+}
+function sldgSheet_() {
+  var ss = ss_(), sh = ss.getSheetByName(SLDG_SHEET);
+  if (!sh) { sh = ss.insertSheet(SLDG_SHEET); sh.getRange(1, 1, 1, SLDG_COT.length).setValues([SLDG_COT]); try { sh.setFrozenRows(1); sh.getRange('A:A').setNumberFormat('@'); } catch (e) {} }
+  return sh;
+}
+function sldgPcs_(o) { var t = 0; Object.keys(SLDG_HE).forEach(function(k) { t += (Number(o[k]) || 0) * SLDG_HE[k]; }); return t; }
+function sldgDoc_(sh) {
+  var v = sh.getDataRange().getValues(), h = v[0] || [], ds = [];
+  for (var i = 1; i < v.length; i++) {
+    var o = { _row: i + 1 }; h.forEach(function(c, j) { o[c] = v[i][j]; });
+    o.Ngay = (o.Ngay instanceof Date) ? Utilities.formatDate(o.Ngay, TZ_VN, 'yyyy-MM-dd') : String(o.Ngay || '').trim().slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(o.Ngay)) ds.push(o);
+  }
+  return ds;
+}
+/* Ngày làm việc trong tháng: thứ 2 – thứ 7, bỏ ngày lễ chung (cùng bảng ngày lễ của chấm công) */
+function sldgNgayLam_(thang) {
+  var ds = [], d = new Date(thang + '-01T12:00:00Z');
+  while (Utilities.formatDate(d, 'GMT', 'yyyy-MM') === thang) {
+    var x = Utilities.formatDate(d, 'GMT', 'yyyy-MM-dd'); if (laNgayLamViec_(x)) ds.push(x);
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return ds;
+}
+function laySLDG(token, thang) {
+  var q = sldgQuyen_(token); if (q.loi) return q.loi;
+  var hn = homNayVN_(); thang = /^\d{4}-\d{2}$/.test(String(thang || '')) ? String(thang) : hn.slice(0, 7);
+  var sh = ss_().getSheetByName(SLDG_SHEET), tat = sh ? sldgDoc_(sh) : [];
+  var ds = tat.filter(function(o) { return o.Ngay.slice(0, 7) === thang; }).map(function(o) {
+    return { ngay: o.Ngay, ngon: Number(o.Ngon) || 0, chuoi: Number(o.Chuoi) || 0, noi: Number(o.Noi) || 0, gay: Number(o.Gay) || 0, combo: Number(o.Combo) || 0, pcs: sldgPcs_(o), gc: String(o.GhiChu || ''), ai: String(o.HoTen || o.Nguoi || '') };
+  }).sort(function(a, b) { return a.ngay < b.ngay ? -1 : 1; });
+  var thangCo = {}; tat.forEach(function(o) { thangCo[o.Ngay.slice(0, 7)] = 1; });
+  return sach_({ ok: true, thang: thang, hn: hn, ds: ds, ngayLam: sldgNgayLam_(thang), dmNgay: SLDG_DM_NGAY, thangCo: Object.keys(thangCo).sort(), sua: 1 });
+}
+/* o = {ngon, chuoi, noi, gay, combo, gc}; tất cả = 0 và không ghi chú -> xóa dòng ngày đó */
+function luuSLDG(token, ngay, o) {
+  var q = sldgQuyen_(token); if (q.loi) return q.loi;
+  ngay = String(ngay || '').trim(); o = o || {};
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ngay)) return sach_({ ok: false, msg: 'Ngày không hợp lệ.' });
+  var hn = homNayVN_(); if (ngay > hn) return sach_({ ok: false, msg: 'Không nhập trước cho ngày chưa tới.' });
+  if (ngay < congNgay_(hn, -62)) return sach_({ ok: false, msg: 'Chỉ sửa được trong 2 tháng gần nhất.' });
+  var r = { Ngay: ngay }, loi = '';
+  [['ngon', 'Ngon'], ['chuoi', 'Chuoi'], ['noi', 'Noi'], ['gay', 'Gay'], ['combo', 'Combo']].forEach(function(p) {
+    var v = String(o[p[0]] == null ? '' : o[p[0]]).trim(), n = v === '' ? 0 : Number(v);
+    if (!(n >= 0 && n <= 20000 && Math.floor(n) === n)) loi = 'Số lượng phải là số nguyên từ 0 đến 20.000.';
+    r[p[1]] = n;
+  });
+  if (loi) return sach_({ ok: false, msg: loi });
+  r.Pcs = sldgPcs_(r); r.GhiChu = chuAnToan_(String(o.gc || '').slice(0, 200)); r.Nguoi = q.me.tk; r.HoTen = q.me.ten || ''; r.Luc = new Date();
+  var lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    var sh = sldgSheet_(), h = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    SLDG_COT.forEach(function(c) { if (h.indexOf(c) < 0) { h.push(c); sh.getRange(1, h.length).setValue(c); } });
+    var cu = sldgDoc_(sh).filter(function(x) { return x.Ngay === ngay; });
+    var xoa = !r.Pcs && !r.GhiChu;
+    cu.slice(xoa ? 0 : 1).sort(function(a, b) { return b._row - a._row; }).forEach(function(x) { sh.deleteRow(x._row); });
+    if (!xoa) {
+      var hang = h.map(function(c) { return r.hasOwnProperty(c) ? r[c] : ''; });
+      if (cu.length) sh.getRange(cu[0]._row, 1, 1, hang.length).setValues([hang]); else sh.appendRow(hang);
+    }
+  } finally { lock.releaseLock(); }
+  return laySLDG(token, ngay.slice(0, 7));
 }

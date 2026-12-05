@@ -20,3 +20,9 @@ Liên quan: [[KPI Đơn hàng giao nhận theo bộ phận (14-11)]] · [[Quyế
 ## Chờ / để sau
 - Thử camera trong web trên điện thoại thật (Android Chrome / iPhone Safari).
 - Mở cho ban điều hành khi chủ dự án thấy ổn. Báo cáo tỷ lệ hỏng theo công đoạn, nhắc 8h / 15h – giai đoạn 2.
+
+## 06/12 – người quét thay, vùng khóa Sheet thật, sổ Đóng gói
+- Người quét thay: mặc định 3 TP (C083 UV, C043 HT, C069 DG) + ban điều hành thêm / bỏ ở nút 👥 (Script Properties `HL_THAY`). Hàm `hlBpCua_` dùng cho mọi chỗ kiểm quyền; web nhận `ME.hlBp`.
+- Sheet thật (🔎 06/12): WEB LẺ ĐƠN THƯỜNG khóa J:J, POD-A.BÁCH khóa A:H → ghi số được, KHÔNG tự chuyển HT (web báo chuyển tay, dòng vẫn tô xanh từ cột sau vùng khóa). Mở khóa: chủ Sheet thêm email chạy web vào quyền sửa vùng khóa.
+- Sổ sản lượng Đóng gói theo pcs cho Tuyết Anh: tab riêng `sldg` (mục 63) – xem [[Nhật ký thay đổi]] 06/12.
+

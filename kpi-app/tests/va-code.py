@@ -1390,6 +1390,7 @@ exec(io.open(os.path.join(os.path.dirname(__file__), 'tinh-san', 'va-tinh-san.py
 exec(io.open(os.path.join(os.path.dirname(__file__), 'ke-hoach-vat-tu', 'va-khvt.py'), encoding='utf-8').read())   # Kế hoạch vật tư – 5 mục dòng gậy (29/11)
 exec(io.open(os.path.join(os.path.dirname(__file__), 'lenh-sx', 'va-lsx.py'), encoding='utf-8').read())
 exec(io.open(os.path.join(os.path.dirname(__file__), 'hang-le', 'va-hang-le.py'), encoding='utf-8').read())   # 05/12: hàng lẻ + POD (tem QR)   # 05/12: khóa nhớ tạm đơn v20
+exec(io.open(os.path.join(os.path.dirname(__file__), 'sl-dong-goi', 'va-sldg.py'), encoding='utf-8').read())   # 06/12: sổ sản lượng Đóng gói (pcs)
 exec(io.open(os.path.join(os.path.dirname(__file__), 'doi-chu', 'doi_chu.py'), encoding='utf-8').read())   # 01/12: chữ hiển thị không dùng "Chủ sở hữu"
 s = doi_chu(s)
 io.open(RA, 'w', encoding='utf-8').write(s)

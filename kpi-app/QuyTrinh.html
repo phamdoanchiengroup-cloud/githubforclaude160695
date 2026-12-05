@@ -4472,7 +4472,7 @@ function hlVe(){
   if(typeof tabHienTai!=='undefined'&&tabHienTai!=='hl') return;
   var M=$('main'); if(!M) return;
   var dau='<div class="dh-dau" style="flex-wrap:wrap"><div style="flex:1 1 240px"><div class="ptitle">Hàng lẻ + POD</div><div class="dh-mota">'+(HL.d&&HL.d.luc?'Sheet đơn đọc lúc '+esc(HL.d.luc)+' · ':'')+'In UV → Hoàn thiện → Đóng gói → Gửi khách</div></div>'+
-    '<div class="hl-nut"><button class="btn pri" type="button" onclick="hlQuetMo()">📷 Quét</button> <button class="btn" type="button" onclick="hlInTem()">🖨 In tem</button> <button class="btn" type="button" onclick="hlBBMo()">📋 Giao nhận theo ngày</button> <button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳</button>'+(HL.d&&HL.d.chu?' <button class="btn" type="button" onclick="hlKiemTra()" title="Kiểm tra quyền ghi Sheet đơn (không sửa gì)">🔎 Kiểm tra quyền ghi Sheet</button>':'')+'</div></div>';
+    '<div class="hl-nut"><button class="btn pri" type="button" onclick="hlQuetMo()">📷 Quét</button> <button class="btn" type="button" onclick="hlInTem()">🖨 In tem</button> <button class="btn" type="button" onclick="hlBBMo()">📋 Giao nhận theo ngày</button> <button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳</button>'+(HL.d&&HL.d.chu?' <button class="btn" type="button" onclick="hlKiemTra()" title="Kiểm tra quyền ghi Sheet đơn (không sửa gì)">🔎 Kiểm tra quyền ghi Sheet</button> <button class="btn" type="button" onclick="hlThayMo()" title="Ai được quét thay khi người phụ trách nghỉ">👥 Người quét thay</button>':'')+'</div></div>';
   if(!HL.d){ M.innerHTML=dau+'<div class="pdesc">Đang tải…</div>'; hlTai(); return; }
   if(HL.d.loi){ M.innerHTML=dau+'<div class="alert a-wn">'+esc(HL.d.loi)+'</div>'; return; }
   var ds=hlDs(), dem=function(f){ return ds.filter(f).length; }, hn=HL.d.hn;
@@ -4638,5 +4638,20 @@ function hlBBExcel(phan,tg,tu,den){
     phan.forEach(function(p){ var b=p.b, rows=[['BIÊN BẢN GIAO NHẬN HÀNG LẺ + POD – '+b[1]+' – ngày '+tg],['Bên giao: '+b[2]+' · Bên nhận: '+b[3]+' · Tổng: '+p.ds.length+' cây'],[],hlBBCot(b)].concat(p.ds.map(function(r,i){ return hlBBDong(b,r,i); }));
       var ws=XLSX.utils.aoa_to_sheet(rows); ws['!cols']=hlBBCot(b).map(function(c,i){ return {wch:[5,10,20,34,30,6,16,18,24][i]||14}; }); XLSX.utils.book_append_sheet(wb,ws,b[1].replace(/[\[\]:*?\/\\]/g,' ').slice(0,31)); });
     var ten='Giao-nhan-hang-le-'+tu+(den!==tu?'_'+den:'')+'.xlsx'; window.__hlBBwb=wb; XLSX.writeFile(wb,ten); toast('Đã tải '+ten,true); }); }
+/* 06/12 (chủ dự án): NGƯỜI QUÉT THAY – ban điều hành thêm / bớt mã NV cho từng bộ phận (mặc định 3 trưởng phòng). Lưu ở máy chủ (hlThayLuu). */
+var HL_BPT3={UV:'In UV',HT:'Hoàn thiện',DG:'Đóng gói'};
+function hlThayMo(){ call('hlThayLay',[],hlThayVe); }
+function hlThayVe(r){
+  if(!r||!r.ok){ toast((r&&r.msg)||'Không đọc được danh sách'); return; }
+  var dong=function(x){ return '<tr><td><b>'+esc(x.ma)+'</b></td><td>'+esc(x.ten||'')+(x.tk?'':' <span style="color:#e05b4f;font-size:12px">(chưa có tài khoản web)</span>')+'</td><td>'+esc(HL_BPT3[x.bp]||x.bp)+'</td><td>'+(x.chinh?'<span style="color:var(--ink3);font-size:12px">phụ trách chính</span>':'<button class="btn sm dg" type="button" onclick="hlThayLuu(\''+esc(x.ma)+'\',\'\')">Bỏ</button>')+'</td></tr>'; };
+  var h='<div style="font-size:18px;font-weight:800;margin-bottom:4px">👥 Người quét thay</div><div style="font-size:13px;color:var(--ink3);margin-bottom:8px">Khi Lâm / Thắng / Linh nghỉ, người trong danh sách đăng nhập tài khoản của mình là quét được cho bộ phận đã chọn. Nhật ký vẫn ghi đúng tên người quét.</div>'+
+    '<div style="overflow-x:auto"><table class="tbl" style="width:100%;font-size:13px"><thead><tr><th>Mã NV</th><th>Họ tên</th><th>Quét cho</th><th></th></tr></thead><tbody>'+r.ds.map(dong).join('')+'</tbody></table></div>'+
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center"><input id="hlThayMa" placeholder="Mã NV, vd. C083" style="width:130px" autocomplete="off"><select id="hlThayBp"><option value="UV">In UV</option><option value="HT">Hoàn thiện</option><option value="DG">Đóng gói</option></select><button class="btn pri sm" type="button" onclick="hlThayLuu(document.getElementById(\'hlThayMa\').value,document.getElementById(\'hlThayBp\').value)">Thêm / đổi</button></div>'+
+    '<div style="text-align:right;margin-top:10px"><button class="btn sm" type="button" onclick="this.closest(\'#hlKqN\').remove()">Đóng</button></div>';
+  var n=document.getElementById('hlKqN'); if(!n){ hlKqNoi({kq:[]}); n=document.getElementById('hlKqN'); } if(n) n.innerHTML=h;
+}
+function hlThayLuu(ma,bp){ ma=String(ma||'').trim().toUpperCase(); if(!ma){ toast('Nhập mã nhân viên'); return; }
+  if(!bp&&!confirm('Bỏ '+ma+' khỏi danh sách người quét thay?')) return;
+  call('hlThayLuu',[ma,bp||''],function(r){ if(r&&r.ok) toast(bp?'Đã lưu '+ma+' quét thay '+(HL_BPT3[bp]||bp):'Đã bỏ '+ma,true); hlThayVe(r); }); }
 window.__qtDaNap=true;
 </script>

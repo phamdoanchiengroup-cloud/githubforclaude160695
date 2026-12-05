@@ -14,12 +14,14 @@ s = s[:_k62] + '\n'.join(_ln62) + s[_e62:]
 _t62("  ['Sản xuất',['dh','khvt',", "  ['Sản xuất',['dh','khvt','hl',")
 _t62("qt:vQT,dh:vDH,khvt:vKHVT,", "qt:vQT,dh:vDH,khvt:vKHVT,hl:vHL,")
 _t62("  khvt:'<path", "  hl:'<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\"/><path d=\"M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2\"/>',\n  khvt:'<path")
-_t62("return TABS[ME.vaiTro].filter(function(t){ return ME.laOwner || ", "return TABS[ME.vaiTro].filter(function(t){ if(t[0]==='hl') return hlCoXem(); return ME.laOwner || ")
+_t62("return TABS[ME.vaiTro].filter(function(t){ return ME.laOwner || ", "return hlThemTab(TABS[ME.vaiTro]).filter(function(t){ if(t[0]==='hl') return hlCoXem(); return ME.laOwner || ")
+_t62("function tenTab(k){var t=(TABS[ME.vaiTro]||[])", "function tenTab(k){var t=hlThemTab(TABS[ME.vaiTro]||[])")
 _t62("    try{ comTai(); }catch(e){}\n", "    try{ comTai(); }catch(e){}\n    try{ hlLinkDoc(); }catch(e){}\n", 1)
 _k62 = s.rfind('</body>')
 s = s[:_k62] + """<script>
 /* ===== 62. HÀNG LẺ + POD (05/12) – Lâm C160 (In UV), Thắng C477 (Hoàn thiện), Linh C191 (Đóng gói) + chủ sở hữu; giao diện ở mảnh QuyTrinh.html, máy chủ kiểm quyền ở layHangLe / hlQuet ===== */
-function hlCoXem(){ return !!(ME&&(ME.laOwner||['C160','C477','C191'].indexOf(String(ME.maNV||'').toUpperCase())>=0)); }
+function hlCoXem(){ return !!(ME&&(ME.laOwner||ME.hlBp||['C160','C477','C191'].indexOf(String(ME.maNV||'').toUpperCase())>=0)); }   /* 06/12: + người quét thay (máy chủ gửi ME.hlBp) */
+function hlThemTab(a){ a=a||[]; if(!hlCoXem()||a.some(function(t){ return t[0]==='hl'; })) return a; return a.concat([['hl','Hàng lẻ + POD']]); }   /* người quét thay có vai trò không sẵn tab (vd. công nhân) */
 function vHL(){
   if(!hlCoXem()){ $('main').innerHTML='<div class="alert a-wn">Tab này mở cho người phụ trách hàng lẻ.</div>'; return; }
   if(window.__qtDaNap){ hlVe(); return; }

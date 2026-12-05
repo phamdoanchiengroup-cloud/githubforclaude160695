@@ -91,8 +91,8 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   ok(s.tem === s.can && s.svg, 'in tem: gậy 2 khúc = 2 tem (gậy + chuôi), ngọn / chuôi lẻ = 1 tem, có mã QR', s);
   if (ANH && LIB) { const w = await (await b.newContext()).newPage(); await w.setContent(await p.evaluate(() => window.__hlTem)); await w.pdf({ path: ANH + '/hl-tem.pdf', format: 'A4' }); }
   // người khác không thấy
-  const k = await vao('tpdg');
-  ok(await k.evaluate(() => !hlCoXem() && !dsTabHienCo().some(x => x[0] === 'hl')), 'trưởng phòng Đóng gói (không trong danh sách) không thấy tab');
+  const k = await vao('tpson');
+  ok(await k.evaluate(() => !hlCoXem() && !dsTabHienCo().some(x => x[0] === 'hl')), 'trưởng phòng Sơn (không trong danh sách, 06/12: TP Đóng gói đã là người quét thay) không thấy tab');
   ok(await k.evaluate(() => new Promise(r => call('layHangLe', [], x => r(!x.ok)))), 'máy chủ chặn layHangLe với người ngoài danh sách');
   ok(!e.length, 'không lỗi JavaScript', e);
   console.log(`\n${dat}/${dat + hong} đạt`); await b.close(); process.exit(hong ? 1 : 0);

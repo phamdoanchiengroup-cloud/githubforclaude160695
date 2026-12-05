@@ -105,3 +105,9 @@ Phần "Đơn hàng" tách từ [[Quyết định của chủ dự án]] ngày 2
 
 ## Báo cáo buổi sáng qua Gmail (chốt 29/11)
 - Nâng cấp email đơn hàng tự gửi sẵn có (đang về đúng Gmail chủ dự án): gửi **7h30, thứ 2 – thứ 7**; nội dung **như báo cáo đầy đủ gửi Giám đốc sản xuất**; dạng **thân email tóm tắt + PDF đính kèm đầy đủ**, số chốt đến hết hôm qua. Không dùng Zalo / thông báo điện thoại cho việc này. – [[Bàn giao phiên]]
+
+## 06/12 – người quét thay + sổ Đóng gói + bàn giao kênh khác
+- Người quét thay hàng lẻ: **3 trưởng phòng (In UV C083, Hoàn thiện C043, Đóng gói C069) + ban điều hành tự thêm người trên web**.
+- Sổ sản lượng Đóng gói: **sổ riêng Tuyết Anh tự nhập** (ngọn, chuôi, nối, gậy, combo), KHÔNG tính theo Sheet đơn (số trên Sheet chưa sát thực tế). Định mức tháng = số ngày làm việc × **620 pcs/ngày**.
+- Bàn giao kênh khác (Dealer, Kho, Nội địa, OEM): các xưởng bàn giao theo **mã sản phẩm + số lượng**, luôn làm dư để bù hỏng / xếp đơn sau → chỉ là bản bàn giao nắm số lượng giữa xưởng, **chưa nối trạng thái đơn**. Riêng **Dealers: Hoàn thiện giao Đóng gói ghi rõ thuộc đơn nào**.
+
