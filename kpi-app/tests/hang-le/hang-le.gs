@@ -1,0 +1,122 @@
+/* ===== THEO DÕI HÀNG LẺ + POD (05/12/2026, chủ dự án) =====
+   Làn đơn lẻ (Web lẻ Thường · Web lẻ Custom · POD) có người phụ trách riêng: Lâm (PP In UV, C160) → Thắng (PP Hoàn thiện, C477) → Linh (PP Đóng gói, C191) → gửi khách.
+   Mỗi CÂY có 1 tem QR (link web ?hl=<mã cây>). Ai quét = bộ phận đó nhận: Lâm quét = đã in UV · Thắng quét = Hoàn thiện nhận · Linh quét = Đóng gói nhận;
+   Linh quét ở chế độ "Gửi khách" = đã giao khách. Hỏng → làm lại tại công đoạn (giữ hạn). Mọi lần quét ghi nối vào sheet HangLeTheoDoi (CSDL KPI).
+   Web tự ghi ngược số lũy kế vào cột UV / Hoàn thiện / Đóng gói / Hàng đi của dòng đơn trong Sheet đơn (chỉ tăng, không ghi đè ô công thức).
+   Quyền (chủ dự án chốt 05/12): chỉ 3 người trên + chủ sở hữu. */
+var HL_SHEET = 'HangLeTheoDoi', HL_COT = ['Luc', 'Id', 'Tab', 'MaDon', 'Ten', 'Sku', 'Cay', 'HanhDong', 'BoPhan', 'VeCD', 'Nguoi', 'HoTen', 'GhiChu', 'VanDon'];
+var HL_NGUOI = { C160: 'UV', C477: 'HT', C191: 'DG' }, HL_THU = { CHO: 0, UV: 1, HT: 2, DG: 3, GUI: 4 }, HL_TEN = { CHO: 'Chưa in', UV: 'Đã in UV', HT: 'Đang Hoàn thiện', DG: 'Đóng gói đã nhận', GUI: 'Đã gửi khách', LAI: 'Làm lại' };
+function hlLaTab_(t) { t = String(t || '').toUpperCase().trim(); return t === 'WEB LẺ CUSTOM' || t === 'WEB LẺ ĐƠN THƯỜNG' || /^POD/.test(t); }
+function hlQuyen_(token) {
+  var me = docPhien_(token);
+  if (!me) return { loi: sach_({ ok: false, hetHan: true, msg: 'Phiên đăng nhập đã hết hạn.' }) };
+  var ma = String(me.maNV || '').trim().toUpperCase(), bp = HL_NGUOI[ma] || '';
+  if (!me.laOwner && !bp) return { loi: sach_({ ok: false, msg: 'Tab Hàng lẻ chỉ mở cho Lâm (In UV), Thắng (Hoàn thiện), Linh (Đóng gói) và ban điều hành phụ trách.' }) };
+  return { me: me, bp: bp, chu: !!me.laOwner };
+}
+function hlBam_(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(36); }
+function hlId_(o, k) { return hlBam_(String(o.tab).toUpperCase().trim() + '|' + String(o.maDon || '').trim() + '|' + String(o.ten || '').trim()) + '-' + k; }
+function hlSheet_() {
+  var ss = ss_(), sh = ss.getSheetByName(HL_SHEET);
+  if (!sh) { sh = ss.insertSheet(HL_SHEET); sh.getRange(1, 1, 1, HL_COT.length).setValues([HL_COT]); try { sh.setFrozenRows(1); } catch (e) {} xoaCache_(HL_SHEET); }
+  return sh;
+}
+function hlNgay_(v) { if (v instanceof Date) return Utilities.formatDate(v, TZ_VN, 'yyyy-MM-dd HH:mm'); return String(v || '').slice(0, 16); }
+function hlCustom_(o) { return [o.phoi, o.chuThich].map(function(x) { return String(x || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean).filter(function(x, i, a) { return a.indexOf(x) === i; }).join(' · ').slice(0, 300); }
+/* Trạng thái mọi cây đơn lẻ đang mở (+ cây đã gửi 7 ngày gần nhất từ nhật ký) */
+function hlTinh_() {
+  var d = dhDocDon_(false), cay = {}, ds = [], hn = homNayVN_();
+  (d.don || []).forEach(function(o) {
+    if (!hlLaTab_(o.tab) || !(o.sl > 0) || o.dung) return;
+    var n = Math.max(1, Math.round(o.sl)), han = o.dl || dhDlNgam_(o) || '', loai = '';
+    try { loai = plPhanLoai_(o.ten, o.ghiChu).loai || ''; } catch (eL) {}
+    for (var k = 1; k <= n; k++) {
+      var st = (o.daTra || 0) >= k ? 'GUI' : ((o.qua || {}).DG || 0) >= k ? 'DG' : ((o.qua || {}).HT || 0) >= k ? 'HT' : ((o.qua || {}).UV || 0) >= k ? 'UV' : 'CHO';
+      var x = { id: hlId_(o, k), tab: o.tab, kenh: o.kenh, ma: o.maDon || '', ten: o.ten, sku: o.sku || '', k: k, n: n, st: st, doan: 1, luc: '', ngayDat: o.ngayDat || o.ngayDoan || '', han: han, custom: hlCustom_(o), dong: o.dong, mo: 1, loai: loai };
+      cay[x.id] = x; ds.push(x);
+    }
+  });
+  var nk = doc_(HL_SHEET).slice().sort(function(a, b) { return hlNgay_(a.Luc) < hlNgay_(b.Luc) ? -1 : 1; }), tu7 = dhCongNgay_(hn, -7);
+  nk.forEach(function(r) {
+    var id = String(r.Id || ''), x = cay[id], hd = String(r.HanhDong || ''), luc = hlNgay_(r.Luc);
+    if (!x) {   // dòng đã rời Sheet (giao xong chuyển HT) – chỉ giữ để hiện tab Đã gửi 7 ngày
+      if (hd !== 'GUI' || luc.slice(0, 10) < tu7) return;
+      x = cay[id] = { id: id, tab: r.Tab, kenh: DH_NHAN_TAB[r.Tab] || r.Tab, ma: r.MaDon, ten: r.Ten, sku: r.Sku, k: Number(String(r.Cay).split('/')[0]) || 1, n: Number(String(r.Cay).split('/')[1]) || 1, st: 'GUI', luc: luc, han: '', custom: '', mo: 0 };
+      ds.push(x);
+    }
+    x.doan = 0; x.luc = luc; x.nguoi = String(r.HoTen || r.Nguoi || '');
+    if (hd === 'NHAN' || hd === 'SUA') { x.st = String(r.BoPhan || x.st); delete x.lai; delete x.lyDo; }
+    else if (hd === 'GUI') { x.st = 'GUI'; x.vanDon = String(r.VanDon || ''); delete x.lai; }
+    else if (hd === 'HONG') { x.lai = String(r.VeCD || 'UV'); x.lyDo = String(r.GhiChu || ''); x.soLai = (x.soLai || 0) + 1; }
+  });
+  ds = ds.filter(function(x) { return x.st !== 'GUI' || (x.luc && x.luc.slice(0, 10) >= tu7); });
+  ds.forEach(function(x) { x.tre = !!(x.han && x.st !== 'GUI' && x.han < hn); });
+  return { ds: ds, luc: d.luc };
+}
+function layHangLe(token) {
+  var q = hlQuyen_(token); if (q.loi) return q.loi;
+  var t = hlTinh_(), url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
+  return sach_({ ok: true, ds: t.ds, luc: t.luc, url: url, bp: q.bp, chu: q.chu, ten: q.me.ten || '', hn: homNayVN_() });
+}
+/* cheDo: NHAN (bộ phận của người quét; chủ sở hữu chọn opt.bp) · GUI (Linh / chủ sở hữu) · HONG (opt.ve = UV/HT/DG, opt.lyDo) · SUA (chủ sở hữu đặt lại trạng thái opt.bp) */
+function hlQuet(token, ids, cheDo, opt) {
+  var q = hlQuyen_(token); if (q.loi) return q.loi;
+  opt = opt || {}; cheDo = String(cheDo || 'NHAN').toUpperCase();
+  ids = (ids || []).map(function(s) { var m = String(s || '').match(/(?:hl=)?([0-9a-z]{3,9}-\d{1,3})\s*$/i); return m ? m[1].toLowerCase() : ''; }).filter(Boolean).filter(function(x, i, a) { return a.indexOf(x) === i; }).slice(0, 200);
+  if (!ids.length) return sach_({ ok: false, msg: 'Không đọc được mã cây trên tem.' });
+  var bp = q.chu ? String(opt.bp || q.bp || '').toUpperCase() : q.bp;
+  if (cheDo === 'NHAN' && !HL_THU[bp]) return sach_({ ok: false, msg: 'Chọn bộ phận nhận (UV / Hoàn thiện / Đóng gói).' });
+  if (cheDo === 'GUI' && !(q.chu || q.bp === 'DG')) return sach_({ ok: false, msg: 'Chỉ Đóng gói xác nhận gửi khách.' });
+  if (cheDo === 'SUA' && !q.chu) return sach_({ ok: false, msg: 'Chỉ ban điều hành sửa trạng thái.' });
+  if (cheDo === 'HONG' && (!{ UV: 1, HT: 1, DG: 1 }[String(opt.ve || '').toUpperCase()] || !String(opt.lyDo || '').trim())) return sach_({ ok: false, msg: 'Chọn công đoạn làm lại và ghi lý do hỏng.' });
+  khoa_(); hlSheet_();
+  var t = hlTinh_(), map = {}; t.ds.forEach(function(x) { map[x.id] = x; });
+  var now = new Date(), luc = Utilities.formatDate(now, TZ_VN, 'yyyy-MM-dd HH:mm'), ghi = [], kq = [], dongDoi = {};
+  ids.forEach(function(id) {
+    var x = map[id];
+    if (!x || (!x.mo && cheDo !== 'GUI')) { kq.push({ id: id, ok: false, msg: 'Không thấy cây này trong đơn lẻ đang mở (đã giao xong hoặc tem cũ).' }); return; }
+    var canh = '', hd = cheDo, bpGhi = '';
+    if (cheDo === 'NHAN' || cheDo === 'SUA') {
+      bpGhi = bp;
+      if (cheDo === 'NHAN' && !x.lai && x.st === bp) { kq.push(hlKq_(x, false, 'Đã nhận rồi (' + HL_TEN[bp] + (x.luc ? ' lúc ' + x.luc.slice(11) + ' ' + x.luc.slice(8, 10) + '/' + x.luc.slice(5, 7) : '') + ').', true)); return; }
+      if (cheDo === 'NHAN' && x.st === 'GUI') { kq.push(hlKq_(x, false, 'Cây này đã gửi khách.')); return; }
+      if (cheDo === 'NHAN' && !x.lai && HL_THU[bp] > HL_THU[x.st] + 1) canh = 'Nhảy bước: cây đang "' + HL_TEN[x.st] + '"';
+      if (cheDo === 'NHAN' && !x.lai && HL_THU[bp] < HL_THU[x.st]) canh = 'Cây đã qua "' + HL_TEN[x.st] + '" – ghi quay lại ' + HL_TEN[bp];
+      x.st = bp; delete x.lai;
+    } else if (cheDo === 'GUI') {
+      if (x.st === 'GUI') { kq.push(hlKq_(x, false, 'Đã ghi gửi khách rồi.', true)); return; }
+      if (x.st !== 'DG') canh = 'Gửi khi chưa ghi Đóng gói nhận';
+      x.st = 'GUI';
+    } else if (cheDo === 'HONG') { x.lai = String(opt.ve).toUpperCase(); }
+    ghi.push({ Luc: luc, Id: id, Tab: x.tab, MaDon: x.ma, Ten: x.ten, Sku: x.sku, Cay: x.k + '/' + x.n, HanhDong: hd, BoPhan: bpGhi, VeCD: cheDo === 'HONG' ? x.lai : '', Nguoi: q.me.tk || '', HoTen: q.me.ten || '', GhiChu: String(opt.lyDo || opt.ghiChu || '').slice(0, 200), VanDon: cheDo === 'GUI' ? String(opt.vanDon || '').slice(0, 60) : '' });
+    x.luc = luc; if (x.dong) dongDoi[x.tab + '|' + x.dong] = 1;
+    kq.push(hlKq_(x, true, canh));
+  });
+  if (ghi.length) themNhieu_(HL_SHEET, ghi);
+  var sheet = '';
+  try { sheet = hlGhiSheet_(t.ds, dongDoi); } catch (e) { sheet = 'Chưa ghi được Sheet đơn: ' + String(e && e.message || e).slice(0, 150); }
+  return sach_({ ok: true, kq: kq, n: ghi.length, sheet: sheet, luc: luc });
+}
+function hlKq_(x, ok, msg, trung) { return { id: x.id, ok: ok, trung: !!trung, msg: msg || '', ma: x.ma, sku: x.sku, ten: x.ten, custom: x.custom, k: x.k, n: x.n, st: x.st, lai: x.lai || '', ten2: HL_TEN[x.lai ? 'LAI' : x.st], kenh: x.kenh, han: x.han || '', tre: !!x.tre }; }
+/* Ghi ngược số lũy kế vào Sheet đơn cho các dòng vừa đổi: UV / HT / DG = số cây đã tới công đoạn đó trở đi; Hàng đi = số cây đã gửi. Chỉ tăng. */
+function hlGhiSheet_(ds, dongDoi) {
+  var keys = Object.keys(dongDoi); if (!keys.length) return '';
+  var ss = SpreadsheetApp.openById(DH_SHEET_ID), meta = {}, loi = [], so = 0;
+  keys.forEach(function(kd) {
+    var tab = kd.split('|')[0], dong = Number(kd.split('|')[1]), sh = dhTabGhi_(ss, tab); if (!sh || dong < 2) return;
+    var m = meta[tab] || (meta[tab] = dhMetaTab_(sh, tab)); if (!m) return;
+    var cay = ds.filter(function(x) { return x.tab === tab && x.dong === dong; }); if (!cay.length) return;
+    var den = function(st) { return cay.filter(function(x) { var s = x.lai ? x.lai : x.st, r = HL_THU[s]; if (x.lai) r = HL_THU[x.lai] - 1; return r >= HL_THU[st]; }).length; };
+    var ten0 = String(sh.getRange(dong, m.ten + 1).getValue() || '').replace(/\s+/g, ' ').trim();
+    if (plChuan_(ten0) !== plChuan_(cay[0].ten)) { loi.push('dòng ' + dong + ' tab ' + tab + ' đã đổi'); return; }
+    [['UV', m.qty && m.qty.UV], ['HT', m.qty && m.qty.HT], ['DG', m.qty && m.qty.DG], ['GUI', m.tra]].forEach(function(p) {
+      if (p[1] == null || p[1] < 0) return;
+      var o = sh.getRange(dong, p[1] + 1); if (o.getFormula && o.getFormula()) return;
+      var cu = dhSo_(o.getValue()) || 0, moi = den(p[0]);
+      if (moi > cu) { o.setValue(moi); so++; }
+    });
+  });
+  if (so) { try { dhXoaCacheDon_(); } catch (e) {} }
+  return loi.length ? 'Sheet đơn: ' + loi.join('; ') : '';
+}

@@ -2000,6 +2000,7 @@ var ICON={
   qt:'<rect x="3.5" y="3.5" width="6" height="4.5" rx="1"/><rect x="14.5" y="3.5" width="6" height="4.5" rx="1"/><rect x="9" y="16" width="6" height="4.5" rx="1"/><path d="M6.5 8v3.5h11V8M12 11.5V16"/>',
   cgay:'<path d="M3 15.5L15.5 3l2 2L5 17.5z"/><circle cx="18" cy="18" r="2.6"/><path d="M6.5 13.5l2 2M10 10l2 2"/>',
   bh:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2 3-3"/>',
+  hl:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>',
   khvt:'<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/>',
   kyn:'<path d="M12 3.5l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>',
   homnay:'<path d="M4 12.5 12 5l8 7.5"/><path d="M6.5 10.5V19h11v-8.5"/><path d="M10 19v-5h4v5"/>',
@@ -2032,7 +2033,7 @@ function svgIcon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICON[
 /* Nhóm điều hướng: [tiêu đề, [các khóa tab]] — tab nào vai trò không có thì tự bỏ */
 var NHOM_NAV=[
   ['Hôm nay',['homnay','dash','sodo','com','cnnhap','kpica']],
-  ['Sản xuất',['dh','khvt','bh','duyetsl','nk','qt','cgay','tk','kcs','dd','nenep','cccn']],   /* 14/11 khuya: Đơn hàng lên đầu, nút nổi bật */
+  ['Sản xuất',['dh','khvt','hl','bh','duyetsl','nk','qt','cgay','tk','kcs','dd','nenep','cccn']],   /* 14/11 khuya: Đơn hàng lên đầu, nút nổi bật */
   ['KPI',['kpi','kpicn','kpiql']],
   ['Định mức',['dx','ptdm','cd']],
   ['Danh mục',['ns','kyn','mm','ts']],
@@ -2055,7 +2056,7 @@ var BOTBAR={
 };
 function dsTabHienCo(){
   var tabChiOwner={pq:1, ptdm:1, log:1, kpiql:1, qt:1, tk:1};   /* 14/11: Đơn hàng mở cho ban điều hành + TP/PP */   // qt: Quy trình sản xuất (31/10), dh: Đơn hàng (01/11), tk: Thống kê (07/11) – chỉ chủ sở hữu
-  return TABS[ME.vaiTro].filter(function(t){ return ME.laOwner || !tabChiOwner[t[0]] || (t[0]==='qt'&&ME.vaiTro==='TP') || (t[0]==='tk'&&tkCoXem()); });   // 03/11: TP/PP xem Quy trình xưởng mình
+  return TABS[ME.vaiTro].filter(function(t){ if(t[0]==='hl') return hlCoXem(); return ME.laOwner || !tabChiOwner[t[0]] || (t[0]==='qt'&&ME.vaiTro==='TP') || (t[0]==='tk'&&tkCoXem()); });   // 03/11: TP/PP xem Quy trình xưởng mình
 }
 function tenTab(k){var t=(TABS[ME.vaiTro]||[]).filter(function(x){return x[0]===k})[0];return t?t[1]:k}
 function nutNav(k,nhan){
@@ -2610,6 +2611,7 @@ function vaoHeThong(){
     $('hsub').textContent=ME.tenXuong||'Toàn nhà máy';
     buildNav(); if(__tabCu&&__tabCu!==tabHienTai){ try{ go(__tabCu); }catch(e){} }
     try{ comTai(); }catch(e){}
+    try{ hlLinkDoc(); }catch(e){}
     try{ bdTai(); }catch(e){}
     try{ maiNut(); maiKhoiDong(); }catch(e){}
   }).withFailureHandler(function(e){
@@ -2713,8 +2715,8 @@ function call(fn,args,cb){
 /* ===== ĐIỀU HƯỚNG ===== */
 var TABS={
   ADMIN:[['hd','📖 Hướng dẫn'],['homnay','Việc hôm nay'],['dash','Tổng quan'],['sodo','Sơ đồ nhà máy'],['com','Cơm trưa'],['nk','Nhật ký'],['dd','Điểm danh'],['nenep','Chấm nề nếp'],['kpi','Bảng KPI'],['kpiql','KPI Quản lý'],['dx','Duyệt định mức'],['ptdm','Phân tích định mức',['tk','Thống kê']],
-         ['cd','Công đoạn'],['ns','Nhân sự'],['kyn','Kỹ năng'],['qt','Quy trình sản xuất'],['dh','Đơn hàng'],['khvt','Kế hoạch vật tư'],['bh','Order-Flow'],['tk','Thống kê'],['cgay','Cấu hình gậy'],['mm','Máy móc'],['ts','Trọng số'],['pq','Tài khoản'],['log','Nhật ký thao tác']],
-  TP:[['hd','📖 Hướng dẫn'],['homnay','Việc hôm nay'],['qt','Quy trình sản xuất'],['dh','Đơn hàng'],['khvt','Kế hoạch vật tư'],['bh','Order-Flow'],['dash','Tổng quan'],['sodo','Sơ đồ nhà máy'],['com','Cơm trưa'],['duyetsl','Duyệt sản lượng'],['nenep','Chấm nề nếp'],['dd','Điểm danh'],['nk','Nhập nhật ký'],['kpi','KPI phòng'],['cd','Công đoạn & định mức'],
+         ['cd','Công đoạn'],['ns','Nhân sự'],['kyn','Kỹ năng'],['qt','Quy trình sản xuất'],['dh','Đơn hàng'],['khvt','Kế hoạch vật tư'],['hl','Hàng lẻ + POD'],['bh','Order-Flow'],['tk','Thống kê'],['cgay','Cấu hình gậy'],['mm','Máy móc'],['ts','Trọng số'],['pq','Tài khoản'],['log','Nhật ký thao tác']],
+  TP:[['hd','📖 Hướng dẫn'],['homnay','Việc hôm nay'],['qt','Quy trình sản xuất'],['dh','Đơn hàng'],['khvt','Kế hoạch vật tư'],['hl','Hàng lẻ + POD'],['bh','Order-Flow'],['dash','Tổng quan'],['sodo','Sơ đồ nhà máy'],['com','Cơm trưa'],['duyetsl','Duyệt sản lượng'],['nenep','Chấm nề nếp'],['dd','Điểm danh'],['nk','Nhập nhật ký'],['kpi','KPI phòng'],['cd','Công đoạn & định mức'],
       ['ns','Nhân sự'],['kyn','Kỹ năng'],['mm','Máy móc']],
   CN:[['hd','📖 Hướng dẫn'],['cnnhap','Nhập sản lượng của tôi'],['com','Cơm trưa'],['kpica','KPI cá nhân'],['cccn','Bảng chấm công của xưởng'],['kpicn','Bảng KPI xưởng'],['kyn','Kỹ năng của tôi']],
   HR:[['hd','📖 Hướng dẫn'],['dash','Tổng quan'],['kpi','Bảng KPI'],['sodo','Sơ đồ nhà máy'],['com','Cơm trưa'],['dd','Điểm danh'],['cd','Công đoạn'],['ns','Hồ sơ nhân sự'],['kyn','Kỹ năng'],['mm','Máy móc']],
@@ -2928,7 +2930,7 @@ function go(k,btn){
   moNav(false);
   window.scrollTo(0,0);
   tabHienTai=k;
-  ({homnay:vHomNay,hd:vHuongDan,kpiql:vKPIQuanLy,dash:vDash,nk:vNK,kpi:vKPI,kpicn:vKPICN,kpica:vKPICaNhanToi,dx:vDX,ptdm:vPTDM,cd:vCD,ns:vNS,kyn:vKN,mm:vMM,ts:vTS,pq:vPQ,log:vLog,kcs:vKCS,duyetsl:vDuyetSL,cnnhap:vCNNhap,nenep:vNeNep,dd:vDiemDanh,cccn:vCCCaNhan,sodo:vSoDo,com:vCom,qt:vQT,dh:vDH,khvt:vKHVT,tk:vTK,cgay:vCGay,bh:vBH}[k])();
+  ({homnay:vHomNay,hd:vHuongDan,kpiql:vKPIQuanLy,dash:vDash,nk:vNK,kpi:vKPI,kpicn:vKPICN,kpica:vKPICaNhanToi,dx:vDX,ptdm:vPTDM,cd:vCD,ns:vNS,kyn:vKN,mm:vMM,ts:vTS,pq:vPQ,log:vLog,kcs:vKCS,duyetsl:vDuyetSL,cnnhap:vCNNhap,nenep:vNeNep,dd:vDiemDanh,cccn:vCCCaNhan,sodo:vSoDo,com:vCom,qt:vQT,dh:vDH,khvt:vKHVT,hl:vHL,tk:vTK,cgay:vCGay,bh:vBH}[k])();
   capNhatDucBar();
   capNhatDem();
   try{sauKhiVeTab(arguments[2])}catch(e){}
@@ -8991,7 +8993,7 @@ function chiXemDon(){
 </script>
 <script>
 /* ===== 19. PHẦN GIAO DIỆN TẢI SAU (12/10) – SoDo.html, HoatAnh.html: chỉ tải khi cần, nhớ lại theo phiên bản ===== */
-var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "ccc4041753", "CauHinhGay": "a56ca2c673d4eba1", "DonBan": "a3eda6664b52e43a"};
+var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "8e4cb6eff6", "CauHinhGay": "a56ca2c673d4eba1", "DonBan": "a3eda6664b52e43a"};
 var __manh={da:{},cho:{}};
 function ganManh_(nd){
   var js=[], ngoai=String(nd).replace(/<script>([\s\S]*?)<\/script>/g,function(_,x){js.push(x);return ''});
@@ -9913,7 +9915,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '05/12/2026 17:10';
+var KPI_BAN = '05/12/2026 21:01';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -11250,7 +11252,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='2c2b5f4ada', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='882da9a42b', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;
@@ -12488,6 +12490,24 @@ function vKHVT(){
     if(ok&&window.__qtDaNap){ khvtVe(); return; }
     $('main').innerHTML='<div class="ptitle">Kế hoạch vật tư</div><div class="alert a-bd">'+esc(msg||'Không tải được.')+' <button class="btn sm" type="button" onclick="vKHVT()">Thử lại</button></div>';
   });
+}
+</script>
+<script>
+/* ===== 62. HÀNG LẺ + POD (05/12) – Lâm C160 (In UV), Thắng C477 (Hoàn thiện), Linh C191 (Đóng gói) + chủ sở hữu; giao diện ở mảnh QuyTrinh.html, máy chủ kiểm quyền ở layHangLe / hlQuet ===== */
+function hlCoXem(){ return !!(ME&&(ME.laOwner||['C160','C477','C191'].indexOf(String(ME.maNV||'').toUpperCase())>=0)); }
+function vHL(){
+  if(!hlCoXem()){ $('main').innerHTML='<div class="alert a-wn">Tab này mở cho người phụ trách hàng lẻ.</div>'; return; }
+  if(window.__qtDaNap){ hlVe(); return; }
+  $('main').innerHTML='<div class="ptitle">Hàng lẻ + POD</div><div class="pdesc">Đang tải…</div>';
+  taiManh('QuyTrinh',function(ok,msg){ if(tabHienTai!=='hl')return; if(ok&&window.__qtDaNap){ hlVe(); return; }
+    $('main').innerHTML='<div class="ptitle">Hàng lẻ + POD</div><div class="alert a-bd">'+esc(msg||'Không tải được.')+' <button class="btn sm" type="button" onclick="vHL()">Thử lại</button></div>'; });
+}
+/* Mở web bằng link trên tem QR: ?hl=<mã cây> */
+function hlLinkDoc(){
+  if(window.__hlLinkXong||!hlCoXem()) return; window.__hlLinkXong=1;
+  try{ google.script.url.getLocation(function(loc){ var id=loc&&loc.parameter&&loc.parameter.hl; if(!id) return;
+    var chay=function(){ if(!window.HL||!window.hlLinkXuLy) return setTimeout(chay,300); if(HL.d&&HL.d.ds) hlLinkXuLy(String(id).toLowerCase()); else { HL.cho=String(id).toLowerCase(); } };
+    go('hl'); chay(); }); }catch(e){}
 }
 </script>
 </body>

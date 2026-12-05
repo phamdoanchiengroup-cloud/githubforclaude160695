@@ -1,0 +1,75 @@
+// Kiểm thử tab Hàng lẻ + POD (05/12): QR_LIB=<thư mục có qrcode.min.js, html5-qrcode.min.js> node tests/hang-le-web.js <xt.html> [thư mục ảnh]
+const { chromium } = require(process.env.PW || '/opt/node22/lib/node_modules/playwright');
+const fs = require('fs'), XT = process.argv[2], ANH = process.argv[3], LIB = process.env.QR_LIB;
+let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('✓', t); } else { hong++; console.log('✗', t, x === undefined ? '' : JSON.stringify(x).slice(0, 500)); } };
+(async () => {
+  const b = await chromium.launch(); const e = [];
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const vao = async (tk, w) => { const p = w ? await (await b.newContext({ viewport: { width: w, height: 844 } })).newPage() : await ctx.newPage(); p.on('pageerror', x => e.push(tk + ': ' + x.message));
+    await p.route(/fonts\.g|jsdelivr/, r => r.abort());
+    if (LIB) { await p.route(/cdnjs.*qrcode-generator/, r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(LIB + '/qrcode.min.js', 'utf8') })); await p.route(/cdnjs.*html5-qrcode/, r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(LIB + '/html5-qrcode.min.js', 'utf8') })); }
+    await p.route(/cdnjs(?!.*qrcode)/, r => r.abort());
+    await p.goto('file://' + XT); await p.waitForSelector('#xtGoiY');
+    await p.evaluate(tk => { l_tk.value = tk; l_mk.value = 'demo'; login(); }, tk);
+    await p.waitForFunction(tk => document.getElementById('app').style.display === 'block' && window.D && D.me && D.me.tk === tk, tk, { timeout: 60000 }); await p.waitForTimeout(600); return p; };
+  const p = await vao('chienpham');
+  ok(await p.evaluate(() => dsTabHienCo().some(t => t[0] === 'hl')), 'chủ sở hữu thấy tab Hàng lẻ + POD');
+  await p.evaluate(() => go('hl')); await p.waitForFunction(() => window.HL && HL.d && HL.d.ds, null, { timeout: 90000 });
+  let s = await p.evaluate(() => ({ n: HL.d.ds.length, cho: HL.d.ds.filter(x => x.st === 'CHO').length, kenh: [...document.querySelectorAll('.hl-tabs')[0].querySelectorAll('.dh-tabb')].map(x => x.textContent), tt: [...document.querySelectorAll('.hl-tabs')[1].querySelectorAll('.dh-tabb')].map(x => x.textContent), card: document.querySelectorAll('.hl-card').length, coTab: HL.d.ds.every(x => /^(WEB LẺ|POD)/.test(String(x.tab).toUpperCase())) }));
+  ok(s.n > 50 && s.coTab && s.kenh.length === 3 && s.tt.length === 5 && s.card > 0, '3 tab kênh + 5 tab trạng thái, card theo ngày, chỉ đơn Web lẻ / POD', s);
+  ok(await p.evaluate(() => [...document.querySelectorAll('.hl-cdau b')].every(b => /Ngày đặt|Chưa rõ/.test(b.textContent))), 'tab kênh: card theo NGÀY ĐẶT');
+  if (ANH) await p.screenshot({ path: ANH + '/hl-chu.png' });
+  // chủ sở hữu nhận vào UV 2 cây
+  const ids = await p.evaluate(() => HL.d.ds.filter(x => x.st === 'CHO' && x.custom).slice(0, 1).concat(HL.d.ds.filter(x => x.st === 'CHO' && !x.custom).slice(0, 1)).map(x => x.id));
+  await p.evaluate(ids => { HL.cheDo = 'NHAN'; HL.bp = 'UV'; ids.forEach(i => HL.chon[i] = true); hlLamChon(); }, ids);
+  await p.waitForFunction(ids => ids.every(i => HL.d.ds.find(x => x.id === i).st === 'UV'), ids, { timeout: 30000 });
+  ok(true, 'ban điều hành chọn bộ phận UV → 2 cây sang "Đã in"');
+  s = await p.evaluate(ids => { HL.tt = 'UV'; hlVe(); const t = document.getElementById('hlDs').textContent; return { coMa: ids.every(i => t.includes(HL.d.ds.find(x => x.id === i).ma)), card: [...document.querySelectorAll('.hl-cdau b')].map(b => b.textContent) }; }, ids);
+  ok(s.card.every(c => /Ngày nhận|Theo số/.test(c)), 'tab trạng thái: card theo NGÀY NHẬN', s);
+  const ma = await p.evaluate(i => HL.d.ds.find(x => x.id === i), ids[0]);
+  // Thắng (C477) quét tem → Hoàn thiện nhận, hiện mã đơn + SKU + custom
+  const t = await vao('c477');
+  ok(await t.evaluate(() => hlCoXem() && dsTabHienCo().some(x => x[0] === 'hl')), 'Thắng (C477) thấy tab');
+  await t.evaluate(() => go('hl')); await t.waitForFunction(() => window.HL && HL.d && HL.d.ds, null, { timeout: 90000 });
+  ok(await t.evaluate(() => HL.d.bp === 'HT' && !HL.d.chu), 'Thắng: bộ phận Hoàn thiện');
+  await t.evaluate(() => hlQuetMo()); await t.waitForTimeout(800);
+  await t.evaluate(i => hlQuetMa('https://script.google.com/macros/s/X/exec?hl=' + i), ids[0]);
+  await t.waitForFunction(() => document.querySelector('#hlKq .hl-kqo'), null, { timeout: 30000 });
+  s = await t.evaluate(() => document.querySelector('#hlKq .hl-kqo').textContent);
+  ok(s.includes(ma.ma) && (!ma.sku || s.includes(ma.sku)) && (!ma.custom || s.includes(ma.custom.slice(0, 20))) && /Đang Hoàn thiện/.test(s), 'quét tem: hiện MÃ ĐƠN + SKU + yêu cầu custom + trạng thái mới', { s, ma: ma.ma, sku: ma.sku, cus: ma.custom });
+  await t.evaluate(i => hlQuetMa(i), ids[0]); await t.waitForTimeout(1500);
+  ok(await t.evaluate(() => /Đã nhận rồi/.test(document.querySelector('#hlKq .hl-kqo').textContent)), 'quét lại cùng cây → báo "Đã nhận rồi"');
+  if (ANH) await t.screenshot({ path: ANH + '/hl-quet.png' });
+  await t.evaluate(() => hlQuetDong());
+  // Linh (C191): nhận ĐG, rồi gửi khách; báo hỏng cây thứ 2
+  const l = await vao('c191', 390);
+  await l.evaluate(() => go('hl')); await l.waitForFunction(() => window.HL && HL.d && HL.d.ds, null, { timeout: 90000 });
+  await l.evaluate(i => { HL.cheDo = 'NHAN'; HL.chon = {}; HL.chon[i] = true; hlLamChon(); }, ids[0]);
+  await l.waitForFunction(i => HL.d.ds.find(x => x.id === i).st === 'DG', ids[0], { timeout: 30000 });
+  await l.evaluate(i => { window.prompt = () => 'VN123'; HL.cheDo = 'GUI'; HL.chon = {}; HL.chon[i] = true; hlLamChon(); }, ids[0]);
+  await l.waitForFunction(i => HL.d.ds.find(x => x.id === i).st === 'GUI', ids[0], { timeout: 30000 });
+  ok(true, 'Linh: Đóng gói nhận → Gửi khách (có mã vận đơn)');
+  await l.evaluate(i => { let n = 0; window.prompt = () => (n++ ? 'Trầy sơn' : 'HT'); HL.cheDo = 'HONG'; HL.chon = {}; HL.chon[i] = true; hlLamChon(); }, ids[1]);
+  await l.waitForFunction(i => HL.d.ds.find(x => x.id === i).lai === 'HT', ids[1], { timeout: 30000 });
+  ok(await l.evaluate(() => { HL.tt = 'LAI'; HL.q = ''; hlVe(); return document.querySelectorAll('#hlDs .hl-card').length >= 1 && /làm lại tại Hoàn thiện/.test((()=>{ const k = Object.keys(HL.mo); document.querySelector('#hlDs .hl-cdau').click(); return document.getElementById('hlDs').textContent; })()); }), 'báo hỏng → cây vào tab "Làm lại" (làm lại tại Hoàn thiện)');
+  ok(await l.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'điện thoại 390 px không tràn ngang');
+  if (ANH) await l.screenshot({ path: ANH + '/hl-dt.png' });
+  // tải lại từ máy chủ: trạng thái giữ nguyên (đọc nhật ký) + Sheet đơn được ghi số
+  await l.evaluate(() => { HL.d = null; hlTai(true); }); await l.waitForFunction(() => window.HL && HL.d && HL.d.ds, null, { timeout: 90000 });
+  s = await l.evaluate(ids => ({ a: HL.d.ds.find(x => x.id === ids[0]), b: HL.d.ds.find(x => x.id === ids[1]) }), ids);
+  ok(s.a && s.a.st === 'GUI' && s.b && s.b.lai === 'HT', 'tải lại: trạng thái lấy đúng từ nhật ký HangLeTheoDoi', s);
+  s = await l.evaluate(id => { const nk = __MAY_CHU.doc_('HangLeTheoDoi'); return nk.filter(r => r.Id === id).map(r => r.HanhDong + ':' + r.BoPhan).join(','); }, ids[0]);
+  ok(s === 'NHAN:DG,GUI:', 'nhật ký ghi từng lần quét (bản xem thử: mỗi trang có máy chủ giả lập riêng)', s);
+  // in tem
+  await p.evaluate(ids => { HL.chon = {}; ids.forEach(i => HL.chon[i] = true); window.print = () => {}; hlInTem(1); }, [ids[1]]);
+  await p.waitForFunction(() => window.__hlTem, null, { timeout: 20000 }).catch(() => {});
+  s = await p.evaluate(i => { const x = HL.d.ds.find(y => y.id === i); return { tem: (window.__hlTem || '').split('class="t"').length - 1, svg: /<svg/.test(window.__hlTem || ''), can: /^(NGON|CHUOI|NOI|GAY1K|PK)$/.test(x.loai) ? 1 : 2, loai: x.loai }; }, ids[1]);
+  ok(s.tem === s.can && s.svg, 'in tem: gậy 2 khúc = 2 tem (gậy + chuôi), ngọn / chuôi lẻ = 1 tem, có mã QR', s);
+  if (ANH && LIB) { const w = await (await b.newContext()).newPage(); await w.setContent(await p.evaluate(() => window.__hlTem)); await w.pdf({ path: ANH + '/hl-tem.pdf', format: 'A4' }); }
+  // người khác không thấy
+  const k = await vao('tpdg');
+  ok(await k.evaluate(() => !hlCoXem() && !dsTabHienCo().some(x => x[0] === 'hl')), 'trưởng phòng Đóng gói (không trong danh sách) không thấy tab');
+  ok(await k.evaluate(() => new Promise(r => call('layHangLe', [], x => r(!x.ok)))), 'máy chủ chặn layHangLe với người ngoài danh sách');
+  ok(!e.length, 'không lỗi JavaScript', e);
+  console.log(`\n${dat}/${dat + hong} đạt`); await b.close(); process.exit(hong ? 1 : 0);
+})();

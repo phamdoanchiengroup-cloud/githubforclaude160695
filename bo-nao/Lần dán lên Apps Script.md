@@ -4,6 +4,7 @@ Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[KPI Tổng quan và cách dựng]] · [[00 Mục lục]]
 
 ## Web KPI – đã dán (theo sheet thật đọc ngày 21/10)
+- **05/12 (2) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html – tab Hàng lẻ + POD (tem QR). Lần quét đầu web tự tạo sheet HangLeTheoDoi trong CSDL KPI. – [[KPI Hàng lẻ + POD – tem QR (05-12)]]
 - **05/12 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, DonBan.html – nút Lệnh sản xuất; bỏ kênh A ĐÔNG, Nội địa thay chỗ, OEM cuối. – [[Nhật ký thay đổi]]
 - **01/12 (3) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, DonBan.html – kênh NỘI ĐỊA vào làn A Đông. – [[Nhật ký thay đổi]]
 - **01/12 (2) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, DonBan.html, SoDo.html – chữ "Chủ sở hữu" → "Ban điều hành". – [[Nhật ký thay đổi]]
