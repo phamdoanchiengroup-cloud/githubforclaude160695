@@ -85,7 +85,17 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   s = await cn.evaluate(() => document.querySelector('#hlXemN').textContent);
   ok(!(await cn.evaluate(() => hlCoXem())) && /Trạng thái/.test(s) && s.length > 30, 'công nhân (không có tab) quét tem → xem được mã đơn, SKU, custom, trạng thái', s.slice(0, 200));
   // in tem
-  await p.evaluate(ids => { HL.chon = {}; ids.forEach(i => HL.chon[i] = true); window.print = () => {}; hlInTem(1); }, [ids[1]]);
+  p.on('dialog', d => d.accept());
+  // 07/12: nút 🖨 trên đầu chỉ in cây đã tích; chưa tích thì không in gì
+  s = await p.evaluate(() => { HL.chon = {}; window.__hlTem = ''; hlVe(); const nut = [...document.querySelectorAll('#main .hl-nut button')].find(b => /In tem/.test(b.textContent)); nut.click(); return { nhan: nut.textContent, tem: window.__hlTem }; });
+  ok(/đã chọn/.test(s.nhan) && !s.tem, 'nút "In tem đã chọn": chưa tích thì không in', s.nhan);
+  s = await p.evaluate(() => { const ds = hlDs().filter(x => x.st !== 'GUI'); HL.chon = {}; HL.chon[ds[0].id] = true; HL.chon[ds[1].id] = true; hlDemChon(); return { dem: document.getElementById('hlDemChon').textContent, ma: [ds[0].ma, ds[1].ma], n: hlDs().length }; });
+  ok(s.dem === ' (2)', 'nút in hiện số cây đã tích (2)', s);
+  await p.evaluate(() => { window.__hlTem = ''; [...document.querySelectorAll('#main .hl-nut button')].find(b => /In tem/.test(b.textContent)).click(); });
+  await p.waitForFunction(() => window.__hlTem, null, { timeout: 20000 }).catch(() => {});
+  s = await p.evaluate(() => { const ids = Object.keys(HL.chon), xs = HL.d.ds.filter(y => ids.includes(y.id)), can = xs.reduce((t, x) => t + (/^(NGON|CHUOI|NOI|GAY1K|PK)$/.test(x.loai) ? 1 : 2), 0); return { tem: (window.__hlTem || '').split('class="t"').length - 1, can, tong: HL.d.ds.length }; });
+  ok(s.tem === s.can, 'chỉ in đúng 2 cây đã tích, không in cả mục', s);
+  await p.evaluate(ids => { HL.chon = {}; ids.forEach(i => HL.chon[i] = true); window.print = () => {}; window.__hlTem = ''; hlInTem(1); }, [ids[1]]);
   await p.waitForFunction(() => window.__hlTem, null, { timeout: 20000 }).catch(() => {});
   s = await p.evaluate(i => { const x = HL.d.ds.find(y => y.id === i); return { tem: (window.__hlTem || '').split('class="t"').length - 1, svg: /<svg/.test(window.__hlTem || ''), can: /^(NGON|CHUOI|NOI|GAY1K|PK)$/.test(x.loai) ? 1 : 2, loai: x.loai }; }, ids[1]);
   ok(s.tem === s.can && s.svg, 'in tem: gậy 2 khúc = 2 tem (gậy + chuôi), ngọn / chuôi lẻ = 1 tem, có mã QR', s);
