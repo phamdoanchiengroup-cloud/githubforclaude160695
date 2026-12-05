@@ -24,7 +24,7 @@ Lunar.gs	9371
 NghiemChung.gs	27779
 NghiemChungUI.html	11264
 PhoiNgau.gs	59818
-Script.html	888792
+Script.html	896195
 Styles.html	273492
 TaiKhoan.gs	32477
 ThaiAt.gs	40109

@@ -27,7 +27,7 @@
     });
   }
   /** Mã phiên bản giao diện – phải trùng với Index.html (meta tcc-ban) và Styles.html (--tcc-ban) */
-  var BAN_GIAO_DIEN = '2026.11.28.1';
+  var BAN_GIAO_DIEN = '2026.12.05.1';
   /* 25/10: ảnh ngũ hành + 12 con giáp + bìa PDF mới của chủ dự án (tuvi-app/anh/*.webp) qua jsDelivr, ghim theo mã lần lưu */
   var TCC_ANH_CDN = 'https://cdn.jsdelivr.net/gh/phamdoanchiengroup-cloud/githubforclaude160695@19203fbd20433f395336269a411f8aebcf990086/tuvi-app/anh/';
   var ANH_HANH = { 'Mộc': 'NguHanhMoc', 'Hỏa': 'NguHanhHoa', 'Thổ': 'NguHanhTho', 'Kim': 'NguHanhKim', 'Thủy': 'NguHanhThuy' };
@@ -7091,6 +7091,11 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     if ($('pdfType').querySelector('option[value="gon"]')) $('pdfType').querySelector('option[value="gon"]').disabled = khoaPdf;   // bản gọn cùng quyền với bản đầy đủ; bản tóm tắt mở cho mọi người
     $('pdfLock').innerHTML = khoaPdf ? '🔒 PDF bản đầy đủ cần mở khóa – ' + fmtXu(giaPhan('pdf').xu) + (state.token ? '. ' : ' (đăng nhập để mua). ') +
       '<button type="button" class="btn btn-ghost btn-sm" data-mua="pdf">Mở khóa</button>' : '';
+    // 5/12 (chủ dự án): PDF chỉ chứa phần khách đã mua → bản xem thử (hé lộ + trang mời mua) chỉ dành cho chủ sở hữu / VIP soạn cho khách của họ
+    var demoOpt = $('pdfType').querySelector('option[value="demo"]'), coDemo = toanQuyen();
+    if (demoOpt) { demoOpt.disabled = !coDemo; demoOpt.hidden = !coDemo; }
+    if ($('pdfOffer') && $('pdfOffer').closest('.field')) $('pdfOffer').closest('.field').hidden = !coDemo;
+    if (!coDemo && $('pdfType').value === 'demo') $('pdfType').value = khoaPdf ? 'tomtat' : 'full';
     if (khoaPdf && ($('pdfType').value === 'full' || $('pdfType').value === 'gon')) $('pdfType').value = 'tomtat';
     try { $('pdfBrand').value = storeGet('tcc_pdf_brand') || ''; $('pdfContact').value = storeGet('tcc_pdf_contact') || ''; $('pdfOffer').value = storeGet('tcc_pdf_offer') || ''; } catch (e) {}
     $('pdfModal').classList.add('show');
@@ -7192,7 +7197,6 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     ds = ds.filter(function (x) { return x && x[1] != null && x[1] !== ''; });
     return ds.length ? '<div class="bc-o bc-nguyen">' + ds.map(function (x) { return '<div><small>' + bcE(x[0]) + '</small><b>' + bcE(x[1]) + '</b>' + (x[2] ? '<em>' + bcE(x[2]) + '</em>' : '') + '</div>'; }).join('') + '</div>' : '';
   }
-  function bcKhoa(t) { return '<p class="bc-khoa">🔒 ' + bcE(t || 'Phần này chưa mở trong tài khoản – báo cáo chỉ in phần đã mở.') + '</p>'; }
   function bcDoan(doan) {   // [{tieuDe, text, list}] → đoạn văn dễ hiểu
     return (doan || []).map(function (d) {
       return '<div class="bc-doan">' + (d.tieuDe ? '<h4>' + bcE(d.tieuDe) + '</h4>' : '') + bcP(d.text) + (d.list && d.list.length ? bcDs(d.list) : '') + '</div>';
@@ -7257,7 +7261,7 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     return h;
   }
   function pdfDuyen(res) {
-    var P = bcT(res).phoiNgau; if (!P) return bcKhoa('Phần tình duyên – phối ngẫu chưa mở trong tài khoản.');
+    var P = bcT(res).phoiNgau; if (!P) return '';   // 5/12: phần chưa mua thì bỏ hẳn khỏi PDF (không in dòng khóa)
     var h = bcH2(P.tieuDe || 'Chân dung người bạn đời') + bcDs(P.ketLuan);
     var H = P.tuoiHop;
     if (H && H.tot && H.tot.length) {
@@ -7282,11 +7286,12 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     var T = bcT(res), D = T.duongDoi, h = '';
     if (D) {
       if (D.ketLuan && D.ketLuan.length) h += bcHop('Nhìn cả cuộc đời', bcDs(D.ketLuan));
-      if (D.chang && D.chang.length) {
+      if (D.chang && D.chang.some(function (c) { return !c.khoa; })) {
         h += bcH2('Các chặng đời', 'mỗi chặng 10 năm');
         D.chang.forEach(function (c) {
+          if (c.khoa) return;   // 5/12: chặng thuộc đại vận chưa mua – bỏ khỏi PDF
           h += '<div class="bc-chang' + (c.isNow ? ' nay' : '') + '">' + bcH3(c.khoang + ' · ' + c.nam, '<span class="bc-chip ' + (/Tốt|Rất/.test(c.danhGia) ? 'tot' : /Kém|Xấu/.test(c.danhGia) ? 'xau' : 'vua') + '">' + bcE(c.danhGia) + (c.isNow ? ' · hiện tại' : '') + '</span>') +
-            bcDs((c.lines || []).filter(function (l) { return /^[✓✗◇]/.test(l); })) + (c.khoa ? bcKhoa('Lời luận chặng này chưa mở.') : '') + '</div>';
+            bcDs((c.lines || []).filter(function (l) { return /^[✓✗◇]/.test(l); })) + '</div>';
         });
       }
     }
@@ -7298,6 +7303,7 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
   }
   function pdfVh(res) {
     var T = bcT(res), h = '', vy = res.tuvi.info.viewYear, DV = T.daiVanSau && T.daiVanSau.ds;
+    if (DV) DV = DV.filter(function (d) { return !d.khoa; });   // 5/12: đại vận chưa mua – bỏ khỏi PDF
     if (DV && DV.length) {
       h += bcH2('Đại vận 10 năm', 'năm hệ cùng nhìn');
       var HUONG = { tot: '▲ thuận', xau: '▼ thử thách', vua: '● bình' }, soTruoc = 0;
@@ -7305,16 +7311,16 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
         var qua = d.den < vy, tot = d.he.filter(function (x) { return x.huong === 'tot'; }).length, xau = d.he.filter(function (x) { return x.huong === 'xau'; }).length;
         var nhan = tot > xau ? 'tot' : xau > tot ? 'xau' : 'vua';
         h += '<div class="bc-dv' + (d.isNow ? ' nay' : '') + (qua ? ' qua' : '') + '">' + bcH3(d.khoang + ' · ' + d.nam + '–' + d.den, '<span class="bc-chip ' + nhan + '">' + tot + ' thuận · ' + xau + ' thử thách' + (d.isNow ? ' · hiện tại' : '') + '</span>');
-        if (d.khoa) h += bcKhoa('Lời luận đại vận này chưa mở – chỉ có hướng đánh giá của từng hệ.');
-        else if (!qua && soTruoc++ < 4) h += '<ul class="bc-ul bc-he-ds">' + d.he.map(function (x) { return '<li class="' + x.huong + '"><b>' + bcE(x.he) + '</b> <span class="bc-he">' + HUONG[x.huong] + '</span> – ' + bcE(x.y || '') + '</li>'; }).join('') + '</ul>';
+        if (!qua && soTruoc++ < 4) h += '<ul class="bc-ul bc-he-ds">' + d.he.map(function (x) { return '<li class="' + x.huong + '"><b>' + bcE(x.he) + '</b> <span class="bc-he">' + HUONG[x.huong] + '</span> – ' + bcE(x.y || '') + '</li>'; }).join('') + '</ul>';
         h += '</div>';
       });
     }
-    var H = T.hoSoNam;
-    if (H && !H.loi) {
+    var H = T.hoSoNam, kcMo = H && !H.loi ? (H.khiaCanh || []).filter(function (x) { return !x.khoa; }) : [];
+    // 5/12: năm chưa mua bức tranh chung – bỏ dòng mồi, chỉ giữ khía cạnh thuộc chủ đề đã mua; không còn gì thì bỏ cả mục năm
+    if (H && !H.loi && (!H.khoa || kcMo.length)) {
       h += bcH2('Năm ' + H.nam + ' (' + (H.canChi || '') + ')', H.tuoi ? H.tuoi + ' tuổi mụ' : '');
-      h += bcDs(H.tom);
-      if (H.khiaCanh && H.khiaCanh.length) h += bcBang(['Khía cạnh', 'Nhận định', 'Ghi chú'], H.khiaCanh.map(function (x) {
+      if (!H.khoa) h += bcDs(H.tom);
+      if (kcMo.length) h += bcBang(['Khía cạnh', 'Nhận định', 'Ghi chú'], kcMo.map(function (x) {
         return ['<b>' + bcE(x.ten) + '</b>', '<span class="bc-chip ' + (x.huong === 'tot' ? 'tot' : x.huong === 'xau' ? 'xau' : 'vua') + '">' + bcE(x.nhan) + '</span>', bcE(x.cau || '')];
       }));
       if (H.hanhDong && H.hanhDong.length) {
@@ -7324,22 +7330,21 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
             (a.khi ? '<p class="bc-p bc-nho">' + bcE(a.khi) + '.</p>' : '') + bcP(a.lam) + '</div>';
         });
       }
-      if (H.khoa) h += bcKhoa('Vận năm ' + H.nam + ' chưa mở – báo cáo chỉ in phần mồi.');
     }
-    var M = T.hoSoThang;
-    if (M && M.thang && M.thang.length) {
+    var M = T.hoSoThang, thMo = M && M.thang ? M.thang.filter(function (m) { return !m.khoa; }) : [];   // 5/12: tháng chưa mua – bỏ khỏi PDF
+    if (thMo.length) {
       h += bcH2('12 tháng âm lịch năm ' + (M.nam || vy));
-      h += bcBang(['Tháng', 'Thời gian', 'Đánh giá', 'Điều đáng chú ý'], M.thang.map(function (m) {
+      h += bcBang(['Tháng', 'Thời gian', 'Đánh giá', 'Điều đáng chú ý'], thMo.map(function (m) {
         var dg = m.danhGia || '', c = /vàng|Thuận/.test(dg) ? 'tot' : /giữ|Thận/.test(dg) ? 'xau' : 'vua';
         var y = [].concat((m.noiBat || []).map(function (x) { return x.ngan; }), (m.canPhong || []).map(function (x) { return 'để ý ' + x.ngan; })).slice(0, 3).join('; ');
-        return ['<b>' + m.thang + '</b>' + (m.nay ? ' <span class="bc-he">tháng này</span>' : ''), bcE((m.tu || '') + ' – ' + (m.den || '')), '<span class="bc-chip ' + c + '">' + bcE(dg) + '</span>', m.khoa ? '🔒' : bcE(y)];
+        return ['<b>' + m.thang + '</b>' + (m.nay ? ' <span class="bc-he">tháng này</span>' : ''), bcE((m.tu || '') + ' – ' + (m.den || '')), '<span class="bc-chip ' + c + '">' + bcE(dg) + '</span>', bcE(y)];
       }), 'bc-thang');
     }
     return h;
   }
   function pdfBien(res) {
     var T = bcT(res), B = T.bienCo, H = T.hoiTu;
-    if (!B && !H) return bcKhoa('Phần biến cố chưa mở trong tài khoản.');
+    if (!B && !H) return '';   // 5/12: chưa mua – bỏ hẳn chương
     var h = '';
     if (B && B.nong && B.nong.length) {
       h += bcH2('Những năm "nóng" phía trước', 'nhiều biến cố cùng dồn về');
@@ -7465,8 +7470,73 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
   function pdfTuWeb(pageId, RUT, k) {
     var goc = $(pageId); if (!goc || goc.textContent.replace(/\s+/g, ' ').length < 200) return '';
     var c = t3Phang(pdfLamSach(goc.cloneNode(true), goc.querySelectorAll('canvas')));   // 17/11: bỏ tầng 1–2, trải phẳng tầng 3
+    pdfBoKhoa(c);   // 5/12: PDF chỉ chứa phần khách đã mua
     if (RUT) pdfCatTheoQuyTac(c, RUT, k);
+    pdfDonRong(c);
+    if (c.textContent.replace(/\s+/g, ' ').trim().length < 200) return '';
     return '<div class="pdf-web">' + c.innerHTML + '</div>';
+  }
+  /* ---------- 5/12 (chủ dự án): PDF chỉ chứa nội dung khách đã mua ----------
+     Trên web, phần chưa mua hiện thành thẻ khóa / hé lộ / nút giá / dòng "🔒 … nằm trong phần …" (máy chủ đã cắt lời luận).
+     pdfBoKhoa bỏ hẳn những thứ đó khỏi bản chép (cả mục chứa dòng khóa: dòng bảng, mục danh sách, ô lịch, khối gập);
+     pdfDonRong dọn khung rỗng và tiêu đề mồ côi còn lại sau khi bỏ. */
+  var PDF_KHOA_SEL = '.lock-cta, .khoa-phan, .th6-cta, .bdk-khoa, .khoa-gd, .khoa-nho, .t3-khoa, .ud-row, .gia-bac, .gia-row, .gia-list, .moi-ban, .tl-moi, ' +
+    '.ncd-the.khoa, .ncd-tien, .gd-qh-khoa, .demo-card, .demo-an, .demo-lo, .vt-khoa, .ti-khoa, .km-cta, .ta-helo, .hsn-sk.khoa, .hsn-cd-moi, .dvs-the.khoa, .dv-khoa, ' +
+    '.lg-block.khoa, .n27-moi, .n27-mua, .n27-helo, .meo-mua, .nhan-mien, [data-mua], [data-dang-ky], [data-login], [data-den]';
+  var PDF_KHOA_RE = /🔒|nằm trong (phần (Vận năm|vận hạn|Vận hạn|đại vận|bức tranh chung|Biến cố)|4 chủ đề|chủ đề năm|Đồng hành|đại vận \d)|nằm trong chủ đề |(Lời luận|Phần|Vận năm|bức tranh chung|Năm \d{4}[^.]{0,30})[^.]{0,30} chưa mở|mở cùng Vận năm|mở Vận năm để|Có trong bức tranh chung|Mở khóa|Mở khoá|bản đầy đủ chặng này/;
+  var PDF_MUC = 'tr, li, summary, .ts-lich > span, .gn-the, .hsn-sk, .ncd-the, .dvs-the, .cv-doan';
+  var PDF_KHOI = /^(P|DIV|LI|TR|TD|TH|DD|DT|H1|H2|H3|H4|H5|H6|SUMMARY|BLOCKQUOTE|SECTION|ARTICLE|DETAILS|UL|OL|TABLE)$/;
+  function pdfBo(x) { var p = x.parentNode; if (!p) return; p.removeChild(x); if (p.setAttribute) p.setAttribute('data-pdf-bo', '1'); }   // đánh dấu chỗ vừa bỏ để chỉ dọn quanh đó
+  function pdfBoKhoa(c) {
+    Array.prototype.forEach.call(c.querySelectorAll(PDF_KHOA_SEL), function (x) { if (c.contains(x)) pdfBo(x); });
+    var khop = Array.prototype.filter.call(c.querySelectorAll('*'), function (x) { return PDF_KHOA_RE.test(x.textContent); });
+    khop = khop.filter(function (x) { return !khop.some(function (y) { return y !== x && x.contains(y); }); });   // phần tử sâu nhất chứa dòng khóa
+    khop.forEach(function (x) {
+      if (!c.contains(x)) return;
+      var muc = x.closest(PDF_MUC);
+      if (muc && c.contains(muc)) {
+        if (muc.tagName === 'SUMMARY') muc = muc.parentNode;   // khối gập có dấu 🔒 ở tiêu đề: bỏ cả khối
+        pdfBo(muc);
+        return;
+      }
+      var k = x; while (k !== c && !PDF_KHOI.test(k.tagName)) k = k.parentNode;
+      if (k === c) k = x;
+      // khối lớn chỉ lẫn một câu khóa: bỏ riêng câu/phần tử đó, giữ phần còn lại
+      if (k.textContent.replace(/\s+/g, ' ').length > 420 && k.querySelector('p, li, tr, div')) k = x;
+      pdfBo(k);
+    });
+    return c;
+  }
+  function pdfCoNoiHtml(html) { var d = document.createElement('div'); d.innerHTML = html; return pdfCoNoi(d); }
+  function pdfSachKhoa(html) { var d = document.createElement('div'); d.innerHTML = html; return pdfDonRong(pdfBoKhoa(d)).innerHTML; }
+  var PDF_TIEU = 'h1, h2, h3, h4, h5, h6, .panel-title, .tg-head, .dd-h, .cvdh-tieude';
+  function pdfCap(x) { var m = /^H([1-6])$/.exec(x.tagName); return x.classList.contains('panel-title') ? 2 : x.classList.contains('tg-head') ? 2 : m ? +m[1] : 4; }
+  function pdfLaTieu(x) { return !!(x && x.nodeType === 1 && x.matches(PDF_TIEU)); }
+  function pdfCoNoi(x) {   // còn nội dung thật (chữ ngoài tiêu đề, ảnh, biểu đồ)
+    if (x.querySelector('img, svg, canvas')) return true;
+    var t = x.cloneNode(true);
+    Array.prototype.forEach.call(t.querySelectorAll(PDF_TIEU + ', summary'), function (h) { if (h.parentNode) h.parentNode.removeChild(h); });
+    return t.textContent.replace(/\s+/g, '').length > 0;
+  }
+  function pdfDonRong(c) {
+    function quanh(x) { return x.hasAttribute('data-pdf-bo') || !!x.querySelector('[data-pdf-bo]'); }   // chỉ dọn chỗ có phần vừa bị bỏ
+    for (var lan = 0; lan < 6; lan++) {
+      var doi = 0;
+      Array.prototype.forEach.call(c.querySelectorAll('table'), function (t) { if (t.parentNode && c.contains(t) && quanh(t) && !t.querySelector('tbody tr, tr td')) { pdfBo(t.closest('.tbl-wrap') || t); doi++; } });
+      Array.prototype.forEach.call(c.querySelectorAll('ul, ol, .ts-lich, details, .panel, .tg, section, .lg-block, .bc-nguyen, .cung-van-de-hieu, .cv-doan, .gn, .gn-luoi, .tbl-wrap'), function (x) {
+        if (x.parentNode && c.contains(x) && quanh(x) && !pdfCoNoi(x)) { pdfBo(x); doi++; }
+      });
+      Array.prototype.slice.call(c.querySelectorAll(PDF_TIEU)).reverse().forEach(function (h) {   // tiêu đề mồ côi: không có gì theo sau, hoặc ngay sau là tiêu đề cùng cấp / cấp cao hơn
+        if (!h.parentNode || !c.contains(h) || h.closest('summary') || !h.parentNode.hasAttribute('data-pdf-bo')) return;
+        var s = h.nextElementSibling;
+        while (s && !s.textContent.trim() && !s.querySelector('img, svg, canvas') && !/^(IMG|SVG|CANVAS)$/i.test(s.tagName)) s = s.nextElementSibling;
+        if (!s || pdfLaTieu(s) && pdfCap(s) <= pdfCap(h)) { pdfBo(h); doi++; }
+      });
+      if (!doi) break;
+    }
+    Array.prototype.forEach.call(c.querySelectorAll('[data-pdf-bo]'), function (x) { x.removeAttribute('data-pdf-bo'); });
+    if (c.removeAttribute) c.removeAttribute('data-pdf-bo');
+    return c;
   }
   /* ---------- Bản gọn / bản tóm tắt: cắt nội dung tab theo quy tắc PDF_RUT (chuyên gia content-creator chọn lọc, 25/10) ---------- */
   var PDF_RUT_DANG = null, PDF_KIEU = 'full';
@@ -7481,19 +7551,19 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     if (!ch || typeof ch !== 'object') return;
     if (ch.deHieuDoan) Array.prototype.forEach.call(c.querySelectorAll('.dh-panel .cung-van-de-hieu'), function (kh, i) {   // phần "Luận giải dễ hiểu": giữ N khối đầu hoặc các khối có tiêu đề trong danh sách
       var t = kh.querySelector('.cvdh-tieude'), ten = t ? t.textContent.replace(/\s*\d+[,.]?\d*\/10\s*$/, '').trim() : '';
-      if (typeof ch.deHieuDoan === 'number' ? i >= ch.deHieuDoan : !pdfKhop(ten, ch.deHieuDoan)) kh.remove();
+      if (typeof ch.deHieuDoan === 'number' ? i >= ch.deHieuDoan : !pdfKhop(ten, ch.deHieuDoan)) pdfBo(kh);
     });
     var giu = ch.giuKhoi, bo = ch.boKhoi;
     Array.prototype.slice.call(c.children).forEach(function (el) {
       var ten = pdfTenKhoi(el);
-      if (bo && ten && pdfKhop(ten, bo)) { el.remove(); return; }
+      if (bo && ten && pdfKhop(ten, bo)) { pdfBo(el); return; }
       if (giu) {
         if (ten && pdfKhop(ten, giu)) return;
         var panels = el.querySelectorAll('.panel'), con = 0;
-        Array.prototype.forEach.call(panels, function (p) { var t = pdfTenKhoi(p); if (t && pdfKhop(t, giu)) con++; else p.remove(); });
-        if (!con) el.remove();
+        Array.prototype.forEach.call(panels, function (p) { var t = pdfTenKhoi(p); if (t && pdfKhop(t, giu)) con++; else pdfBo(p); });
+        if (!con) pdfBo(el);
       } else if (bo) {
-        Array.prototype.forEach.call(el.querySelectorAll('.panel'), function (p) { var t = pdfTenKhoi(p); if (t && pdfKhop(t, bo)) p.remove(); });
+        Array.prototype.forEach.call(el.querySelectorAll('.panel'), function (p) { var t = pdfTenKhoi(p); if (t && pdfKhop(t, bo)) pdfBo(p); });
       }
     });
   }
@@ -7783,7 +7853,7 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
   /** Bản ngắn cho các chương máy dựng (rutGon: 'ngan') */
   function pdfRutNgan(k, html) {
     var d = document.createElement('div'); d.innerHTML = html;
-    function bo(sel) { Array.prototype.forEach.call(d.querySelectorAll(sel), function (x) { x.remove(); }); }
+    function bo(sel) { Array.prototype.forEach.call(d.querySelectorAll(sel), function (x) { pdfBo(x); }); }
     if (k === 'linhvuc') Array.prototype.forEach.call(d.querySelectorAll('.bc-lv'), function (lv) {
       var p = lv.querySelector('.bc-p'), giu = false;
       Array.prototype.slice.call(lv.children).forEach(function (x) { if (x === p) { giu = true; return; } if (giu && !x.classList.contains('bc-hop')) x.remove(); });
@@ -7791,8 +7861,8 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     if (k === 'nguoi') bo('.bc-tbl, table');
     if (k === 'duyen') { bo('table'); bo('.bc-nho'); }
     if (k === 'doi') { bo('.bc-chang:not(.nay) ul'); bo('table'); }
-    if (k === 'vh') { bo('.bc-dv:not(.nay)'); Array.prototype.slice.call(d.querySelectorAll('.bc-sk')).slice(3).forEach(function (x) { x.remove(); }); }
-    return d.innerHTML;
+    if (k === 'vh') { bo('.bc-dv:not(.nay)'); Array.prototype.slice.call(d.querySelectorAll('.bc-sk')).slice(3).forEach(function (x) { pdfBo(x); }); }
+    return pdfDonRong(d).innerHTML;   // 5/12: dọn tiêu đề mồ côi sau khi cắt (vd. "Đại vận 10 năm" khi vận hiện tại chưa mua)
   }
   /** Nền sáng: mọi ô còn nền tối (màu cứng của giao diện Hologram) đổi sang nền giấy, chữ sáng đổi sang chữ đậm – đo bằng màu thật trên trang */
   function pdfSangHoa(root) {
@@ -7974,6 +8044,9 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     if (PDF_DANG) { toast(PDF_DANG.huy ? 'Đang dừng bản PDF cũ – thử lại sau giây lát.' : 'Đang dựng một bản PDF – chờ xong hoặc bấm Hủy trên thẻ tiến trình góc dưới.', true); return; }
     if ((kieu === 'gon' || kieu === 'tomtat') && !PDF_RUT[kieu]) { toast('Bản gọn / tóm tắt đang hoàn thiện – hãy chọn bản đầy đủ hoặc bản xem thử.', true); return; }
     var res = state.result, RUT = (kieu === 'gon' || kieu === 'tomtat') && PDF_RUT[kieu] ? PDF_RUT[kieu] : null;
+    // 5/12: chặn ở cả hàm dựng (không chỉ hộp chọn) – bản đầy đủ / gọn cần quyền pdf, bản xem thử chỉ cho toàn quyền
+    if ((kieu === 'full' || kieu === 'gon') && (res.khach || (res.quyen && !res.quyen.pdf))) { toast('PDF bản đầy đủ cần mở khóa – hãy chọn bản tóm tắt.', true); return; }
+    if (demo && !toanQuyen()) { toast('Bản xem thử chỉ dành cho tài khoản chủ sở hữu.', true); return; }
     PDF_RUT_DANG = RUT; PDF_KIEU = kieu || (demo ? 'demo' : 'full');
     if (RUT) chon = chon.filter(function (k) { return (RUT.chuong || {})[k] !== 'bo'; });
     if (tongKhoa(res) && !demo) chon = chon.filter(function (k) { return ['tom', 'linhvuc', 'nguoi', 'duyen', 'doi', 'them'].indexOf(k) < 0; });   // Tổng hợp 6 hệ chưa mở
@@ -8175,9 +8248,12 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
       kiemHuy(); pdfThe('chay', 'Đang soạn nội dung…', 20);
       chon.forEach(function (k) {
         var noi = demo ? demoPhan(res, k) : pdfNoiDung(res, k, anhLaSo, kichLaSo);
+        if (!demo && noi && !PDF_WEB[k]) noi = pdfSachKhoa(noi);   // 5/12: phần dựng từ dữ liệu (không chép web) cũng bỏ dòng khóa của máy chủ
+        if (!demo && noi && !pdfCoNoiHtml(noi)) noi = '';   // chỉ còn tiêu đề: không dựng chương (mục lục cũng không liệt kê)
         if (RUT && noi) {
           var qk = (RUT.chuong || {})[k];
           if (qk && qk.rutGon === 'ngan') noi = pdfRutNgan(k, noi);
+          if (noi && !pdfCoNoiHtml(noi)) noi = '';   // 5/12: cắt xong chỉ còn tiêu đề (phần chưa mua đã bỏ) – bỏ cả chương, không in lời dẫn
           var dan = kieu === 'tomtat' && PDF_RUT.loiMo && PDF_RUT.loiMo.chuong && PDF_RUT.loiMo.chuong[k];
           if (dan) noi = '<p class="bc-p bc-dan">' + bcE(dan) + '</p>' + noi;
         }
