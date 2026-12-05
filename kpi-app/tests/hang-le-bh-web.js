@@ -24,6 +24,12 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   s = await p.evaluate(() => { const n = HL.d.ds.filter(x => hlKenhCua(x) === HL.kenh).length; document.querySelector('.hl-cdau').click(); return { n, hien: hlLoc().length, cb: document.querySelectorAll('#hlDs input[type=checkbox]').length, dong: document.querySelectorAll('#hlDs button.hl-dong').length, tac: document.querySelectorAll('.hl-tac').length, tt: (document.querySelector('#hlDs button.hl-dong') || {}).textContent || '' }; });
   ok(s.n === s.hien && s.dong > 0 && !s.cb && !s.tac, 'tab kênh = mọi cây của kênh; dòng chỉ xem, không ô tích, không nút thao tác', s);
   ok(/Chưa in|Đã in UV|Đang hoàn thiện|Đóng gói đã nhận|Đã gửi khách|Làm lại/.test(s.tt), 'mỗi dòng ghi rõ trạng thái', s.tt);
+  // 07/12: cây đang ở Hoàn thiện có dòng "Dự kiến Đóng gói nhận" = ngày HT quét nhận + 2
+  s = await p.evaluate(() => { const z = HL.d.ds.find(y => y.st === 'HT' && !y.lai); if (!z) return { khongHT: 1 };
+    const quet = Object.assign({}, z, { doan: 0, luc: '2026-12-05 10:00' }), cu = Object.assign({}, z, { doan: 0, luc: '2026-12-01 10:00' });
+    return { sheet: /chưa tính được/.test(hlDongXem(z)), quet: hlDongXem(quet).match(/Dự kiến Đóng gói nhận: [^<]*/)[0], cu: hlDongXem(cu).match(/Dự kiến Đóng gói nhận: [^<]*/)[0],
+      khac: HL.d.ds.filter(y => y.st !== 'HT').slice(0, 40).some(y => /Dự kiến Đóng gói/.test(hlDongXem(y))) }; });
+  ok(!s.khongHT && s.sheet && /07\/12 \(hôm nay\)/.test(s.quet) && /03\/12 \(đã quá dự kiến\)/.test(s.cu) && !s.khac, 'Đang Hoàn thiện: hiện "Dự kiến Đóng gói nhận" = ngày HT nhận + 2 (quá hạn tô đỏ); chưa quét thì ghi rõ chưa tính được; trạng thái khác không hiện', s);
   // tra cứu theo mã đơn
   const ma = await p.evaluate(() => HL.d.ds[5].ma);
   s = await p.evaluate(ma => { const i = document.querySelector('.hl-tim'); i.value = ma; HL.q = ma; hlVeDs(); return { n: hlLoc().length, ok: hlLoc().every(x => String(x.ma + x.sku + x.ten).toUpperCase().includes(ma.toUpperCase())) }; }, ma);
