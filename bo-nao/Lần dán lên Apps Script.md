@@ -4,6 +4,7 @@ Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[KPI Tổng quan và cách dựng]] · [[00 Mục lục]]
 
 ## Web KPI – đã dán (theo sheet thật đọc ngày 21/10)
+- **07/12 (4) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Index.html – ô ngày trên điện thoại Android không còn 2 ngày chồng nhau. – [[Nhật ký thay đổi]]
 - **07/12 (3) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html – in tem hàng lẻ chỉ in cây đã tích chọn. – [[Nhật ký thay đổi]]
 - **07/12 (2) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html – Hàng lẻ + POD chỉ xem cho Bán hàng + Dự kiến Đóng gói nhận; chặn 5 tab + Đơn hàng chỉ xem cho C077. – [[Nhật ký thay đổi]]
 - **05/12 (4) + 07/12 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html – email 7h30 có mục "So với hôm trước" (tab LichSuNgay); mọi ngày trên web dd/mm/yyyy. – [[Nhật ký thay đổi]]

@@ -4,6 +4,7 @@ Nguyên nhân: ô <input type="date"> do trình duyệt vẽ theo ngôn ngữ m�
 Cách làm: giữ ô ngày gốc (giá trị vẫn yyyy-mm-dd, mọi mã cũ chạy nguyên), giấu chữ gốc và vẽ đè chữ dd/mm/yyyy (::before + data-dd).
 Áp cho mọi ô ngày trên trang, kể cả ô sinh sau (mảnh QuyTrinh / DonBan…) nhờ MutationObserver; gán .value bằng mã cũng tự cập nhật.
 Chỉ bật trên trình duyệt nhân Chromium (Chrome, Edge, Cốc Cốc, Chrome Android) – nơi có lỗi; Safari / Firefox để nguyên. Kiểm thử: tests/ngay-vn-web.js
+07/12 (lần 3): điện thoại Android vẽ ngày trong ::-webkit-date-and-time-value -> giấu thêm lớp này (hết cảnh 2 ngày chồng nhau).
 07/12 (lần 2, chủ dự án: "kiểm tra toàn bộ hiển thị web để đưa về chung 1 định dạng ngày"): quét mọi tab bằng Chrome tiếng Anh thấy còn
   ngày dạng 2026-12-07 (Tổng quan, Đơn hàng, Hàng lẻ, Duyệt định mức, Đề xuất, Máy móc, Nhật ký thao tác…), giờ kiểu "Sat Nov 28 2026 13:05:00 GMT+0700"
   (Tài khoản › đăng nhập cuối) và ô chọn tháng "December 2026". Thêm bộ đổi chữ chung: mọi chữ ngày trên trang (mọi trình duyệt) đổi sang dd/mm/yyyy,
@@ -14,6 +15,11 @@ s = s[:_k65] + """<style>
 html.dd-on input.dd-vn{position:relative}
 html.dd-on input.dd-vn::-webkit-datetime-edit{color:transparent}
 html.dd-on input.dd-vn::-webkit-datetime-edit-fields-wrapper{color:transparent}
+/* 07/12 (lần 3, ảnh điện thoại chủ dự án: 2 ngày chồng nhau): Chrome Android / Samsung vẽ ngày trong lớp RIÊNG ::-webkit-date-and-time-value
+   (không phải ::-webkit-datetime-edit như máy tính) -> trước đây không giấu được, chữ gốc đè lên chữ dd/mm/yyyy. Giấu cả lớp này. */
+html.dd-on input.dd-vn::-webkit-date-and-time-value{color:transparent!important;-webkit-text-fill-color:transparent!important}
+html.dd-on input.dd-vn::-webkit-datetime-edit{-webkit-text-fill-color:transparent}
+html.dd-on input.dd-vn::before{-webkit-text-fill-color:var(--dd-mau,currentColor)}
 html.dd-on input.dd-vn::-webkit-datetime-edit-day-field:focus,html.dd-on input.dd-vn::-webkit-datetime-edit-month-field:focus,html.dd-on input.dd-vn::-webkit-datetime-edit-year-field:focus{background:transparent;color:transparent}
 html.dd-on input.dd-vn::before{content:attr(data-dd);position:absolute;left:var(--dd-pl,12px);top:50%;transform:translateY(-50%);color:var(--dd-mau,inherit);pointer-events:none;white-space:nowrap}
 html.dd-on input.dd-vn.dd-rong::before{opacity:.55}
