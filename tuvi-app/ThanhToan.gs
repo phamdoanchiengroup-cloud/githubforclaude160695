@@ -55,6 +55,11 @@ var TT_PHAN_MAC_DINH = {
   // Thái Ất (21/11, chủ dự án chốt): mệnh pháp theo LÁ SỐ (muaPhan(token, input, 'ta_menh')); hỏi việc theo TÀI KHOẢN
   // ta_hoi:<yyyymmddhh>:<loại> – muaPhan(token, thoiDiem, 'ta_hoi', loai); combo 2 môn mở cả km_hoi + ta_hoi cùng loại việc, cùng giờ âm lịch
   ta_menh: { ten: 'Thái Ất – bản đồ đời theo mệnh pháp (12 cung)', xu: 19 },
+  // Tab ✶ Phi Tinh (5/12, chủ dự án chốt): theo LÁ SỐ. Tổng quan + đoạn Gốc của Gieo và gặt miễn phí; phần luận còn lại sau phi_tinh;
+  // Gieo và gặt bán riêng, độc lập với phi_tinh và KHÔNG thuộc Trọn đời. Cắt theo quyền ở ptKhoaTheoQuyen_ / ptGgTheoQuyen_ (TuViPhiTinh.gs).
+  phi_tinh: { ten: 'Phi Tinh – luận đầy đủ', xu: 19 },
+  gg_nguyen: { ten: 'Gieo và gặt – bản đồ nguyên cục', xu: 9 },
+  gg_dai_van: { ten: 'Gieo và gặt – các chặng mười năm', xu: 19 },
   ta_hoi: { ten: 'Thái Ất – hỏi một việc theo giờ', xu: 9, theo: 'tk' },
   hoi_2_mon: { ten: 'Hỏi một việc theo 2 môn (Kỳ Môn + Thái Ất)', xu: 15, theo: 'tk' },
   gia_dinh_3: { ten: 'Gói gia đình 3 người – Đồng hành năm cho 3 lá số', xu: 79, luot: 3 },

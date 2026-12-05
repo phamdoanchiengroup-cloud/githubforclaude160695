@@ -196,10 +196,45 @@ function ptLap_(tv, vy, soNam) {
   };
 }
 
-/** API cho giao diện – tab "Phi Tinh": hiện chỉ chủ sở hữu (chủ dự án chốt 31/10, thử trước rồi mới mở bán) */
+/** API cho giao diện – tab "✶ Phi Tinh". 5/12 (chủ dự án chốt): mở cho tài khoản đã đăng nhập, bán theo lá số.
+ *  Miễn phí: Tổng quan (mục 'tq'), đoạn Gốc của 🌱 Gieo và gặt, lá số vẽ (banDo, coBan, gioiThieu, nguon, tuHoa).
+ *  phi_tinh (19 xu): mọi phần luận còn lại – cung Mệnh/Thân/11 cung, mẫu Kỵ, đại vận, năm, tháng, phụ lục (cả dữ liệu thô cung/mau/daiVan/luuNien).
+ *  gg_nguyen (9 xu) / gg_dai_van (19 xu): hai tầng trả phí của Gieo và gặt, độc lập với phi_tinh. Chủ sở hữu / VIP xem hết.
+ *  Mỗi lượt dựng cả bài (nặng) → giới hạn PT_GIOI_HAN lượt / 10 phút cho tài khoản thường. */
+var PT_GIOI_HAN = { lan: 30, giay: 600 };
+function ptGioiHan_(u) {
+  if (ttToanQuyen_(u)) return;
+  var c = CacheService.getScriptCache(), k = 'PTH_' + u.ten, now = Date.now(), v = null;
+  try { v = JSON.parse(c.get(k) || 'null'); } catch (e) { v = null; }
+  if (!v || now - v.t > PT_GIOI_HAN.giay * 1000) v = { t: now, n: 0 };
+  if (v.n >= PT_GIOI_HAN.lan) throw new Error('Bạn mở lá số Phi Tinh hơi nhiều trong thời gian ngắn – vui lòng đợi khoảng 10 phút rồi xem tiếp.');
+  v.n++; c.put(k, JSON.stringify(v), PT_GIOI_HAN.giay);
+}
+/** Cắt kết quả ptLap_ theo quyền q (ttQuyen_) – sửa tại chỗ và trả r. Thêm:
+ *  r.khoa = { phi_tinh, gg_nguyen, gg_dai_van } (true = đang khóa), r.gia = { phi_tinh, gg_nguyen, gg_dai_van } (xu), r.toanQuyen.
+ *  Mục bài bị khóa chỉ còn khung { id, ten, khoa: true, phanMua: 'phi_tinh', gia } – không lộ chữ luận. */
+function ptKhoaTheoQuyen_(r, q, bg) {
+  bg = bg || ttBangGia_(); q = q || {};
+  var moPt = !!(q.toanQuyen || q.phi_tinh), giaPt = bg.phan.phi_tinh.xu, b = r.bai;
+  if (b) ptGgTheoQuyen_(b, q, bg);
+  if (!moPt) {
+    r.cung = []; r.mau = []; r.daiVan = []; r.luuNien = [];
+    if (b) {
+      b.phan = b.phan.map(function (x) { return x.id === 'tq' || x.id === 'gg' ? x : { id: x.id, ten: x.ten, khoa: true, phanMua: 'phi_tinh', gia: giaPt }; });
+      b.daiVan = []; b.nam = null; b.thang = []; b.thangGhiChu = ''; b.phuLuc = [];
+    }
+  }
+  var gk = (b && b.ggKhoa) || { nguyen_cuc: true, dai_van: true };
+  r.khoa = { phi_tinh: !moPt, gg_nguyen: !!gk.nguyen_cuc, gg_dai_van: !!gk.dai_van };
+  r.gia = { phi_tinh: giaPt, gg_nguyen: bg.phan.gg_nguyen.xu, gg_dai_van: bg.phan.gg_dai_van.xu };
+  r.toanQuyen = !!q.toanQuyen;
+  return r;
+}
 function phiTinhLuan(input, token) {
-  tkCan_(token, true);
+  var u = tkCan_(token);
+  ptGioiHan_(u);
   input = input || {};
   var tv = tuviLapLaSo_(input);
-  return ptLap_(tv, parseInt(input.viewYear, 10) || tv.info.viewYear, 5);
+  var r = ptLap_(tv, parseInt(input.viewYear, 10) || tv.info.viewYear, 5);
+  return ptKhoaTheoQuyen_(r, ttQuyen_(u, ttKhoaLaSo_(input)), ttBangGia_());
 }

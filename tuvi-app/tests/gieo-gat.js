@@ -45,8 +45,10 @@ const POS = { 'Liêm Trinh': 8, 'Vũ Khúc': 0, 'Thái Dương': 4, 'Thiên Cơ'
   const dv = {}; G.daiVan.forEach(d => { dv[d.cung] = d; });
   kt(dv['Điền Trạch'].loc === 'Mệnh' && dv['Điền Trạch'].ky === 'Tử Tức' && dv['Điền Trạch'].nhan === 'vua_gat_vua_gieo', 'mẫu: vận Điền Trạch (Quý) – Lộc vào Mệnh, Kỵ vào Tử Tức xung cung vận: vừa gặt vừa gieo (' + dv['Điền Trạch'].nhan + ')');
   kt(dv['Quan Lộc'].nhan === 'bai_cu', 'mẫu: vận Quan Lộc (Giáp) Kỵ về ô Kỵ năm sinh: bài cũ quay lại');
-  kt(dv['Phu Thê'].nhan === 'bai_cu', 'mẫu: vận Phu Thê (Mậu) Kỵ về ô Lai Nhân: bài cũ quay lại');
-  kt(G.daiVan.length === 12 && G.daiVan.every((d, i) => i === 0 || d.tuoi > G.daiVan[i - 1].tuoi), 'mẫu: 12 đại vận theo tuổi');
+  // 5/12: chặng Phu Thê (Mậu, Kỵ về ô Lai Nhân) bắt đầu ở 103 tuổi > 95 nên không còn trả về; chặng Mệnh 3–12 là chặng đầu đời
+  kt(!dv['Phu Thê'] && !dv['Huynh Đệ'] && dv['Mệnh'] && dv['Mệnh'].tuoi === 3, 'mẫu: chỉ chặng bắt đầu ≤ 95 tuổi (bỏ Phu Thê 103, Huynh Đệ 113)');
+  kt(G.daiVan.length === 10 && G.daiVan.every((d, i) => d.tuoi <= 95 && (i === 0 || d.tuoi > G.daiVan[i - 1].tuoi)), 'mẫu: 10 chặng theo tuổi, tới 95');
+  kt(dv['Mệnh'].nhan !== 'bai_cu', 'mẫu: chặng đầu đời không gắn nhãn bài cũ');
 }
 /* ---------- 1b. Dừng vì tự hóa Kỵ và truy Kỵ (sửa vị trí sao) ---------- */
 {
@@ -74,7 +76,7 @@ const CAM = /(?<!đồng )nghiệp|tiền kiếp|kiếp trước|quả báo|gi�
 // "đồng nghiệp" là từ đời thường (người cùng chỗ làm) nên được phép; mọi chữ "nghiệp" khác (sự nghiệp, nghề nghiệp, nghiệp lực…) đều cấm
 const HAN = /[　-鿿豈-﫿＀-￯]/;
 const dem = { lap: 0, tuHoaKy: 0, khongTruy: 0, toiDa: 0, khongSao: 0 }, nhan = {}, truy = { truyLoc: 0, truyKy: 0 };
-let soMuc = 0, lechMax = 0;
+let soMuc = 0, lechMax = 0, tongChang = 0, soBaiCu = 0;
 // Toàn bộ văn nguồn: không chữ cấm, không chữ Hán
 kt(!CAM.test(JSON.stringify(ctx.PT_GG)) && !HAN.test(JSON.stringify(ctx.PT_GG)), 'văn nguồn PT_GG không chữ cấm / chữ Hán');
 for (let i = 0; i < 250; i++) {
@@ -107,13 +109,18 @@ for (let i = 0; i < 250; i++) {
   const G = ctx.ptGieoGat_(N);
   kt(G.mo.tang === 'goc' && G.goc && G.goc.tang === 'goc' && G.hatGiong.tang === 'nguyen_cuc' && G.qua.tang === 'nguyen_cuc', id + 'tầng gốc / nguyên cục');
   kt(G.nguoi.length === 6 && G.nguoi.map(x => x.cung).join() === 'Huynh Đệ,Phu Thê,Tử Tức,Nô Bộc,Thiên Di,Phụ Mẫu', id + 'bảng 6 người');
-  kt(G.daiVan.length === 12 && G.daiVan.every(d => d.tang === 'dai_van') && G.daiVan.filter(d => d.nay).length <= 1, id + '12 đại vận, tầng dai_van');
+  const soChang = tv.palaces.filter(p => p.daiHan != null && p.daiHan <= 95).length;
+  kt(G.daiVan.length === soChang && soChang >= 9 && soChang <= 10 && G.daiVan.every(d => d.tang === 'dai_van' && d.tuoi <= 95) && G.daiVan.filter(d => d.nay).length <= 1, id + 'chặng tới 95 tuổi, tầng dai_van');
   kt(G.dongChay.length >= 1 && G.dongChay.every(m => m.tang === 'nguyen_cuc') && G.buong.every(m => m.tang === 'nguyen_cuc') && G.nguoi.every(m => m.tang === 'nguyen_cuc'), id + 'tầng nguyên cục');
   kt(!G.nguoi.some(x => x.cung === 'Tật Ách'), id + 'không có người Tật Ách');
   G.daiVan.forEach(d => { nhan[d.nhan] = (nhan[d.nhan] || 0) + 1; });
+  tongChang += G.daiVan.length; soBaiCu += G.daiVan.filter(d => d.nhan === 'bai_cu').length;
   // Nhãn đại vận khớp quy tắc
-  ctx.ptNhanDv_(N).forEach(d => {
+  const NV = ctx.ptNhanDv_(N), dau = Math.min(...tv.palaces.filter(p => p.daiHan != null).map(p => p.daiHan));
+  NV.forEach(d => {
     const L = d.loc && d.loc.o, K = d.ky && d.ky.o;
+    kt(d.baiCu === (d.tuoi !== dau && K != null && (K === N.sn[3].toi || K === N.ln)), id + 'nhãn bài cũ: chỉ Kỵ gốc / Lai Nhân, không ở chặng đầu');
+    kt(!d.ly.baiCu.some(x => /cuối chuỗi/.test(x)), id + 'bỏ điều kiện cuối chuỗi');
     kt(d.gat === (L != null && (!!ctx.PT_NGA[N.ten[L]] || L === N.sn[0].toi)), id + 'nhãn gặt');
     kt(d.boCong === (K != null && (N.tamHop.indexOf(K) >= 0 || N.tamHop.indexOf(ctx.ptD_(K)) >= 0 || ctx.ptD_(K) === d.o)), id + 'nhãn bỏ công');
     kt(d.nhan === (d.baiCu ? 'bai_cu' : d.gat && d.boCong ? 'vua_gat_vua_gieo' : d.gat ? 'gat' : d.boCong ? 'bo_cong' : 'can_bang'), id + 'thứ bậc nhãn');
@@ -144,11 +151,77 @@ for (let i = 0; i < 250; i++) {
   const BA = ctx.ptLap_(tv, 2026, 1).bai;
   kt(BA.phan[1] && BA.phan[1].id === 'gg' && BA.phan[1].ten === '🌱 Gieo và gặt' && BA.gieoGat, id + 'mục Gieo và gặt sau Tổng quan');
   kt(BA.phan[1].phan.every(g => g.muc.every(m => typeof m.t === 'string' && m.t && Array.isArray(m.de) && m.de.length && Array.isArray(m.cc))), id + 'khuôn mục hiển thị');
-  kt(BA.phan[1].phan.filter(g => /Mười hai chặng/.test(g.ten)).every(g => g.muc.length === 12), id + 'phần 12 chặng có 12 mục');
+  kt(BA.phan[1].phan.filter(g => /Các chặng mười năm/.test(g.ten)).every(g => g.muc.length === soChang), id + 'phần các chặng đủ mục');
+  kt(!/Tầng bán \(dự kiến/.test(JSON.stringify(BA.phan[1])), id + 'bỏ dòng "Tầng bán (dự kiến, chưa bán)"');
 }
+/* ---------- 3. Bán theo tầng (5/12): gg_nguyen 9 xu, gg_dai_van 19 xu, theo lá số; cắt khối khi chưa mua ---------- */
+{
+  const L1 = { name: 'Khách GG', gender: 'nam', calendar: 'duong', day: 12, month: 5, year: 1990, hour: 9, minute: 0, viewYear: 2026 };
+  const L2 = Object.assign({}, L1, { day: 13 });
+  const bai = (inp, u) => ctx.ptGgTheoQuyen_(ctx.ptLap_(ctx.tuviLapLaSo_(inp), 2026, 1).bai, ctx.ttQuyen_(u, ctx.ttKhoaLaSo_(inp)));
+  const muc = b => (b.phan.find(x => x.id === 'gg') || {}).phan || [];
+  const tangCo = b => new Set([].concat(...muc(b).map(g => g.muc.map(m => m.tang))));
+  const G0 = ctx.ptGieoGat_(ctx.ptNguyenCuc_(ctx.tuviLapLaSo_(L1)));
+  const mat = [G0.qua.thuan, G0.hatGiong.thuan, G0.nguoi[0].thuan, G0.daiVan[0].thuan, G0.daiVan[0].nghich];   // câu chỉ có ở tầng trả phí
+  const lo = (b, xs) => { const J = JSON.stringify(b); return xs.filter(x => J.indexOf(x) >= 0).length; };
+  // Giá trong bảng giá, thuộc Trọn đời
+  const bg = ctx.ttBangGia_();
+  kt(bg.phan.gg_nguyen && bg.phan.gg_nguyen.xu === 9 && bg.phan.gg_dai_van && bg.phan.gg_dai_van.xu === 19 && !bg.phan.gg_nguyen.theo && !bg.phan.gg_dai_van.theo, 'bảng giá: gg_nguyen 9, gg_dai_van 19, theo lá số');
+  kt(bg.phan.gg_nguyen.ten === 'Gieo và gặt – bản đồ nguyên cục' && bg.phan.gg_dai_van.ten === 'Gieo và gặt – các chặng mười năm', 'tên hai phần');
+  kt(ctx.TT_TRON_GOI.indexOf('gg_nguyen') < 0 && ctx.TT_TRON_GOI.indexOf('gg_dai_van') < 0 && ctx.TT_TRON_GOI_TRU.indexOf('gg_nguyen') < 0 && ctx.TT_TRON_GOI_TRU.indexOf('gg_dai_van') < 0, 'Trọn đời KHÔNG gồm Gieo và gặt');
+  // Khách chưa mua
+  const dk = ctx.dangKy('khachgg', 'matkhau123', 'Khách GG', 'khachgg@vidu.vn', ''), tok = dk.token, u = ctx.tkCan_(tok);
+  ctx.ttKhoa_(() => ctx.ttCong_('khachgg', 100, 'test', ''));
+  const du0 = ctx.ttSoDu_('khachgg');
+  let B = bai(L1, u), C = B.gieoGat;
+  kt(B.ggKhoa && B.ggKhoa.nguyen_cuc === true && B.ggKhoa.dai_van === true, 'chưa mua: khóa cả hai tầng');
+  kt(B.ggGia && B.ggGia.gg_nguyen === 9 && B.ggGia.gg_dai_van === 19, 'trả kèm giá');
+  kt(C.goc && C.goc.tang === 'goc' && C.goc.hatGiong && C.mo && !C.hatGiong && !C.qua && !C.chuoiLoc && !C.nguoi.length && !C.dongChay.length && !C.buong.length && !C.daiVan.length && !('haiHe' in C), 'chưa mua: chỉ giữ Gốc + câu hạt giống miễn phí');
+  kt([...tangCo(B)].every(t => t === 'goc'), 'chưa mua: phần hiển thị chỉ tầng goc');
+  kt(lo(B, mat) === 0, 'chưa mua: không lộ câu tầng nguyen_cuc / dai_van ở bất cứ đâu');
+  const gg = B.phan.find(x => x.id === 'gg');
+  kt(gg.khoa && gg.khoa.nguyen_cuc && gg.khoa.dai_van && gg.gia.gg_nguyen === 9, 'mục gg kèm khóa + giá');
+  kt(!/Hai hệ/.test(JSON.stringify(B)), 'đã bỏ Hai hệ cùng nói');
+  // Mua bản nguyên cục: đúng giá, ghi sự kiện mua, không trừ hai lần
+  const daGhi = []; const skCu = ctx.skMua_; ctx.skMua_ = (t, g, m) => { daGhi.push([t, g, m]); return skCu(t, g, m); };
+  const r1 = ctx.muaPhan(tok, L1, 'gg_nguyen');
+  kt(r1.ok && r1.gia === 9 && ctx.ttSoDu_('khachgg') === du0 - 9, 'mua gg_nguyen trừ đúng 9 xu');
+  kt(daGhi.length === 1 && daGhi[0][1] === 9 && daGhi[0][2] === 'gg_nguyen', 'mua ghi skMua_');
+  const r1b = ctx.muaPhan(tok, L1, 'gg_nguyen');
+  kt(r1b.ok && r1b.daCo && ctx.ttSoDu_('khachgg') === du0 - 9 && daGhi.length === 1, 'mua lại không trừ hai lần');
+  B = bai(L1, u); C = B.gieoGat;
+  kt(B.ggKhoa.nguyen_cuc === false && B.ggKhoa.dai_van === true, 'có gg_nguyen: mở nguyên cục, khóa đại vận');
+  kt(C.qua && C.hatGiong && C.nguoi.length === 6 && C.dongChay.length && !C.daiVan.length, 'có gg_nguyen: đủ mục nguyên cục, chưa có chặng');
+  kt([...tangCo(B)].every(t => t !== 'dai_van') && lo(B, [G0.daiVan[0].thuan, G0.daiVan[0].nghich]) === 0, 'có gg_nguyen: không lộ chặng');
+  // Lá số khác không mở
+  const B2 = bai(L2, u);
+  kt(B2.ggKhoa.nguyen_cuc && B2.ggKhoa.dai_van && !B2.gieoGat.qua, 'lá số khác vẫn khóa');
+  // Mua 12 chặng
+  const r2 = ctx.muaPhan(tok, L1, 'gg_dai_van');
+  kt(r2.ok && r2.gia === 19 && ctx.ttSoDu_('khachgg') === du0 - 28, 'mua gg_dai_van trừ đúng 19 xu');
+  kt(ctx.muaPhan(tok, L1, 'gg_dai_van').daCo && ctx.ttSoDu_('khachgg') === du0 - 28, 'mua lại 12 chặng không trừ');
+  B = bai(L1, u); C = B.gieoGat;
+  kt(!B.ggKhoa.nguyen_cuc && !B.ggKhoa.dai_van && C.daiVan.length === G0.daiVan.length && lo(B, mat) === mat.length, 'mua đủ: xem hết');
+  ctx.skMua_ = skCu;
+  // Trọn đời KHÔNG mở Gieo và gặt, giá Trọn đời không trừ phần Gieo và gặt đã mua
+  const dk3 = ctx.dangKy('khachgg3', 'matkhau123', 'Khách GG3', 'khachgg3@vidu.vn', ''), u3 = ctx.tkCan_(dk3.token);
+  ctx.ttKhoa_(() => ctx.ttCong_('khachgg3', 200, 'test', ''));
+  ctx.muaPhan(dk3.token, L2, 'gg_nguyen');
+  const r3 = ctx.muaPhan(dk3.token, L2, 'tron_goi');
+  kt(r3.ok && r3.gia === ctx.ttBangGia_().phan.tron_goi.xu, 'Trọn đời giữ nguyên giá, không trừ Gieo và gặt (' + r3.gia + ')');
+  const B3 = bai(L2, u3);
+  kt(!B3.ggKhoa.nguyen_cuc && B3.ggKhoa.dai_van && !B3.gieoGat.daiVan.length, 'Trọn đời không mở tầng các chặng');
+  const r3b = ctx.muaPhan(dk3.token, L2, 'gg_dai_van');
+  kt(r3b.ok && r3b.gia === 19 && !r3b.daCo, 'có Trọn đời vẫn phải mua gg_dai_van riêng');
+  // Toàn quyền (chủ / VIP) xem hết, không cần mua
+  const BV = bai(L2, { ten: 'vipgg', vaiTro: 'vip' });
+  kt(!BV.ggKhoa.nguyen_cuc && !BV.ggKhoa.dai_van && BV.gieoGat.qua && BV.gieoGat.daiVan.length, 'toàn quyền xem hết');
+}
+
 kt(Object.values(dem).filter(Boolean).length >= 3, 'chuỗi có nhiều kiểu dừng: ' + JSON.stringify(dem));
 kt(truy.truyLoc > 0 && truy.truyKy > 0, 'có cả truy Lộc và truy Kỵ: ' + JSON.stringify(truy));
 kt(Object.keys(nhan).length === 5, 'đủ 5 nhãn đại vận: ' + JSON.stringify(nhan));
+console.log('Nhãn "Bài cũ quay lại": ' + soBaiCu + '/' + tongChang + ' chặng (' + (soBaiCu / tongChang * 100).toFixed(1) + '%)');
 console.log('Kiểu dừng:', JSON.stringify(dem), '· truy:', JSON.stringify(truy), '· nhãn:', JSON.stringify(nhan), '· mục:', soMuc, '· lệch tối đa:', lechMax.toFixed(2));
 console.log('Gieo và gặt: đạt ' + ok + '/' + (ok + sai));
 process.exit(sai ? 1 : 0);

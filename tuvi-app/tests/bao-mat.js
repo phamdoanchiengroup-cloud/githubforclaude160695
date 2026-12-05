@@ -42,6 +42,10 @@ VAN_HANH.forEach(n => kt(congKhai[n] && /chiChayNoiBo_\(/.test(congKhai[n].dong1
 });
 // 21/11: Kỳ Môn hỏi việc cần đăng nhập; phễu bán hàng chỉ chủ sở hữu – cả hai kiểm phiên ở dòng đầu
 kt(congKhai.kyMonHoi && /tkCan_\(token\)/.test(congKhai.kyMonHoi.dong1), 'kyMonHoi kiểm phiên (tkCan_) ở dòng đầu');
+// 5/12: tab ✶ Phi Tinh mở cho tài khoản đã đăng nhập (bán theo lá số: phi_tinh, gg_nguyen, gg_dai_van) – kiểm phiên ở dòng đầu
+kt(congKhai.phiTinhLuan && /tkCan_\(token\)/.test(congKhai.phiTinhLuan.dong1), 'phiTinhLuan kiểm phiên (tkCan_) ở dòng đầu');
+{ let loi = ''; try { ctx.phiTinhLuan({ day: 1, month: 1, year: 1990, hour: 1, calendar: 'duong', gender: 'nam' }, 'token-gia-mao-khong-hop-le-123'); } catch (e) { loi = e.message; }
+  kt(/đăng nhập/.test(loi), 'phiTinhLuan: chưa đăng nhập bị chặn'); }
 kt(congKhai.qtPheu && /tkCan_\(token, true\)/.test(congKhai.qtPheu.dong1), 'qtPheu chỉ chủ sở hữu (tkCan_(token, true)) ở dòng đầu');
 ['kyMonHoi', 'qtPheu'].forEach(n => { let loi = ''; try { ctx[n]('token-gia-mao-khong-hop-le-123', n === 'kyMonHoi' ? 'cong_viec' : 7); } catch (e) { loi = e.message; } kt(/đăng nhập/.test(loi), n + ': chưa đăng nhập bị chặn'); });
 // 21/11: Thái Ất – hỏi việc và mệnh pháp cần đăng nhập (tkCan_ dòng đầu); thời cuộc chung MIỄN PHÍ, không cần đăng nhập

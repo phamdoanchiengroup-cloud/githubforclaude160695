@@ -6,7 +6,11 @@
  * mỗi mục có Thuận / Nghịch dài ngang nhau, gợi ý một câu đặt sau; tầng bán: goc (miễn phí) | nguyen_cuc (9 xu) | dai_van (19 xu).
  * ---------------------------------------------------------------------------------------------------------------------------------- */
 var PT_GG_NGUOI = ['Huynh Đệ', 'Phu Thê', 'Tử Tức', 'Nô Bộc', 'Thiên Di', 'Phụ Mẫu'];
-var PT_GG_TANG = { goc: 'Gốc – miễn phí', nguyen_cuc: 'Bản đồ nguyên cục – 9 xu', dai_van: '12 đại vận – 19 xu' };
+var PT_GG_TANG = { goc: 'Gốc – miễn phí', nguyen_cuc: 'Bản đồ nguyên cục – 9 xu', dai_van: 'Các chặng mười năm – 19 xu' };
+/** Chỉ hiện chặng đại vận có tuổi bắt đầu ≤ số này (chủ dự án chốt 5/12: "chỉ tới ~95 tuổi") */
+var PT_GG_TUOI_TOI_DA = 95;
+/** Tầng bán → mã phần trong TT_PHAN_MAC_DINH (ThanhToan.gs). Tầng goc miễn phí. */
+var PT_GG_PHAN = { nguyen_cuc: 'gg_nguyen', dai_van: 'gg_dai_van' };
 function ggV_() { return typeof PT_GG !== 'undefined' ? PT_GG : {}; }
 function ggLv_(X) { return (ggV_().lv || {})[X] || ptLv_(X); }
 /** Nhãn ngắn của cung để ghép vào câu (nhãn dài lv vẫn dùng cho tiêu đề) */
@@ -80,23 +84,26 @@ function ptLucThanNhanQua_(N) {
 /** Nhãn 12 đại vận (trục 9, mục 4.1 bước 6). Tứ Hóa đại vận = phi hóa của cung vận (can cố định theo Ngũ Hổ Độn).
  *  gặt: Lộc vận vào ngã cung hoặc trùng ô Lộc năm sinh.
  *  bỏ công: Kỵ vận vào hoặc xung tam hợp Mệnh – Tài – Quan, hoặc xung chính cung vận (ví dụ 4.3).
- *  bài cũ quay lại: Kỵ vận rơi đúng ô Kỵ năm sinh, ô Lai Nhân hoặc ô cuối chuỗi Kỵ chuyển Kỵ của Kỵ năm sinh (ưu tiên cao nhất).
+ *  bài cũ quay lại: Kỵ vận rơi đúng ô Kỵ năm sinh hoặc ô Lai Nhân (ưu tiên cao nhất). Chủ dự án chốt 5/12: bỏ điều kiện
+ *  "ô cuối chuỗi Kỵ chuyển Kỵ" và không gắn ở chặng đầu đời (chặng đại vận đầu tiên) cho nhãn hiếm, đáng tin hơn.
+ *  Chỉ trả các chặng có tuổi bắt đầu ≤ PT_GG_TUOI_TOI_DA (95) – chặng sau đó quá xa, bỏ.
  *  Nhãn: bai_cu > vua_gat_vua_gieo > gat > bo_cong > can_bang. Độ tin của nhãn: thấp (suy luận). */
 function ptNhanDv_(N) {
   var P = N.P, I = N.I, ten = N.ten, L0 = N.sn[0].toi, K0 = N.sn[3].toi, ra = [];
-  var ck = K0 != null ? N.chuyenKy(K0) : { o: [] }, cuoi = ck.o.length > 1 ? ck.o[ck.o.length - 1] : null;
+  var dau = null;                                                                    // tuổi bắt đầu chặng đầu đời
+  for (var d0 = 0; d0 < 12; d0++) if (P[d0].daiHan != null && (dau == null || P[d0].daiHan < dau)) dau = P[d0].daiHan;
   for (var d = 0; d < 12; d++) {
-    if (P[d].daiHan == null) continue;
+    if (P[d].daiHan == null || P[d].daiHan > PT_GG_TUOI_TOI_DA) continue;
     var L = N.phi[d][0].toi, K = N.phi[d][3].toi, ly = { gat: [], boCong: [], baiCu: [] };
     if (L != null && PT_NGA[ten[L]]) ly.gat.push('Lộc vận nhập ngã cung ' + ten[L]);
     if (L != null && L === L0) ly.gat.push('Lộc vận trùng ô Lộc năm sinh (' + ten[L] + ')');
+    var dauDoi = P[d].daiHan === dau;
     if (K != null) {
       if (N.tamHop.indexOf(K) >= 0) ly.boCong.push('Kỵ vận nhập ' + ten[K] + ' (tam hợp Mệnh – Tài – Quan)');
       if (N.tamHop.indexOf(ptD_(K)) >= 0) ly.boCong.push('Kỵ vận xung ' + ten[ptD_(K)] + ' (tam hợp Mệnh – Tài – Quan)');
       if (ptD_(K) === d && N.tamHop.indexOf(d) < 0) ly.boCong.push('Kỵ vận xung chính cung vận ' + ten[d]);
-      if (K === K0) ly.baiCu.push('Kỵ vận trùng ô Kỵ năm sinh (' + ten[K] + ')');
-      if (K === N.ln && K !== K0) ly.baiCu.push('Kỵ vận nhập ô Lai Nhân (' + ten[K] + ')');
-      if (cuoi != null && K === cuoi && K !== K0 && K !== N.ln) ly.baiCu.push('Kỵ vận nhập ô cuối chuỗi Kỵ chuyển Kỵ (' + ten[K] + ')');
+      if (!dauDoi && K === K0) ly.baiCu.push('Kỵ vận trùng ô Kỵ năm sinh (' + ten[K] + ')');
+      if (!dauDoi && K === N.ln && K !== K0) ly.baiCu.push('Kỵ vận nhập ô Lai Nhân (' + ten[K] + ')');
     }
     var gat = ly.gat.length > 0, bo = ly.boCong.length > 0, cu = ly.baiCu.length > 0;
     var nhan = cu ? 'bai_cu' : gat && bo ? 'vua_gat_vua_gieo' : gat ? 'gat' : bo ? 'bo_cong' : 'can_bang';
@@ -232,21 +239,58 @@ function ptGieoGat_(N) {
   return G;
 }
 
-/** Khối "Gieo và gặt" → một phần của bài luận (cùng khuôn mục {t, chu, muc, de, cc} mà tab ✶ Phi Tinh đang hiển thị) */
-function ptGgPhan_(G) {
+/** Khối "Gieo và gặt" → một phần của bài luận (cùng khuôn mục {t, chu, muc, de, cc} mà tab ✶ Phi Tinh đang hiển thị).
+ *  G có thể đã cắt theo quyền (ptGgCat_): phần nào trống thì bỏ. khoa = { nguyen_cuc, dai_van } (true = đang khóa), gia = { gg_nguyen, gg_dai_van }. */
+function ptGgPhan_(G, khoa, gia) {
   function muc(m, t, chu, mucDo) {
     var de = ['Thuận: ' + m.thuan, 'Nghịch: ' + m.nghich]; if (m.goiY) de.push('Gợi ý: ' + m.goiY);
-    return { t: t || m.canCu[0] || '', chu: chu || '', muc: mucDo || 'trung', de: de, cc: m.canCu.slice(t ? 0 : 1).concat(['Tầng bán (dự kiến, chưa bán): ' + PT_GG_TANG[m.tang] + '.']), tang: m.tang };
+    return { t: t || m.canCu[0] || '', chu: chu || '', muc: mucDo || 'trung', de: de, cc: m.canCu.slice(t ? 0 : 1), tang: m.tang };
   }
   var phan = [{ ten: 'Lời mở', muc: [{ t: 'Gieo và gặt – đọc Phi Tinh theo khung Lộc là nhân, Kỵ là quả', chu: '', muc: 'trung', de: [G.mo.text], cc: G.canCu.slice(), tang: 'goc' }] }];
   if (G.goc) phan.push({ ten: '1. Gốc – nơi đời bạn khởi động', muc: [muc(G.goc, '', ggLv_(G.goc.cung), 'cat')] });
   if (G.goc && G.goc.hatGiong) phan[phan.length - 1].muc[0].de.push(G.goc.hatGiong);
   if (G.hatGiong) phan.push({ ten: '2. Hạt giống – chỗ bạn sẵn có duyên', muc: [muc(G.hatGiong, '', ggLv_(G.hatGiong.cung), 'cat')] });
-  if (G.dongChay.length) phan.push({ ten: '3. Dòng chảy – gieo ở đâu, gặt ở đâu', muc: G.dongChay.map(function (m) { return muc(m, '', m.den ? ggLv_(m.tu) + ' → ' + ggLv_(m.den) : ggLv_(m.tu), 'trung'); }) });
+  if ((G.dongChay || []).length) phan.push({ ten: '3. Dòng chảy – gieo ở đâu, gặt ở đâu', muc: G.dongChay.map(function (m) { return muc(m, '', m.den ? ggLv_(m.tu) + ' → ' + ggLv_(m.den) : ggLv_(m.tu), 'trung'); }) });
   if (G.qua) phan.push({ ten: '4. Chỗ cần bỏ công', muc: [muc(G.qua, '', ggLv_(G.qua.cung), 'hung')] });
-  phan.push({ ten: '5. Người trong đời', muc: G.nguoi.map(function (m) { return muc(m, '', m.ai, m.coLoc && !m.coKy ? 'cat' : m.coKy && !m.coLoc ? 'hung' : 'trung'); }) });
-  if (G.buong.length) phan.push({ ten: '6. Chỗ nên buông', muc: G.buong.map(function (m) { return muc(m, '', m.tieuDe || ggLv_(m.cung), m.h === 'Kỵ' ? 'hung' : 'trung'); }) });
+  if ((G.nguoi || []).length) phan.push({ ten: '5. Người trong đời', muc: G.nguoi.map(function (m) { return muc(m, '', m.ai, m.coLoc && !m.coKy ? 'cat' : m.coKy && !m.coLoc ? 'hung' : 'trung'); }) });
+  if ((G.buong || []).length) phan.push({ ten: '6. Chỗ nên buông', muc: G.buong.map(function (m) { return muc(m, '', m.tieuDe || ggLv_(m.cung), m.h === 'Kỵ' ? 'hung' : 'trung'); }) });
   var MD = { gat: 'cat', bo_cong: 'hung', bai_cu: 'hung', vua_gat_vua_gieo: 'binh', can_bang: 'trung' };
-  if (G.daiVan.length) phan.push({ ten: '7. Mười hai chặng mười năm', muc: G.daiVan.map(function (m) { return muc(m, '', m.tuoi + '–' + m.den + ' tuổi · ' + m.tenNhan + (m.nay ? ' · đang đi' : ''), MD[m.nhan]); }) });
-  return { id: 'gg', ten: '🌱 Gieo và gặt', phu: 'thử nội bộ', chu: '', phan: phan, tang: 'goc' };
+  if ((G.daiVan || []).length) phan.push({ ten: '7. Các chặng mười năm (tới khoảng ' + PT_GG_TUOI_TOI_DA + ' tuổi)', muc: G.daiVan.map(function (m) { return muc(m, '', m.tuoi + '–' + m.den + ' tuổi · ' + m.tenNhan + (m.nay ? ' · đang đi' : ''), MD[m.nhan]); }) });
+  var r = { id: 'gg', ten: '🌱 Gieo và gặt', phu: 'thử nội bộ', chu: '', phan: phan, tang: 'goc' };
+  if (khoa) { r.khoa = khoa; r.gia = gia || {}; }
+  return r;
+}
+
+/* ---------- Bán theo tầng (đợt 2, 5/12): goc miễn phí · nguyen_cuc = gg_nguyen (9 xu) · dai_van = gg_dai_van (19 xu), theo lá số ---------- */
+/** Cắt khối G theo tầng được xem. mo = { nguyen_cuc: bool, dai_van: bool } (goc luôn mở). Trả bản sao nông, không sửa G. */
+function ptGgCat_(G, mo) {
+  function duoc(t) { return t === 'goc' || !!mo[t]; }
+  var C = {};
+  Object.keys(G).forEach(function (k) {
+    var v = G[k];
+    if (Array.isArray(v)) C[k] = v.filter(function (m) { return !m || typeof m !== 'object' || !m.tang || duoc(m.tang); });
+    else if (v && typeof v === 'object' && v.tang) C[k] = duoc(v.tang) ? v : null;
+    else C[k] = v;
+  });
+  if (!mo.nguyen_cuc) C.chuoiLoc = null;                                            // chuỗi ô của dòng chảy thuộc bản đồ nguyên cục
+  return C;
+}
+/** Quyền xem từng tầng của khối Gieo và gặt từ bảng quyền q (ttQuyen_): { nguyen_cuc, dai_van } (true = được xem) */
+function ptGgMo_(q) {
+  q = q || {};
+  return { nguyen_cuc: !!(q.toanQuyen || q[PT_GG_PHAN.nguyen_cuc]), dai_van: !!(q.toanQuyen || q[PT_GG_PHAN.dai_van]) };
+}
+/** Cắt khối Gieo và gặt của bài theo quyền q; thay mục 'gg' trong bai.phan.
+ *  Thêm bai.ggKhoa = { nguyen_cuc, dai_van } (true = đang khóa, giao diện vẽ nút mua) và bai.ggGia = { gg_nguyen, gg_dai_van } (xu). */
+function ptGgTheoQuyen_(bai, q, bg) {
+  var G = bai && bai.gieoGat;
+  if (!G) return bai;
+  bg = bg || ttBangGia_();
+  var mo = ptGgMo_(q);
+  var khoa = { nguyen_cuc: !mo.nguyen_cuc, dai_van: !mo.dai_van };
+  var gia = { gg_nguyen: bg.phan[PT_GG_PHAN.nguyen_cuc].xu, gg_dai_van: bg.phan[PT_GG_PHAN.dai_van].xu };
+  var C = ptGgCat_(G, mo), p = ptGgPhan_(C, khoa, gia);
+  bai.phan = bai.phan.map(function (x) { return x && x.id === 'gg' ? p : x; });
+  bai.gieoGat = C; bai.ggKhoa = khoa; bai.ggGia = gia;
+  return bai;
 }

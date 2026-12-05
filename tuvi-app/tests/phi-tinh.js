@@ -73,8 +73,68 @@ for (let i = 0; i < 250; i++) {
 kt(soThang === 250 * 12, 'mỗi lá số đủ 12 tháng (' + soThang + ')');
 kt(soMuc > 250 * 100, 'bài luận đủ dày (' + soMuc + ' mục)');
 kt(soMau > 250, 'các mẫu Kỵ có tên xuất hiện (' + soMau + ')');
-// Chỉ chủ sở hữu
-let bi = false; try { ctx.phiTinhLuan({ day: 1, month: 1, year: 1990, hour: 1, calendar: 'duong', gender: 'nam' }, 'khong-co'); } catch (e) { bi = true; }
-kt(bi, 'người không phải chủ sở hữu bị chặn');
+// Chưa đăng nhập bị chặn
+let bi = false; try { ctx.phiTinhLuan({ day: 1, month: 1, year: 1990, hour: 1, calendar: 'duong', gender: 'nam' }, 'khong-co'); } catch (e) { bi = /đăng nhập/.test(e.message); }
+kt(bi, 'chưa đăng nhập bị chặn');
+/* ---------- 5/12: bán theo lá số – phi_tinh 19 xu (luận đầy đủ), Tổng quan + Gốc của Gieo và gặt miễn phí ---------- */
+{
+  const L1 = { name: 'Khách PT', gender: 'nu', calendar: 'duong', day: 8, month: 3, year: 1988, hour: 14, minute: 0, viewYear: 2026 };
+  const L2 = Object.assign({}, L1, { day: 9 });
+  const day = ctx.ptLap_(ctx.tuviLapLaSo_(L1), 2026, 5);                                   // bản đầy đủ để dò lộ chữ
+  const cauKhoa = [];
+  day.bai.phan.filter(x => x.id !== 'tq' && x.id !== 'gg').forEach(x => (x.phan || []).forEach(g => g.muc.forEach(m => (m.de || []).forEach(t => { if (t && t.length > 30) cauKhoa.push(t); }))));
+  (day.bai.daiVan || []).forEach(d => JSON.stringify(d).match(/"de":\["([^"]{30,})"/) && cauKhoa.push(JSON.stringify(d).match(/"de":\["([^"]{30,})"/)[1]));
+  day.cung.forEach(c => { const t = JSON.stringify(c).match(/"de":"([^"]{30,})"/); if (t) cauKhoa.push(t[1]); });
+  const tqJ = JSON.stringify(day.bai.phan.find(x => x.id === 'tq'));
+  const rieng = cauKhoa.filter(t => tqJ.indexOf(t) < 0);                                   // câu chỉ có ở phần khóa
+  kt(rieng.length > 50, 'có đủ câu phần khóa để dò (' + rieng.length + ')');
+  const lo = r => { const J = JSON.stringify(r); return rieng.filter(t => J.indexOf(t) >= 0).length; };
+  const bg = ctx.ttBangGia_();
+  kt(bg.phan.phi_tinh && bg.phan.phi_tinh.xu === 19 && bg.phan.phi_tinh.ten === 'Phi Tinh – luận đầy đủ' && !bg.phan.phi_tinh.theo, 'bảng giá: phi_tinh 19 xu theo lá số');
+  kt(ctx.TT_TRON_GOI.indexOf('phi_tinh') < 0 && ctx.TT_TRON_GOI.indexOf('gg_nguyen') < 0 && ctx.TT_TRON_GOI.indexOf('gg_dai_van') < 0, 'Trọn đời không gồm Phi Tinh / Gieo và gặt');
+  const dk = ctx.dangKy('khachpt', 'matkhau123', 'Khách PT', 'khachpt@vidu.vn', ''), tok = dk.token;
+  ctx.ttKhoa_(() => ctx.ttCong_('khachpt', 100, 'test', ''));
+  const du0 = ctx.ttSoDu_('khachpt');
+  let R = ctx.phiTinhLuan(L1, tok);
+  kt(R.khoa && R.khoa.phi_tinh === true && R.khoa.gg_nguyen === true && R.khoa.gg_dai_van === true && !R.toanQuyen, 'chưa mua: khóa phi_tinh + 2 tầng Gieo và gặt');
+  kt(R.gia && R.gia.phi_tinh === 19 && R.gia.gg_nguyen === 9 && R.gia.gg_dai_van === 19, 'trả giá từng phần');
+  kt(R.bai.phan[0].id === 'tq' && R.bai.phan[0].phan.length > 0 && !R.bai.phan[0].khoa, 'Tổng quan miễn phí, đủ nội dung');
+  const gg = R.bai.phan.find(x => x.id === 'gg');
+  kt(gg && gg.khoa && gg.khoa.nguyen_cuc && gg.phan.some(g => /Gốc/.test(g.ten)), 'Gieo và gặt: còn đoạn Gốc, khóa hai tầng');
+  const khung = R.bai.phan.filter(x => x.id !== 'tq' && x.id !== 'gg');
+  kt(khung.length === day.bai.phan.length - 2 && khung.every(x => x.khoa === true && x.phanMua === 'phi_tinh' && x.gia === 19 && !x.phan && Object.keys(x).sort().join() === 'gia,id,khoa,phanMua,ten'), 'mục khóa chỉ còn khung id/ten/khoa/phanMua/gia');
+  kt(!R.cung.length && !R.mau.length && !R.daiVan.length && !R.luuNien.length && !R.bai.daiVan.length && R.bai.nam === null && !R.bai.thang.length && !R.bai.phuLuc.length, 'chưa mua: rỗng dữ liệu luận');
+  kt(R.banDo && R.banDo.length === 12 && R.coBan, 'chưa mua: vẫn có lá số vẽ');
+  kt(lo(R) === 0, 'chưa mua: không lộ câu luận khóa trong JSON');
+  // Mua phi_tinh: đúng giá, không trừ hai lần, mở đủ; Gieo và gặt vẫn khóa (độc lập)
+  const r1 = ctx.muaPhan(tok, L1, 'phi_tinh');
+  kt(r1.ok && r1.gia === 19 && ctx.ttSoDu_('khachpt') === du0 - 19, 'mua phi_tinh trừ đúng 19 xu');
+  kt(ctx.muaPhan(tok, L1, 'phi_tinh').daCo && ctx.ttSoDu_('khachpt') === du0 - 19, 'mua lại không trừ hai lần');
+  R = ctx.phiTinhLuan(L1, tok);
+  kt(R.khoa.phi_tinh === false && R.khoa.gg_nguyen === true && R.khoa.gg_dai_van === true, 'có phi_tinh: mở luận, Gieo và gặt vẫn khóa');
+  kt(R.cung.length === 12 && R.daiVan.length && R.bai.thang.length === 12 && R.bai.phan.every(x => !x.khoa || x.id === 'gg') && lo(R) === rieng.length, 'có phi_tinh: đủ nội dung');
+  kt(!R.bai.gieoGat.qua && !R.bai.gieoGat.daiVan.length, 'có phi_tinh: không mở Gieo và gặt');
+  // Lá số khác vẫn khóa
+  const R2 = ctx.phiTinhLuan(L2, tok);
+  kt(R2.khoa.phi_tinh && !R2.cung.length, 'lá số khác vẫn khóa');
+  // Mua Gieo và gặt không mở phi_tinh
+  const dk2 = ctx.dangKy('khachpt2', 'matkhau123', 'Khách PT2', 'khachpt2@vidu.vn', '');
+  ctx.ttKhoa_(() => ctx.ttCong_('khachpt2', 100, 'test', ''));
+  ctx.muaPhan(dk2.token, L1, 'gg_nguyen'); ctx.muaPhan(dk2.token, L1, 'gg_dai_van');
+  const R3 = ctx.phiTinhLuan(L1, dk2.token);
+  kt(R3.khoa.phi_tinh && !R3.khoa.gg_nguyen && !R3.khoa.gg_dai_van && R3.bai.gieoGat.qua && !R3.cung.length && lo(R3) === 0, 'mua Gieo và gặt không mở phi_tinh');
+  // Trọn đời không mở Phi Tinh / Gieo và gặt
+  const dk4 = ctx.dangKy('khachpt4', 'matkhau123', 'Khách PT4', 'khachpt4@vidu.vn', '');
+  ctx.ttKhoa_(() => ctx.ttCong_('khachpt4', 200, 'test', ''));
+  ctx.muaPhan(dk4.token, L1, 'tron_goi');
+  const R4 = ctx.phiTinhLuan(L1, dk4.token);
+  kt(R4.khoa.phi_tinh && R4.khoa.gg_nguyen && R4.khoa.gg_dai_van, 'Trọn đời không mở Phi Tinh / Gieo và gặt');
+  // Toàn quyền (VIP) xem hết, không trừ xu
+  const RV = ctx.ptKhoaTheoQuyen_(ctx.ptLap_(ctx.tuviLapLaSo_(L1), 2026, 5), ctx.ttQuyen_({ ten: 'vippt', vaiTro: 'vip' }, ctx.ttKhoaLaSo_(L1)));
+  kt(RV.toanQuyen && !RV.khoa.phi_tinh && !RV.khoa.gg_nguyen && !RV.khoa.gg_dai_van && lo(RV) === rieng.length && RV.bai.gieoGat.daiVan.length, 'toàn quyền xem hết');
+  // Giới hạn lượt
+  let gh = ''; for (let i = 0; i < 40 && !gh; i++) { try { ctx.phiTinhLuan(L2, dk4.token); } catch (e) { gh = e.message; } }
+  kt(/hơi nhiều/.test(gh), 'giới hạn lượt mở cho tài khoản thường');
+}
 console.log('Phi Tinh: đạt ' + ok + '/' + (ok + sai));
 process.exit(sai ? 1 : 0);
