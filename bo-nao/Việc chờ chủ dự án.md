@@ -3,6 +3,7 @@
 Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Lần dán lên Apps Script]] · [[Quyết định của chủ dự án]] · [[00 Mục lục]]
 
+- **05/12 tối – Email 7h30 so với hôm trước:** sau 2-CAP-NHAT.bat, sáng thứ 2 (07/12) mail đầu tiên có thể báo "chưa có số hôm trước" nếu web chưa chạy lượt cập nhật nào hôm nay; từ hôm sau sẽ có phần so sánh. Muốn có ngay: mở web → Đơn hàng → Sản xuất → Công suất & deadline → ⚙ → Gửi thử (lưu số hôm nay). – [[KPI Báo cáo tháng]]
 - **06/12 (2) Mở 2 vùng khóa trên Sheet đơn** (kết quả 🔎): tab **WEB LẺ ĐƠN THƯỜNG khóa cột J:J**, tab **POD-A.BÁCH khóa A:H** – email chạy web (phamdoanchiengroup@gmail.com) chưa có quyền sửa → web vẫn ghi số được nhưng KHÔNG tự chuyển đơn đã gửi sang HT-2026 ở 2 tab này (web báo "chuyển tay", dòng vẫn tô xanh). Cách mở: người tạo vùng khóa vào Dữ liệu → Trang tính và dải ô được bảo vệ → bấm vùng → Thay đổi quyền → thêm email trên.
 - **06/12 (1)** sau 2-CAP-NHAT.bat: thử 👥 Người quét thay (tab Hàng lẻ) · Tuyết Anh thử tab **Sản lượng Đóng gói** · TP các xưởng thử tab **Bàn giao xưởng** (lập phiếu → xưởng nhận xác nhận → 📋 biên bản).
 - **29/11 (5) Tăng tốc:** sau 2-CAP-NHAT.bat, chủ sở hữu đăng nhập 1 lần (web tự cài lịch tính sẵn định mức mỗi giờ). Vài ngày sau vào Thống kê › Tốc độ web › **⇩ Xuất số đo ra Sheet** rồi báo Claude để phân tích tiếp các phần chậm (napDuLieu 10 s, layBaoCaoThang 159 s, layLichSuKPI 45 s, KPI quản lý 23 s…).

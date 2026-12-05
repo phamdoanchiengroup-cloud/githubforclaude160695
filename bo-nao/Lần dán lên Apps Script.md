@@ -4,6 +4,7 @@ Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[KPI Tổng quan và cách dựng]] · [[00 Mục lục]]
 
 ## Web KPI – đã dán (theo sheet thật đọc ngày 21/10)
+- **05/12 (4) + 07/12 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html – email 7h30 có mục "So với hôm trước" (tab LichSuNgay); mọi ngày trên web dd/mm/yyyy. – [[Nhật ký thay đổi]]
 - **05/12 (3) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs – email 7h30 đính kèm báo cáo bản Phó TGĐ. – [[Nhật ký thay đổi]]
 - **06/12 – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html – hàng lẻ gửi đủ: tô xanh + tự chuyển HT-2026; mọi người quét tem xem thông tin. – [[KPI Hàng lẻ + POD – tem QR (05-12)]]
 - **05/12 (2) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html – tab Hàng lẻ + POD (tem QR). Lần quét đầu web tự tạo sheet HangLeTheoDoi trong CSDL KPI. – [[KPI Hàng lẻ + POD – tem QR (05-12)]]

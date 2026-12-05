@@ -7777,7 +7777,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '05/12/2026 22:33';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 22:35';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -10370,6 +10370,7 @@ function dhGuiEmail_(thu) {
     '<div style="background:#0b4f4a;color:#fff;padding:16px 20px"><div style="font-size:11px;letter-spacing:2px;opacity:.85">CARBON BILLIARDS · BÁO CÁO SẢN XUẤT</div><div style="font-size:19px;font-weight:600;margin-top:4px">' + thu7 + ', ' + ng(hn) + '/' + hn.slice(0, 4) + '</div>' +
     '<div style="font-size:13px;opacity:.9;margin-top:4px">' + so(ds.length) + ' đơn đang theo dõi · <b>' + so(tre.length) + ' trễ hạn</b> · ' + so(tongThieu) + ' sp còn thiếu</div></div><div style="padding:16px 20px">';
   h += '<table style="width:100%;border-collapse:separate;border-spacing:8px"><tr>' + o6.map(function(x, i) { return (i === 3 ? '</tr><tr>' : '') + '<td style="width:33%;border:1px solid #d6dedd;border-left:4px solid ' + x[3] + ';border-radius:8px;padding:8px 10px;vertical-align:top"><div style="font-size:10px;color:#5b6670;text-transform:uppercase">' + e(x[0]) + '</div><div style="font-size:20px;font-weight:700;color:' + x[3] + '">' + e(x[1]) + '</div><div style="font-size:11px;color:#3d474f">' + e(x[2]) + '</div></td>'; }).join('') + '</tr></table>';
+  var chupNay = null, chupTruoc = null; try { chupNay = bcsChupTu_(d, hn); chupTruoc = bcsChupTruoc_(hn); h += bcsSoSanhHtml_(chupNay, chupTruoc, e, so); } catch (eSS) { h += '<div style="font-size:12px;color:#b42a25;margin:10px 0">Chưa so được với hôm trước: ' + e(eSS && eSS.message || eSS) + '</div>'; }   // 05/12
   h += '<div style="font-size:12px;font-weight:600;color:#0b4f4a;border-left:3px solid #0b7a73;padding-left:8px;margin:14px 0 6px">THEO KÊNH</div><table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="color:#5b6670;font-size:11px;text-align:right"><td style="text-align:left;padding:4px">Kênh</td><td>Đơn</td><td>Đang làm</td><td>Trễ</td><td style="padding-right:4px">Còn thiếu</td></tr>' +
     DH_TABS.filter(function(t) { return t !== 'ĐƠN ƯU TIÊN'; }).map(function(t) { var k = DH_NHAN_TAB[t] || t, x = kenh[k] || { don: 0, dang: 0, tre: 0, thieu: 0 }; return '<tr style="border-top:1px solid #e1e7e6;text-align:right"><td style="text-align:left;padding:5px 4px">' + e(k) + '</td><td>' + x.don + '</td><td>' + x.dang + '</td><td style="color:' + (x.tre ? '#b42a25' : '#889') + '">' + x.tre + '</td><td style="padding-right:4px">' + so(x.thieu) + '</td></tr>'; }).join('') + '</table>';
   h += '<div style="font-size:12px;font-weight:600;color:#b42a25;border-left:3px solid #c0302b;padding-left:8px;margin:14px 0 6px">8 ĐƠN TRỌNG ĐIỂM (trễ × còn thiếu lớn nhất)</div>' + (top.length ? '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="color:#5b6670;font-size:11px"><td style="padding:4px">Mã đơn</td><td>Kênh · người đặt</td><td style="text-align:right">Deadline</td><td style="text-align:right">Trễ</td><td style="text-align:right;padding-right:4px">Thiếu</td></tr>' +
@@ -10380,8 +10381,10 @@ function dhGuiEmail_(thu) {
   var dk = { tep: [], loi: '' }; try { dk = bcsDinhKem_(hn); } catch (eBC) { dk.loi = 'Không tạo được báo cáo đầy đủ: ' + (eBC && eBC.message || eBC); }   // 29/11
   var ghiDK = dk.tep.length ? '<b>Báo cáo bản Phó Tổng Giám đốc</b> (rút gọn, có nhân sự – như nút "Báo cáo Phó TGĐ" trên web, số chốt tới hết hôm qua): file PDF đính kèm; file .html mở bằng trình duyệt để xem / in đẹp nhất.' + (dk.giay != null ? ' <span style="color:#5b6670">(tạo trong ' + dk.giay + ' giây)</span>' : '') + (dk.loi ? ' <span style="color:#b42a25">' + e(dk.loi) + '</span>' : '') : '<span style="color:#b42a25">' + e(dk.loi) + '</span>';
   h = h.replace('<div style="padding:16px 20px">', '<div style="padding:16px 20px"><div style="font-size:12.5px;background:#f1f5f4;border-left:3px solid #0b7a73;border-radius:6px;padding:8px 10px;margin:0 8px 6px">' + ghiDK + '</div>');
-  MailApp.sendEmail({ to: to, subject: (thu ? '[Thử] ' : '') + 'Báo cáo sản xuất ' + ng(hn) + ' · ' + tre.length + ' đơn trễ · Đóng gói ' + (homQua ? so(dg[homQua]) : 0) + ' sp', htmlBody: h, attachments: dk.tep, name: 'Hệ thống KPI sản xuất' });
+  var tdCl = chupNay && chupTruoc ? chupNay.t.thieu - chupTruoc.t.thieu : null;   // 05/12: chênh so với hôm trước lên tiêu đề
+  MailApp.sendEmail({ to: to, subject: (thu ? '[Thử] ' : '') + 'Báo cáo sản xuất ' + ng(hn) + ' · ' + tre.length + ' đơn trễ · Đóng gói ' + (homQua ? so(dg[homQua]) : 0) + ' sp' + (tdCl != null ? ' · còn thiếu ' + (tdCl > 0 ? '+' : tdCl < 0 ? '−' : '±') + so(Math.abs(tdCl)) + ' so với hôm trước' : ''), htmlBody: h, attachments: dk.tep, name: 'Hệ thống KPI sản xuất' });
   if (!thu) p.setProperty('DH_EMAIL_LAN', hn);
+  try { if (chupNay) bcsLuuChup_(chupNay); } catch (eL) {}   // 05/12: lưu số hôm nay để mai so sánh
   return to;
 }
 
@@ -12820,6 +12823,7 @@ function dttCapNhat_(ep) {
   var uw = {}; try { uw = dhUuWebDoc_(); } catch (e) {}
   dttGhi_(ss, 'UuTien', [['Mã đơn', 'Kênh', 'Người gắn ★', 'Lúc']].concat(Object.keys(uw).map(function(k) { var a = k.split('|'); return [a[0], D.kenh[a[1]] || a[1], uw[k].ai, uw[k].luc]; })));
   dttGhi_(ss, 'DeNghi', [['Mã đơn', 'Tab', 'Người đề nghị', 'Lúc', 'Lý do', 'Khách cần trước']].concat(dn));
+  try { bcsLuuChup_(bcsChupTu_(D.d, D.hn)); } catch (eLS) {}   // 05/12: số mỗi ngày cho phần "so với hôm trước" của email 7h30
   return { id: ss.getId(), luc: gio, don: D.don.length };
 }
 /* chủ sở hữu bấm cập nhật ngay (không chờ 1 giờ) */
@@ -14831,6 +14835,76 @@ function bcsDinhKem_(hn) {
   kq.tep.push(Utilities.newBlob(h, 'text/html', ten + '.html'));
   kq.giay = Math.round((new Date().getTime() - t0) / 1000);   // thời gian tạo báo cáo (theo dõi giới hạn 6 phút)
   return kq;
+}
+
+/* ===== 05/12 (chủ dự án: "gửi mail báo cáo … tình trạng đơn hàng và thay đổi so với hôm trước theo mẫu báo cáo gửi phó TGD", hàng ngày 7h30) =====
+   Mỗi ngày lưu 1 dòng số đơn hàng vào tab "LichSuNgay" của Sheet "Tóm tắt đơn hàng cho trợ lý (web)" (ghi đè dòng của hôm nay):
+   lượt cập nhật mỗi giờ (dttCapNhat_) + lúc gửi email. Email 7h30 so với dòng gần nhất TRƯỚC hôm nay (thường là ~22h hôm trước).
+   Số tính giống thân email: bỏ dòng tạm dừng, gom theo mã đơn + tab, còn thiếu = tổng "SX còn thiếu", trễ = deadline < hôm nay. */
+var BCS_LS_TAB = 'LichSuNgay', BCS_LS_COT = ['Ngay', 'Luc', 'SoDon', 'ConThieu', 'DonTre', 'SpTre', 'ChiTiet'], BCS_LS_GIU = 60;
+function bcsChupTu_(d, hn) {
+  var don = {}, kenh = {}, t = { don: 0, thieu: 0, tre: 0, treSp: 0 };
+  (d.don || []).forEach(function(o) {
+    if (o.dung || !(o.thieu > 0)) return;
+    var k = o.maDon + '|' + o.tab, g = don[k] || (don[k] = { ma: String(o.maDon || ''), kenh: o.kenh || o.tab, thieu: 0, dl: '' });
+    g.thieu += o.thieu; if (o.dl && (!g.dl || o.dl < g.dl)) g.dl = o.dl;
+  });
+  var ds = {};
+  Object.keys(don).forEach(function(k) {
+    var g = don[k], tre = g.dl && g.dl < hn ? 1 : 0, x = kenh[g.kenh] || (kenh[g.kenh] = { don: 0, thieu: 0, tre: 0 });
+    x.don++; x.thieu += g.thieu; x.tre += tre; t.don++; t.thieu += g.thieu; if (tre) { t.tre++; t.treSp += g.thieu; }
+    ds[k] = [g.thieu, tre, g.kenh];
+  });
+  return { ngay: hn, luc: Utilities.formatDate(new Date(), TZ_VN, 'yyyy-MM-dd HH:mm'), t: t, kenh: kenh, don: ds };
+}
+function bcsLsSheet_() {
+  var ss = dttSS_(), sh = ss.getSheetByName(BCS_LS_TAB);
+  if (!sh) { sh = ss.insertSheet(BCS_LS_TAB); sh.getRange(1, 1, 1, BCS_LS_COT.length).setValues([BCS_LS_COT]); }
+  return sh;
+}
+function bcsLuuChup_(c) {
+  var sh = bcsLsSheet_(), n = sh.getLastRow(), v = n > 1 ? sh.getRange(2, 1, n - 1, 1).getDisplayValues() : [], hang = -1;
+  for (var i = 0; i < v.length; i++) if (v[i][0] === c.ngay) { hang = i + 2; break; }
+  var js = JSON.stringify({ kenh: c.kenh, don: c.don });
+  if (js.length > 48000) js = JSON.stringify({ kenh: c.kenh, don: {}, cat: 1 });   // ô Sheet tối đa 50.000 ký tự: quá nhiều đơn thì chỉ giữ số theo kênh
+  var row = [c.ngay, c.luc, c.t.don, c.t.thieu, c.t.tre, c.t.treSp, js];
+  if (hang < 0) { hang = n + 1; }
+  sh.getRange(hang, 1, 1, row.length).setNumberFormat('@').setValues([row.map(String)]);
+  var thua = sh.getLastRow() - 1 - BCS_LS_GIU; if (thua > 0) sh.deleteRows(2, thua);   // giữ ~2 tháng
+}
+function bcsChupTruoc_(hn) {   // dòng gần nhất có ngày < hôm nay
+  var sh = bcsLsSheet_(), n = sh.getLastRow(); if (n < 2) return null;
+  var v = sh.getRange(2, 1, n - 1, BCS_LS_COT.length).getDisplayValues(), tot = null;
+  v.forEach(function(r) { if (r[0] && r[0] < hn && (!tot || r[0] > tot[0])) tot = r; });
+  if (!tot) return null;
+  try { var j = JSON.parse(tot[6]); return { ngay: tot[0], luc: tot[1], t: { don: +tot[2], thieu: +tot[3], tre: +tot[4], treSp: +tot[5] }, kenh: j.kenh || {}, don: j.don || {}, cat: !!j.cat }; } catch (e) { return null; }
+}
+/* Phần "So với hôm trước" trong thân email (HTML, style nội dòng như thân email) */
+function bcsSoSanhHtml_(nay, truoc, e, so) {
+  var tieuDe = function(t) { return '<div style="font-size:12px;font-weight:600;color:#0b4f4a;border-left:3px solid #0b7a73;padding-left:8px;margin:14px 0 6px">' + t + '</div>'; };
+  var ngVN = function(x) { return x ? x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4) + (x.length > 10 ? ' ' + x.slice(11, 16) : '') : ''; };
+  if (!truoc) return tieuDe('SO VỚI HÔM TRƯỚC') + '<div style="font-size:12.5px;color:#5b6670">Chưa có số của hôm trước (web bắt đầu lưu số mỗi ngày từ hôm nay) – từ lần gửi sau sẽ có phần so sánh.</div>';
+  var cl = function(a, b, xauKhiTang) { var x = a - b; if (!x) return '<span style="color:#889">0</span>'; var xau = xauKhiTang ? x > 0 : x < 0; return '<b style="color:' + (xau ? '#b42a25' : '#17643a') + '">' + (x > 0 ? '+' : '−') + so(Math.abs(x)) + '</b>'; };
+  var ks = {}; Object.keys(nay.kenh).concat(Object.keys(truoc.kenh)).forEach(function(k) { ks[k] = 1; });
+  var td = 'style="text-align:right;padding:5px 4px"', h = tieuDe('SO VỚI HÔM TRƯỚC (' + e(ngVN(truoc.luc)) + ' → ' + e(ngVN(nay.luc)) + ')');
+  h += '<table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr style="color:#5b6670;font-size:11px;text-align:right"><td style="text-align:left;padding:4px">Kênh – sp còn thiếu</td><td>Hôm trước</td><td>Nay</td><td>Chênh</td><td style="padding-right:4px">Đơn trễ</td></tr>' +
+    Object.keys(ks).sort(function(a, b) { return ((nay.kenh[b] || {}).thieu || 0) - ((nay.kenh[a] || {}).thieu || 0) || a.localeCompare(b); }).map(function(k) {
+      var a = nay.kenh[k] || { don: 0, thieu: 0, tre: 0 }, b = truoc.kenh[k] || { don: 0, thieu: 0, tre: 0 };
+      return '<tr style="border-top:1px solid #e1e7e6"><td style="padding:5px 4px">' + e(k) + '</td><td ' + td + '>' + so(b.thieu) + '</td><td ' + td + '>' + so(a.thieu) + '</td><td ' + td + '>' + cl(a.thieu, b.thieu, true) + '</td><td ' + td + '>' + a.tre + (a.tre !== b.tre ? ' (' + cl(a.tre, b.tre, true) + ')' : '') + '</td></tr>'; }).join('') +
+    '<tr style="border-top:2px solid #0b7a73;font-weight:700"><td style="padding:5px 4px">Tổng</td><td ' + td + '>' + so(truoc.t.thieu) + '</td><td ' + td + '>' + so(nay.t.thieu) + '</td><td ' + td + '>' + cl(nay.t.thieu, truoc.t.thieu, true) + '</td><td ' + td + '>' + nay.t.tre + (nay.t.tre !== truoc.t.tre ? ' (' + cl(nay.t.tre, truoc.t.tre, true) + ')' : '') + '</td></tr>' +
+    '<tr style="border-top:1px solid #e1e7e6"><td style="padding:5px 4px">Số đơn còn phải làm</td><td ' + td + '>' + so(truoc.t.don) + '</td><td ' + td + '>' + so(nay.t.don) + '</td><td ' + td + '>' + cl(nay.t.don, truoc.t.don, true) + '</td><td></td></tr></table>';
+  /* đơn mới vào / đơn xong (ra khỏi danh sách còn thiếu) / đơn mới trễ */
+  if (truoc.cat) return h + '<div style="font-size:12px;color:#5b6670;margin-top:4px">Hôm trước quá nhiều đơn nên không lưu chi tiết từng đơn – chỉ so theo kênh.</div>';
+  var moi = [], xong = [], moiTre = [], ma = function(k) { return k.split('|')[0]; };
+  Object.keys(nay.don).forEach(function(k) { var a = nay.don[k], b = truoc.don[k]; if (!b) moi.push([k, a[0], a[2]]); else if (a[1] && !b[1]) moiTre.push([k, a[0], a[2]]); });
+  Object.keys(truoc.don).forEach(function(k) { if (!nay.don[k]) xong.push([k, truoc.don[k][0], truoc.don[k][2]]); });
+  var tong = function(ds) { return ds.reduce(function(s, x) { return s + x[1]; }, 0); };
+  var dong = function(nhan, mau, ds, ghi) {
+    ds.sort(function(a, b) { return b[1] - a[1]; });
+    var top = ds.slice(0, 6).map(function(x) { return '<b>' + e(ma(x[0])) + '</b> (' + e(x[2]) + ', ' + so(x[1]) + ')'; }).join(' · ');
+    return '<div style="font-size:12.5px;margin:4px 0;line-height:1.55"><span style="color:' + mau + ';font-weight:600">' + nhan + ': ' + ds.length + ' đơn · ' + so(tong(ds)) + ' sp</span>' + (ds.length ? ' – ' + top + (ds.length > 6 ? ' · …' : '') : '') + (ghi ? ' <span style="color:#5b6670">' + ghi + '</span>' : '') + '</div>'; };
+  h += dong('Đơn mới vào', '#b87500', moi, '') + dong('Đơn đã xong / ra khỏi danh sách', '#17643a', xong, '(gồm cả đơn hủy, chuyển HT)') + dong('Đơn mới bị trễ', '#b42a25', moiTre, '');
+  return h;
 }
 
 /* ===== 29/11 (chủ dự án chọn làm cả 14 tiện ích): TIỆN ÍCH CHO TP / PP / CHỦ SỞ HỮU =====

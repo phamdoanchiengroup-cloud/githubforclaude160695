@@ -40,3 +40,19 @@ _R("  MailApp.sendEmail({ to: to, subject: (thu ? '[Thử] ' : '') + 'Báo cáo 
   MailApp.sendEmail({ to: to, subject: (thu ? '[Thử] ' : '') + 'Báo cáo sản xuất ' + ng(hn) + ' · ' + tre.length + ' đơn trễ · Đóng gói ' + (homQua ? so(dg[homQua]) : 0) + ' sp', htmlBody: h, attachments: dk.tep, name: 'Hệ thống KPI sản xuất' });""")
 _R("Gửi tự động 8h sáng thứ 2 – thứ 7 (trừ ngày lễ)", "Gửi tự động 7h30 sáng thứ 2 – thứ 7 (trừ ngày lễ)")
 s = s.rstrip() + '\n' + io.open(os.path.join(os.path.dirname(__file__), 'bao-cao-sang', 'bao-cao-sang.gs'), encoding='utf-8').read()
+# 3) 05/12 (chủ dự án): "thay đổi so với hôm trước" – lưu số mỗi ngày (tab LichSuNgay) + phần so sánh trong thân email
+_R("""  h += '<div style="font-size:12px;font-weight:600;color:#0b4f4a;border-left:3px solid #0b7a73;padding-left:8px;margin:14px 0 6px">THEO KÊNH</div>""",
+"""  var chupNay = null, chupTruoc = null; try { chupNay = bcsChupTu_(d, hn); chupTruoc = bcsChupTruoc_(hn); h += bcsSoSanhHtml_(chupNay, chupTruoc, e, so); } catch (eSS) { h += '<div style="font-size:12px;color:#b42a25;margin:10px 0">Chưa so được với hôm trước: ' + e(eSS && eSS.message || eSS) + '</div>'; }   // 05/12
+  h += '<div style="font-size:12px;font-weight:600;color:#0b4f4a;border-left:3px solid #0b7a73;padding-left:8px;margin:14px 0 6px">THEO KÊNH</div>""")
+_R("""  if (!thu) p.setProperty('DH_EMAIL_LAN', hn);
+  return to;""",
+"""  if (!thu) p.setProperty('DH_EMAIL_LAN', hn);
+  try { if (chupNay) bcsLuuChup_(chupNay); } catch (eL) {}   // 05/12: lưu số hôm nay để mai so sánh
+  return to;""")
+_R("""  MailApp.sendEmail({ to: to, subject: (thu ? '[Thử] ' : '') + 'Báo cáo sản xuất ' + ng(hn) + ' · ' + tre.length + ' đơn trễ · Đóng gói ' + (homQua ? so(dg[homQua]) : 0) + ' sp',""",
+"""  var tdCl = chupNay && chupTruoc ? chupNay.t.thieu - chupTruoc.t.thieu : null;   // 05/12: chênh so với hôm trước lên tiêu đề
+  MailApp.sendEmail({ to: to, subject: (thu ? '[Thử] ' : '') + 'Báo cáo sản xuất ' + ng(hn) + ' · ' + tre.length + ' đơn trễ · Đóng gói ' + (homQua ? so(dg[homQua]) : 0) + ' sp' + (tdCl != null ? ' · còn thiếu ' + (tdCl > 0 ? '+' : tdCl < 0 ? '−' : '±') + so(Math.abs(tdCl)) + ' so với hôm trước' : ''),""")
+# lượt cập nhật mỗi giờ của Sheet tóm tắt cũng lưu số hôm nay (để email 7h30 so với cuối ngày hôm trước)
+_R("""  dttGhi_(ss, 'DeNghi', [['Mã đơn', 'Tab', 'Người đề nghị', 'Lúc', 'Lý do', 'Khách cần trước']].concat(dn));""",
+"""  dttGhi_(ss, 'DeNghi', [['Mã đơn', 'Tab', 'Người đề nghị', 'Lúc', 'Lý do', 'Khách cần trước']].concat(dn));
+  try { bcsLuuChup_(bcsChupTu_(D.d, D.hn)); } catch (eLS) {}   // 05/12: số mỗi ngày cho phần "so với hôm trước" của email 7h30""")
