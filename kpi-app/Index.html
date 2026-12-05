@@ -2000,6 +2000,7 @@ var ICON={
   qt:'<rect x="3.5" y="3.5" width="6" height="4.5" rx="1"/><rect x="14.5" y="3.5" width="6" height="4.5" rx="1"/><rect x="9" y="16" width="6" height="4.5" rx="1"/><path d="M6.5 8v3.5h11V8M12 11.5V16"/>',
   cgay:'<path d="M3 15.5L15.5 3l2 2L5 17.5z"/><circle cx="18" cy="18" r="2.6"/><path d="M6.5 13.5l2 2M10 10l2 2"/>',
   bh:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/><path d="M15.5 15.5l2 2 3-3"/>',
+  bgx:'<path d="M4 7h11l-3-3M20 17H9l3 3"/>',
   sldg:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   hl:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>',
   khvt:'<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4"/><path d="M4 17l8 4 8-4"/>',
@@ -2034,7 +2035,7 @@ function svgIcon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICON[
 /* Nhóm điều hướng: [tiêu đề, [các khóa tab]] — tab nào vai trò không có thì tự bỏ */
 var NHOM_NAV=[
   ['Hôm nay',['homnay','dash','sodo','com','cnnhap','kpica']],
-  ['Sản xuất',['dh','khvt','hl','sldg','bh','duyetsl','nk','qt','cgay','tk','kcs','dd','nenep','cccn']],   /* 14/11 khuya: Đơn hàng lên đầu, nút nổi bật */
+  ['Sản xuất',['dh','khvt','hl','sldg','bgx','bh','duyetsl','nk','qt','cgay','tk','kcs','dd','nenep','cccn']],   /* 14/11 khuya: Đơn hàng lên đầu, nút nổi bật */
   ['KPI',['kpi','kpicn','kpiql']],
   ['Định mức',['dx','ptdm','cd']],
   ['Danh mục',['ns','kyn','mm','ts']],
@@ -2716,8 +2717,8 @@ function call(fn,args,cb){
 /* ===== ĐIỀU HƯỚNG ===== */
 var TABS={
   ADMIN:[['hd','📖 Hướng dẫn'],['homnay','Việc hôm nay'],['dash','Tổng quan'],['sodo','Sơ đồ nhà máy'],['com','Cơm trưa'],['nk','Nhật ký'],['dd','Điểm danh'],['nenep','Chấm nề nếp'],['kpi','Bảng KPI'],['kpiql','KPI Quản lý'],['dx','Duyệt định mức'],['ptdm','Phân tích định mức',['tk','Thống kê']],
-         ['cd','Công đoạn'],['ns','Nhân sự'],['kyn','Kỹ năng'],['qt','Quy trình sản xuất'],['dh','Đơn hàng'],['khvt','Kế hoạch vật tư'],['hl','Hàng lẻ + POD'],['sldg','Sản lượng Đóng gói'],['bh','Order-Flow'],['tk','Thống kê'],['cgay','Cấu hình gậy'],['mm','Máy móc'],['ts','Trọng số'],['pq','Tài khoản'],['log','Nhật ký thao tác']],
-  TP:[['hd','📖 Hướng dẫn'],['homnay','Việc hôm nay'],['qt','Quy trình sản xuất'],['dh','Đơn hàng'],['khvt','Kế hoạch vật tư'],['hl','Hàng lẻ + POD'],['sldg','Sản lượng Đóng gói'],['bh','Order-Flow'],['dash','Tổng quan'],['sodo','Sơ đồ nhà máy'],['com','Cơm trưa'],['duyetsl','Duyệt sản lượng'],['nenep','Chấm nề nếp'],['dd','Điểm danh'],['nk','Nhập nhật ký'],['kpi','KPI phòng'],['cd','Công đoạn & định mức'],
+         ['cd','Công đoạn'],['ns','Nhân sự'],['kyn','Kỹ năng'],['qt','Quy trình sản xuất'],['dh','Đơn hàng'],['khvt','Kế hoạch vật tư'],['hl','Hàng lẻ + POD'],['sldg','Sản lượng Đóng gói'],['bgx','Bàn giao xưởng'],['bh','Order-Flow'],['tk','Thống kê'],['cgay','Cấu hình gậy'],['mm','Máy móc'],['ts','Trọng số'],['pq','Tài khoản'],['log','Nhật ký thao tác']],
+  TP:[['hd','📖 Hướng dẫn'],['homnay','Việc hôm nay'],['qt','Quy trình sản xuất'],['dh','Đơn hàng'],['khvt','Kế hoạch vật tư'],['hl','Hàng lẻ + POD'],['sldg','Sản lượng Đóng gói'],['bgx','Bàn giao xưởng'],['bh','Order-Flow'],['dash','Tổng quan'],['sodo','Sơ đồ nhà máy'],['com','Cơm trưa'],['duyetsl','Duyệt sản lượng'],['nenep','Chấm nề nếp'],['dd','Điểm danh'],['nk','Nhập nhật ký'],['kpi','KPI phòng'],['cd','Công đoạn & định mức'],
       ['ns','Nhân sự'],['kyn','Kỹ năng'],['mm','Máy móc']],
   CN:[['hd','📖 Hướng dẫn'],['cnnhap','Nhập sản lượng của tôi'],['com','Cơm trưa'],['kpica','KPI cá nhân'],['cccn','Bảng chấm công của xưởng'],['kpicn','Bảng KPI xưởng'],['kyn','Kỹ năng của tôi']],
   HR:[['hd','📖 Hướng dẫn'],['dash','Tổng quan'],['kpi','Bảng KPI'],['sodo','Sơ đồ nhà máy'],['com','Cơm trưa'],['dd','Điểm danh'],['cd','Công đoạn'],['ns','Hồ sơ nhân sự'],['kyn','Kỹ năng'],['mm','Máy móc']],
@@ -2931,7 +2932,7 @@ function go(k,btn){
   moNav(false);
   window.scrollTo(0,0);
   tabHienTai=k;
-  ({homnay:vHomNay,hd:vHuongDan,kpiql:vKPIQuanLy,dash:vDash,nk:vNK,kpi:vKPI,kpicn:vKPICN,kpica:vKPICaNhanToi,dx:vDX,ptdm:vPTDM,cd:vCD,ns:vNS,kyn:vKN,mm:vMM,ts:vTS,pq:vPQ,log:vLog,kcs:vKCS,duyetsl:vDuyetSL,cnnhap:vCNNhap,nenep:vNeNep,dd:vDiemDanh,cccn:vCCCaNhan,sodo:vSoDo,com:vCom,qt:vQT,dh:vDH,khvt:vKHVT,hl:vHL,sldg:vSLDG,tk:vTK,cgay:vCGay,bh:vBH}[k])();
+  ({homnay:vHomNay,hd:vHuongDan,kpiql:vKPIQuanLy,dash:vDash,nk:vNK,kpi:vKPI,kpicn:vKPICN,kpica:vKPICaNhanToi,dx:vDX,ptdm:vPTDM,cd:vCD,ns:vNS,kyn:vKN,mm:vMM,ts:vTS,pq:vPQ,log:vLog,kcs:vKCS,duyetsl:vDuyetSL,cnnhap:vCNNhap,nenep:vNeNep,dd:vDiemDanh,cccn:vCCCaNhan,sodo:vSoDo,com:vCom,qt:vQT,dh:vDH,khvt:vKHVT,hl:vHL,sldg:vSLDG,bgx:vBGX,tk:vTK,cgay:vCGay,bh:vBH}[k])();
   capNhatDucBar();
   capNhatDem();
   try{sauKhiVeTab(arguments[2])}catch(e){}
@@ -8994,7 +8995,7 @@ function chiXemDon(){
 </script>
 <script>
 /* ===== 19. PHẦN GIAO DIỆN TẢI SAU (12/10) – SoDo.html, HoatAnh.html: chỉ tải khi cần, nhớ lại theo phiên bản ===== */
-var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "192870f7bc", "CauHinhGay": "a56ca2c673d4eba1", "DonBan": "a3eda6664b52e43a"};
+var MANH_VER={"SoDo": "d106ef313dc09ad2", "HoatAnh": "b23cbe69d6aae56e", "AmThanh": "c690fabe4419160c", "QuyTrinh": "a281904483", "CauHinhGay": "a56ca2c673d4eba1", "DonBan": "a3eda6664b52e43a"};
 var __manh={da:{},cho:{}};
 function ganManh_(nd){
   var js=[], ngoai=String(nd).replace(/<script>([\s\S]*?)<\/script>/g,function(_,x){js.push(x);return ''});
@@ -9916,7 +9917,7 @@ function hsGhiChuDong(r){
 }
 </script>
 <script>
-var KPI_BAN = '05/12/2026 21:53';
+var KPI_BAN = '05/12/2026 22:00';
 (function(){
   var cu = window.veNav;
   window.veNav = function(){
@@ -11253,7 +11254,7 @@ function nsnCapNhat(){ call('capNhatNgoaiSXTuFile',[],function(r){ if(!r||!r.ok)
 </script>
 <script>
 /* ===== 38. TĂNG TỐC ĐỢT 3 (08/11) – bộ đo tốc độ + mở nhanh bằng số lần trước (mã hóa) ===== */
-var TD_BUF=[], TD_T=null, DL_VER='b84eb09dd2', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
+var TD_BUF=[], TD_T=null, DL_VER='d6a7acf151', DL_HAN=12*3600e3, DL_BO=['SoCCCD','DienThoai','DiaChi','SdtKhanCap','LuongCoBan','NamSinh','SoTaiKhoan','Email'];
 function tdGhi_(f,ms,sv){ if(!(ms>=0)||!f) return; TD_BUF.push({f:String(f),ms:Math.round(ms),sv:(typeof sv==='number'?Math.round(sv):null)});
   if(TD_BUF.length>=15) tdGui_(); else if(!TD_T) TD_T=setTimeout(tdGui_,180000); }
 function tdGui_(){ if(TD_T){clearTimeout(TD_T);TD_T=null;} if(!TD_BUF.length||typeof TOKEN==='undefined'||!TOKEN) return;
@@ -12607,6 +12608,15 @@ function sldgCsv(){
   dong.push(['Định mức tháng',r.ngayLam.length+' ngày × '+r.dmNgay,'','','','',r.ngayLam.length*r.dmNgay]);
   var csv='﻿'+dong.map(function(a){ return a.map(function(v){ v=String(v==null?'':v); return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(','); }).join('\r\n');
   var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='San-luong-dong-goi-'+r.thang+'.csv'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove(); },500);
+}
+</script>
+<script>
+/* ===== 64. BÀN GIAO XƯỞNG (06/12) – Dealer / Kho / Nội địa / OEM theo mã SP + số lượng; giao diện ở mảnh QuyTrinh.html, máy chủ kiểm quyền ở layBGX / taoBGX / nhanBGX ===== */
+function vBGX(){
+  if(window.__qtDaNap){ bgxTai(); return; }
+  $('main').innerHTML='<div class="ptitle">Bàn giao xưởng</div><div class="pdesc">Đang tải…</div>';
+  taiManh('QuyTrinh',function(ok,msg){ if(tabHienTai!=='bgx')return; if(ok&&window.__qtDaNap){ bgxTai(); return; }
+    $('main').innerHTML='<div class="ptitle">Bàn giao xưởng</div><div class="alert a-bd">'+esc(msg||'Không tải được.')+' <button class="btn sm" type="button" onclick="vBGX()">Thử lại</button></div>'; });
 }
 </script>
 </body>

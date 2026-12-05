@@ -896,6 +896,8 @@ exec(io.open(os.path.join(D, 'huong-dan-kpi', 'va-huong-dan-kpi-web.py'), encodi
 exec(io.open(os.path.join(D, 'hang-le', 'va-hang-le-web.py'), encoding='utf-8').read())
 # ---------------------------------------------------------------- 63. Sản lượng Đóng gói theo pcs (06/12)
 exec(io.open(os.path.join(D, 'sl-dong-goi', 'va-sldg-web.py'), encoding='utf-8').read())
+# ---------------------------------------------------------------- 64. Bàn giao xưởng (06/12)
+exec(io.open(os.path.join(D, 'ban-giao', 'va-bgx-web.py'), encoding='utf-8').read())
 exec(io.open(os.path.join(D, 'doi-chu', 'doi_chu.py'), encoding='utf-8').read())   # 01/12: không hiện chữ "Chủ sở hữu"
 s = doi_chu(s)
 io.open(os.path.join(D, '..', 'Index.html'), 'w', encoding='utf-8').write(s)
