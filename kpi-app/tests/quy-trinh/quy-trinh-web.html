@@ -2913,7 +2913,7 @@ function dhVeBang(ds){
     /* 28/11 (chủ dự án): bỏ nút này khỏi bảng Trạng thái đơn hàng */ ''+   // (DH&&DH.huy?'<button type="button" role="tab" aria-selected=
     (dhDungDon().length?'<button type="button" role="tab" aria-selected="'+(tab==='@dung')+'" class="dh-tabb dung'+(tab==='@dung'?' on':'')+'" data-t="@dung" onclick="dhBTab(this.dataset.t)">Tạm dừng <i>'+qtSo(dhDungDon().length,0)+'</i></button>':'')+   /* 17/11 */   /* 16/11 khuya: mục xem lại mã hủy / bớt */
     (tab?'':'<span class="dh-tabb on" style="cursor:default">Kết quả tìm ở mọi kênh <i>'+qtSo(ds.length,0)+'</i></span>');
-  ((DH&&DH.kenhDs)||[]).forEach(function(k){
+  var kdDa={}; ((DH&&DH.kenhDs)||[]).filter(function(k){ var x=String(k[1]||k[0]).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[Đđ]/g,'D').toUpperCase().trim(); if(kdDa[x]) return false; kdDa[x]=1; return true; }).forEach(function(k){   /* 05/12: chặn 2 nút cùng tên kênh */
     var t=k[0], n=theoCount(ds,t);
     chips+='<button type="button" role="tab" aria-selected="'+(tab===t)+'" class="dh-tabb'+(tab===t?' on':'')+'" data-t="'+esc(t)+'" onclick="dhBTab(this.dataset.t)">'+esc(k[1]||t)+' <i>'+qtSo(n,0)+'</i></button>';
   });

@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '05/12/2026 16:54';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 17:03';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -9034,10 +9034,12 @@ function dhTabGhi_(ss, ten) {   // 16/11 rà soát (bảo mật): web chỉ đư
   if (!t || t.toUpperCase() === DH10_TEN || DH_TAB_HT.test(t)) return null;
   return dhTimTab_(ss, t);
 }
+function dhTenTab_(t) { t = String(t == null ? '' : t); try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {} return t.replace(/[ĐđÐð]/g, 'D').replace(/\s+/g, ' ').trim().toUpperCase(); }   // 05/12: tên tab so không dấu, không phân biệt hoa / thường
+function dhTabCo_(ds, ten) { var k = dhTenTab_(ten); for (var i = 0; i < (ds || []).length; i++) if (dhTenTab_(ds[i]) === k) return true; return false; }
 function dhTimTab_(ss, ten) {
   var sh = ss.getSheetByName(ten); if (sh) return sh;
   var a = ss.getSheets(), t = String(ten).trim().toUpperCase();
-  for (var i = 0; i < a.length; i++) if (String(a[i].getName()).trim().toUpperCase() === t) return a[i];
+  t = dhTenTab_(ten); for (var i = 0; i < a.length; i++) if (dhTenTab_(a[i].getName()) === t) return a[i];
   return null;
 }
 /* Mã đơn "RHINO-22/06" -> người đặt + ngày đặt (giống web app đơn hàng); deadline trước ngày đặt -> sang năm sau */
@@ -9113,7 +9115,7 @@ function dhXoaCacheDon_() {
   } catch (e) {}
 }
 /* Mọi dòng đơn (đã gộp 7 tab). Nhớ tạm DH_CACHE_GIAY giây: nén gzip rồi chia mảnh base64 < 100 KB mỗi khóa. */
-var DH_DON_KHOA = 'DH_DON_v19';   // v19 (28/11 tối): nhãn kênh ĐƠN ƯU TIÊN = Kho   // v18 (28/11): ngayDoan (ngày đặt suy theo số đơn)   // v17 (28/11): tab ĐƠN ƯU TIÊN là kênh riêng + trungUu   // v16 (28/11): o.sku   // v15 (28/11): giao / kho / daTra mã ưu tiên lấy từ tab ĐƠN ƯU TIÊN   // v14 (15/11 đêm): kho, chú thích 500 ký tự, cot.hong / giao / kho / tra / ct   // v13 (15/11): p2 = Phôi 2 nhánh, phoi 500 ký tự (Note)   // v12 (14/11): dn.h = XN HẸN
+var DH_DON_KHOA = 'DH_DON_v20';   // v20 (05/12): bỏ A ĐÔNG, NỘI ĐỊA vào DH_TABS, tên tab so không dấu   // v19 (28/11 tối): nhãn kênh ĐƠN ƯU TIÊN = Kho   // v18 (28/11): ngayDoan (ngày đặt suy theo số đơn)   // v17 (28/11): tab ĐƠN ƯU TIÊN là kênh riêng + trungUu   // v16 (28/11): o.sku   // v15 (28/11): giao / kho / daTra mã ưu tiên lấy từ tab ĐƠN ƯU TIÊN   // v14 (15/11 đêm): kho, chú thích 500 ký tự, cot.hong / giao / kho / tra / ct   // v13 (15/11): p2 = Phôi 2 nhánh, phoi 500 ký tự (Note)   // v12 (14/11): dn.h = XN HẸN
 function dhDocDonGoc_(lamMoi) {   // 16/11 khuya: bản đọc thẳng Sheet (chưa áp lớp phủ hủy / bớt) – mọi chỗ khác gọi dhDocDon_ (huy-don.gs)
   var c = CacheService.getScriptCache(), k = DH_DON_KHOA;   // v11 (14/11): thêm tabPhu (dòng tab ĐƠN ƯU TIÊN / TRỄ HẠN để web hiện đủ tab như Sheet)   // v10 (14/11): thêm dn (ĐANG Ở BP / KẾ TIẾP / XN NHẬN) + cot (bản đồ cột bộ phận) cho tab Đơn hàng dạng bảng   // v9 (13/11): nén gzip (11 khóa -> 1–2 khóa, đọc/ghi cache nhanh, tránh DEADLINE_EXCEEDED khi mở tab Đơn hàng)   // v8 (13/11): thêm tre (tab TRỄ HẠN) làm bậc 2 khi lên lịch SX   // v7 (13/11): ánh xạ tab ưu tiên sang Kho theo tên hàng   // v6 (07/11): thêm kênh POD-ECOMSTONE   // v5 (07/11): thêm uu (tab ĐƠN ƯU TIÊN)   // v4 (03/11): thêm uuTien / uuDon
   if (!lamMoi) {
@@ -9141,7 +9143,7 @@ function dhDocDonGoc_(lamMoi) {   // 16/11 khuya: bản đọc thẳng Sheet (ch
   var bo = dhTabBo_(), moi = [];
   ss.getSheets().forEach(function(sh) {
     var ten = String(sh.getName()).trim();   // 13/11: tab " POD-ECOMSTONE" có dấu cách đầu tên -> so theo tên đã cắt
-    if (moi.length >= DH_TAB_MOI_MAX || DH_TABS.indexOf(ten) >= 0 || bo.indexOf(ten) >= 0 || DH_TAB_LOAI.test(ten) || ten === 'A ĐÔNG') return;   // 05/12 (chủ dự án): bỏ kênh A ĐÔNG (thay bằng NỘI ĐỊA)
+    if (moi.length >= DH_TAB_MOI_MAX || dhTabCo_(DH_TABS, ten) || dhTabCo_(bo, ten) || DH_TAB_LOAI.test(ten) || dhTabCo_(['A ĐÔNG'], ten)) return;   // 05/12: so tên đã chuẩn hóa (hoa / thường, dấu tổ hợp, dấu cách) – tránh đọc 2 lần tab NỘI ĐỊA   // 05/12 (chủ dự án): bỏ kênh A ĐÔNG (thay bằng NỘI ĐỊA)
     try { if (sh.isSheetHidden && sh.isSheetHidden()) return; } catch (e) {}   // tab ẩn (tổng hợp / nháp): không đọc
     if (!dhCoCotChuan_(sh)) return;
     var meta = {}, r = dhDocTab_(sh, ten, nam, DH_TAB_MOI_DONG, meta);
@@ -9271,7 +9273,7 @@ function layDonHangXuong(token, lamMoi) {
     cot: d.cot || {},   // 14/11: bản đồ cột SL/hẹn từng bộ phận theo tab (bảng đơn kiểu Sheet)
     q: { bp: q.bp || '', xemTatCa: !!q.xemTatCa, sua: q.sua || [], thay: !!q.thay, note: !!q.note, uuGan: dhCoUu_(q.me), ten: (q.me && q.me.ten) || '', vaiTro: (q.me && q.me.vaiTro) || '' },   // 14/11: quyền nhập của tài khoản
     bpDs: DH_BP.map(function(b) { return [b[0], b[1]]; }),   // 14/11: danh sách bộ phận để chọn bộ phận kế tiếp
-    kenhDs: DH_TABS.filter(function(t) { return t !== 'ĐƠN ƯU TIÊN'; }).map(function(t) { return [t, DH_NHAN_TAB[t] || t]; }).concat((d.tabMoi || []).map(function(t) { return [t, t]; })),   // 07/11: đủ mọi kênh (kể cả kênh chưa có đơn) cho bộ lọc + báo cáo
+    kenhDs: DH_TABS.filter(function(t) { return t !== 'ĐƠN ƯU TIÊN'; }).map(function(t) { return [t, DH_NHAN_TAB[t] || t]; }).concat((d.tabMoi || []).filter(function(t) { return !dhTabCo_(DH_TABS, t) && !dhTabCo_(['A ĐÔNG'], t); }).map(function(t) { return [t, t]; })),   // 05/12: bản nhớ tạm cũ có thể còn NỘI ĐỊA là tab mới -> bỏ trùng   // 07/11: đủ mọi kênh (kể cả kênh chưa có đơn) cho bộ lọc + báo cáo
     cs: csHC, email: dhEmailTT_(),
     huy: (function() { try { return dhhWeb_(q.me, d); } catch (eH) { return { ds: [], quyen: 0, loi: String(eH && eH.message || eH).slice(0, 200) }; } })() });   // 16/11 khuya: mục Đơn đã hủy + chuông thông báo
 }

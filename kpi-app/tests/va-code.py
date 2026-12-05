@@ -1388,6 +1388,7 @@ exec(io.open(os.path.join(os.path.dirname(__file__), 'bao-cao-sang', 'va-bao-cao
 s = s.rstrip() + '\n' + io.open(os.path.join(os.path.dirname(__file__), 'tien-ich', 'tien-ich.gs'), encoding='utf-8').read()   # tiện ích TP / PP / chủ sở hữu (29/11)
 exec(io.open(os.path.join(os.path.dirname(__file__), 'tinh-san', 'va-tinh-san.py'), encoding='utf-8').read())   # tính sẵn phân tích định mức mỗi giờ (29/11)
 exec(io.open(os.path.join(os.path.dirname(__file__), 'ke-hoach-vat-tu', 'va-khvt.py'), encoding='utf-8').read())   # Kế hoạch vật tư – 5 mục dòng gậy (29/11)
+exec(io.open(os.path.join(os.path.dirname(__file__), 'lenh-sx', 'va-lsx.py'), encoding='utf-8').read())   # 05/12: khóa nhớ tạm đơn v20
 exec(io.open(os.path.join(os.path.dirname(__file__), 'doi-chu', 'doi_chu.py'), encoding='utf-8').read())   # 01/12: chữ hiển thị không dùng "Chủ sở hữu"
 s = doi_chu(s)
 io.open(RA, 'w', encoding='utf-8').write(s)
