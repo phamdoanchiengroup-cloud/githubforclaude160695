@@ -66,6 +66,8 @@ ok(web2['(thử) X|OEM'] && R2.m['(thử) X|OEM'].eta === web2['(thử) X|OEM'],
   const cs2 = c.dhCongSuat_(), D2 = c.__goi('layDonHangXuong', own, true), w2 = webMoPhong(D2, hn, null), R2b = c.dbkMoPhong_(c.dbkGiau_(c.dhDocDon_(false)), null, cs2), k2 = Object.keys(w2);
   ok(cs2.leDK.pcs === 300 && k2.every(z => (R2b.m[z] || {}).eta === w2[z]), 'dành trước 300 pcs: máy chủ vẫn trùng web 100%');
   ok(k2.some(z => /\|(KHO|DEALER|OEM)$/.test(z) && w2[z] > web[z]) && k2.every(z => !web[z] || !w2[z] || w2[z] >= web[z] || /WEB|POD/.test(z)), 'dành trước nhiều hơn → đơn Kho / Dealer / OEM xong muộn hơn (không đơn nào sớm đi)');
+  P.setProperty('DH_LE_DK', JSON.stringify(Object.assign({}, LD, { pcs: 900 }))); const cs3 = c.dhCongSuat_(), R3 = c.dbkMoPhong_(c.dbkGiau_(c.dhDocDon_(false)), null, cs3), w3b = webMoPhong(c.__goi('layDonHangXuong', own, true), hn, null);
+  ok(R3.le === 480 && Object.keys(w3b).every(z => (R3.m[z] || {}).eta === w3b[z]) && Object.keys(w3b).filter(z => w3b[z] && w3b[z] < '9999').length === Object.keys(web).filter(z => web[z] && web[z] < '9999').length, 'dự báo 900 pcs > công suất 600: chỉ dành trước tối đa 80% (480), đơn vẫn có ngày xong, web = máy chủ', [R3.le]);
   P.setProperty('DH_LE_DK', goc);
   let rL = c.__goi('luuCongSuat', own, { sp: 300, pcs: 500, nghi: [], lam: [] }); ok(rL.ok && rL.cs.pcs === 500 && rL.cs.sp === 300 && /500 pcs/.test(rL.msg), 'lưu công suất 500 pcs/ngày (mục tiêu Đóng gói 300 sp giữ riêng)', rL);
   rL = c.__goi('luuCongSuat', own, { sp: 300, nghi: [], lam: [] }); ok(rL.ok && rL.cs.pcs === 500, 'web cũ không gửi pcs → giữ số pcs đã lưu', rL.cs && rL.cs.pcs);

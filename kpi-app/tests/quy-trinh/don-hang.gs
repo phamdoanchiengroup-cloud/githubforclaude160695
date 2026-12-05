@@ -1277,38 +1277,44 @@ var DH_CS_MAC = 300;   // 16/11 tối (chủ dự án): công suất 300 sp/ngà
 /* 07/12 (chủ dự án chốt): ngày dự kiến xong tính theo PCS (gậy 2 khúc = 2, gậy 1 khúc / ngọn / chuôi = 1, COMBOMAX / MAXBING = 3, như Lệnh sản xuất).
    Mỗi ngày làm DÀNH TRƯỚC công suất cho đơn Lẻ + POD SẼ NHẬN THÊM = trung bình pcs Lẻ + POD đặt trong 10 ngày làm việc gần nhất
    (đơn đặt chủ nhật vẫn cộng vào tổng, chia đều 10). Phần còn lại mới chia 5 làn như cũ. Web (dhMoPhong) và máy chủ (dbkMoPhong_) dùng chung số này. */
-var DH_PCS_MAC = 600, DH_LE_DK_NGAY = 10, DH_LE_DK_KEY = 'DH_LE_DK', DH_LE_DK_DANG_ = 0;
+var DH_PCS_MAC = 600, DH_LE_DK_TRAN = 0.8, DH_LE_DK_NGAY = 10,   // dành trước tối đa 80% công suất
+    DH_LE_DK_KEY = 'DH_LE_DK', DH_LE_DK_DANG_ = 0;
 function dhPcsDong_(o) {   // số pcs của 1 sp (cùng quy tắc lsxPcs trên web)
   var t = String((o && o.ten) || '') + ' ' + String((o && o.sku) || ''); if (/COMBOMAX|MAXBING/i.test(t)) return 3;
   var l = ((o && o.pl) || {}).loai; if (l === 'PK') return 0; if (l === 'GAY') return 2; if (l === 'GAY1K' || l === 'NGON' || l === 'CHUOI' || l === 'NOI') return 1;
   if (/GLOVE|CASE|WEIGHT ?BOLT/i.test(t)) return 0; return 2;
 }
-function dhLaLeTab_(tab) { var t = String(tab || '').toUpperCase().trim(); return t === 'WEB LẺ CUSTOM' || t === 'WEB LẺ ĐƠN THƯỜNG' || /^POD/.test(t); }
+function dhLaLeTab_(tab, cf) { var t = String(tab || '').toUpperCase().trim(); if (t === 'ĐƠN ƯU TIÊN') t = 'KHO'; var k = cf && cf.kenh && cf.kenh[t]; return (k || dhLanGoc_(t)) === 1; }   // theo chia làn chủ sở hữu đặt (làn 1 = Lẻ + POD)
 /* tính dự báo: tổng pcs đơn Lẻ + POD có NGÀY ĐẶT (theo mã đơn) trong 10 ngày làm gần nhất trước hôm nay (gồm cả chủ nhật xen giữa) ÷ 10.
    Nguồn: tab kênh đang làm + tab Hoàn thiện (đơn đã xong vẫn tính – không thì đơn làm nhanh bị bỏ sót); dòng trùng ở 2 nơi chỉ tính 1 lần. */
 function dhLeDKTinh_(cs) {
   var laLam = dhNgayLamFn_(cs), hn = homNayVN_(), d = hn, n = 0, i = 0;
   var lui = function(x) { return new Date(Date.parse(x + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10); };
   while (n < DH_LE_DK_NGAY && i++ < 90) { d = lui(d); if (laLam(d)) n++; }
+  if (n < DH_LE_DK_NGAY) throw new Error('Không đủ 10 ngày làm trong 90 ngày gần nhất');
+  var cf = (cs && cs.lan) || dhLanCfg_();
   var tu = d, den = lui(hn), sua = {}, dem = {}, pcs = 0, sp = 0, ma = {}, nTab = 0, nHT = 0;
   try { plNapThem_(); docAnToan_(PL_SHEET).forEach(function(r) { if (r.TenChuan) sua[String(r.TenChuan)] = r; }); } catch (e) {}
   var khoa = function(o) { return [String(o.maDon || ''), plChuan_(o.ten), Number(o.sl) || 0].join('|'); };
   var cong = function(o, pl) { var p = dhPcsDong_({ ten: o.ten, sku: o.sku, pl: pl }), s = Number(o.sl) || 0; if (!p || !(s > 0)) return false; sp += s; pcs += s * p; if (o.maDon) ma[o.maDon] = 1; return true; };
-  var trong = function(o) { var nd = String(o.ngayDat || '').slice(0, 10); return dhLaLeTab_(o.tab) && nd >= tu && nd < hn; };
+  var trong = function(o) { var nd = String(o.ngayDat || '').slice(0, 10); return dhLaLeTab_(o.tab, cf) && nd >= tu && nd < hn; };
   dhDocDon_(false).don.forEach(function(o) { if (o.phu || !trong(o)) return; var k = khoa(o); dem[k] = (dem[k] || 0) + 1;
     if (cong(o, plPhanLoai_(o.ten, o.ghiChu, sua['K:' + plChuan_(o.ten)]))) nTab++; });
+  /* tab HT: bỏ dòng chưa giao cây nào (thiếu ≥ đặt = hủy / dừng) */
   var H = dhHTTrucTiep_(false); if (!H || !H.ok) throw new Error((H && H.msg) || 'Không đọc được tab Hoàn thiện');
-  H.don.forEach(function(o) { if (!trong(o)) return; var k = khoa(o); if (dem[k] > 0) { dem[k]--; return; } if (cong(o, o.pl)) nHT++; });
+  H.don.forEach(function(o) { if (!trong(o) || (Number(o.thieu) || 0) >= (Number(o.sl) || 0)) return; var k = khoa(o); if (dem[k] > 0) { dem[k]--; return; } if (cong(o, o.pl)) nHT++; });
   return { pcs: Math.round(pcs / DH_LE_DK_NGAY), sp: Math.round(sp / DH_LE_DK_NGAY), tongPcs: pcs, tongSp: sp, don: Object.keys(ma).length, dong: nTab + nHT, dongHT: nHT,
     tu: tu, den: den, nNgay: DH_LE_DK_NGAY, ngay: hn, luc: Utilities.formatDate(new Date(), TZ_VN, 'yyyy-MM-dd HH:mm') };
 }
 /* đọc dự báo đã lưu; chưa có / sang ngày mới / ep -> tính lại (lỗi thì giữ số cũ, 30 phút sau mới thử lại) */
 function dhLeDKLay_(cs, ep) {
   var p = PropertiesService.getScriptProperties(), o = null; try { o = JSON.parse(p.getProperty(DH_LE_DK_KEY) || 'null'); } catch (e) {}
-  var hn = homNayVN_(), thu = o && o.thu ? Number(o.thu) : 0;
-  if (DH_LE_DK_DANG_ || (!ep && o && o.ngay === hn) || (!ep && Date.now() - thu < 30 * 60000)) return o && o.pcs != null ? o : null;
+  var thu = o && o.thu ? Number(o.thu) : 0;
+  /* trang web KHÔNG tự tính (nặng) – dùng số đã lưu, kể cả của hôm qua; chỉ tính khi chưa có số nào. Làm mới: lịch mỗi giờ (dttCapNhat_, 6h–22h) */
+  if (DH_LE_DK_DANG_ || (!ep && o && o.pcs != null) || Date.now() - thu < (ep ? 5 : 30) * 60000) return o && o.pcs != null ? o : null;
   DH_LE_DK_DANG_ = 1;
-  try { var m = dhLeDKTinh_(cs); p.setProperty(DH_LE_DK_KEY, JSON.stringify(m)); return m; }
+  try { var g0 = o || {}; g0.thu = Date.now(); p.setProperty(DH_LE_DK_KEY, JSON.stringify(g0)); } catch (eT) {}   // đánh dấu đang tính – lượt khác cùng lúc không tính trùng
+  try { var m = dhLeDKTinh_(cs); m.thu = Date.now(); p.setProperty(DH_LE_DK_KEY, JSON.stringify(m)); return m; }
   catch (e) { var g = o || {}; g.thu = Date.now(); g.loi = String((e && e.message) || e).slice(0, 120); try { p.setProperty(DH_LE_DK_KEY, JSON.stringify(g)); } catch (e2) {} return g.pcs != null ? g : null; }
   finally { DH_LE_DK_DANG_ = 0; }
 }
@@ -1354,8 +1360,8 @@ function dhCongSuat_() {
   var o = null; try { o = JSON.parse(PropertiesService.getScriptProperties().getProperty('DH_CONG_SUAT') || 'null'); } catch (e) {}
   if (!o || typeof o !== 'object') o = {};
   var sp = Number(o.sp); if (!(sp >= 1 && sp <= 100000)) sp = DH_CS_MAC;
-  if (sp === 310 || sp === 350) sp = DH_CS_MAC;
-  var pcs = Number(o.pcs); if (!(pcs >= 1 && pcs <= 200000)) pcs = DH_PCS_MAC;   // 07/12: công suất tính deadline theo pcs   // 16/11 tối: 310 / 350 là mặc định của bản cũ đã lỡ lưu -> theo mặc định mới (300); số khác giữ nguyên
+  if (sp === 310 || sp === 350) sp = DH_CS_MAC;   // 16/11 tối: 310 / 350 là mặc định của bản cũ đã lỡ lưu -> theo mặc định mới (300); số khác giữ nguyên
+  var pcs = Number(o.pcs); if (!(pcs >= 1 && pcs <= 200000)) pcs = DH_PCS_MAC;   // 07/12: công suất tính deadline theo pcs
   var re = /^\d{4}-\d\d-\d\d$/, tay = Array.isArray(o.nghi) ? o.nghi.filter(function(x) { return Array.isArray(x) && re.test(String(x[0])); }).map(function(x) { return [String(x[0]), String(x[1] || '').slice(0, 60)]; }) : [];
   var lam = Array.isArray(o.lam) ? o.lam.filter(function(x) { return re.test(String(x)); }).map(String) : [];   // ngày làm bù (chủ nhật đi làm, hoặc ngày lễ tự tính mà công ty vẫn làm)
   var nam = Number(Utilities.formatDate(new Date(), TZ_VN, 'yyyy')), tu = [], co = {};
@@ -1743,7 +1749,7 @@ function dhGuiEmail_(thu) {
   var thu7 = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'][new Date(hn + 'T12:00:00Z').getUTCDay()];
   var o6 = [['Đóng gói ' + (homQua ? ng(homQua) : 'hôm qua'), so(homQua ? dg[homQua] : 0) + ' sp', 'TB 6 ngày ' + so(tb6) + ' · ' + Math.round(tb6 / cs.sp * 100) + '% công suất', '#0b7a73'],
     ['Đóng gói tháng ' + th.slice(5), so(dgThang) + ' sp', nl + ' ngày làm · TB ' + so(nl ? dgThang / nl : 0) + '/ngày', '#0b7a73'],
-    ['Còn phải sản xuất', so(thieuSX) + ' sp', '≈ ' + Math.ceil(thieuSX / cs.sp) + ' ngày làm ở ' + so(cs.sp) + ' sp/ngày', '#b87500'],
+    ['Còn phải sản xuất', so(thieuSX) + ' sp', 'công suất ' + so(cs.pcs) + ' pcs/ngày, dành trước ' + so(Math.min(cs.pcs * DH_LE_DK_TRAN, (cs.leDK && cs.leDK.pcs) || 0)) + ' cho Lẻ + POD dự kiến', '#b87500'],
     ['Đơn trễ hạn', so(tre.length) + ' đơn', so(tre.reduce(function(s, g) { return s + g.thieu; }, 0)) + ' sp còn thiếu', '#c0302b'],
     ['Sắp tới hạn (≤ 3 ngày)', so(sap.length) + ' đơn', so(sap.reduce(function(s, g) { return s + g.thieu; }, 0)) + ' sp còn thiếu', '#b87500'],
     ['Đã hoàn thiện (tab HT) tháng ' + th.slice(5), so(ht.n) + ' đơn', so(ht.sl - ht.thieu) + ' cây giao · fill rate ' + (ht.sl ? Math.floor((ht.sl - ht.thieu) / ht.sl * 1000) / 10 + '%' : '–') + (ht.huy ? ' · hủy / dừng SX ' + so(ht.huy) + ' cây' : ''), '#17643a']];

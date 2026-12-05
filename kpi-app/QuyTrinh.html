@@ -1629,7 +1629,7 @@ function dhCS(){ var c=(DH&&DH.cs)||(DHTD&&DHTD.cs)||{}; dhLanNap(c); if(!c._m){
 /* 07/12 (chủ dự án chốt): ngày dự kiến xong tính theo PCS (như Lệnh sản xuất: gậy 2 khúc = 2, gậy 1 khúc / ngọn / chuôi = 1, COMBOMAX / MAXBING = 3);
    mỗi ngày làm DÀNH TRƯỚC c.leDK.pcs cho đơn Lẻ + POD sẽ nhận thêm (TB 10 ngày làm gần nhất, máy chủ dhLeDKTinh_), phần còn lại chia 5 làn. */
 function dhPcs(o){ var t=String(((o&&o.ten)||'')+' '+((o&&o.sku)||'')); if(/COMBOMAX|MAXBING/i.test(t)) return 3; var l=((o&&o.pl)||{}).loai; if(l==='PK') return 0; if(l==='GAY') return 2; if(l==='GAY1K'||l==='NGON'||l==='CHUOI'||l==='NOI') return 1; if(/GLOVE|CASE|WEIGHT ?BOLT/i.test(t)) return 0; return 2; }
-function dhLeDK(c){ c=c||dhCS(); var v=Number(c.leDK&&c.leDK.pcs)||0; return Math.max(0,Math.min(c.pcs||600,v)); }
+function dhLeDK(c){ c=c||dhCS(); var v=Number(c.leDK&&c.leDK.pcs)||0; return Math.max(0,Math.min((c.pcs||600)*0.8,v)); }   /* dành trước tối đa 80% công suất (như DH_LE_DK_TRAN máy chủ) – không để làn đơn đang có về 0 */
 function dhCSNgay(c){ c=c||dhCS(); return Math.max(0,(c.pcs||600)-dhLeDK(c)); }   /* pcs/ngày còn lại cho đơn đang có */
 function dhNgayCong(d,n){ var x=new Date(d+'T00:00:00'); x.setDate(x.getDate()+n); return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2); }
 function dhLaNgayLam(d){ var c=dhCS(); if(c._l[d]) return true; if(new Date(d+'T00:00:00').getDay()===0) return false; return !c._m[d]; }
@@ -1859,7 +1859,7 @@ function dhMoPhong(don,them,ut,spDG){
   L.sort(function(a,b){ return (a.uu-b.uu)||String(a.han).localeCompare(String(b.han))||((b.tien||0)-(a.tien||0))||(a.i-b.i); });
   /* 16/11 (chủ dự án): ngày dự kiến xong CHỈ tính theo công suất (mặc định 300 sp/ngày, ⚙ Công suất) – không mô phỏng hàng đi qua từng xưởng.
      Mỗi ngày làm: làn lẻ (Web lẻ + POD) cố định 10%, làn còn lại 90%; làn nào dư thì làn kia dùng. Xếp theo bậc → deadline → gần xong trước. */
-  var SP=spDG||c.pcs||600, LE=Math.min(SP,dhLeDK(c)), lan={}, con=L.length, ngay=dhNgayLamThu(hn,1), E=1e-6;   /* 07/12: pcs/ngày, trừ trước phần Lẻ + POD dự kiến nhận thêm */
+  var SP=spDG||c.pcs||600, LE=Math.min(SP*0.8,dhLeDK(c)), lan={}, con=L.length, ngay=dhNgayLamThu(hn,1), E=1e-6;   /* 07/12: pcs/ngày, trừ trước phần Lẻ + POD dự kiến nhận thêm */
   DH_LAN5.forEach(function(x){ lan[x[0]]=L.filter(function(l){return l.lan===x[0]}); });
   L.forEach(function(l){ l.dg=0; });
   var lam=function(ds,lim){ for(var a=0;a<ds.length&&lim>E;a++){ var l=ds[a]; if(l.eta) continue; var q=Math.min(l.need-l.dg,lim); if(q>E){ l.dg+=q; lim-=q; } } return lim; };

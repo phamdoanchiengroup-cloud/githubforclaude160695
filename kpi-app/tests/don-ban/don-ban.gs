@@ -61,8 +61,11 @@ function layDonBan(token) {
   try { dbkGanDuKien_(out, d); } catch (eK) {}
   var dn = []; try { dn = dbtDsDN_(q); } catch (eN) {}   // 17/11 khuya: đề nghị ưu tiên (thu-don.gs)   // 17/11: ngày dự kiến xong (mô phỏng công suất + 2 ngày làm dự phòng) – du-kien.gs
   var doiHan = []; try { doiHan = dthDs_(); } catch (eDH) {}   // 22/11: thông báo đổi deadline
+  var cs0 = dhCongSuat_(), csLe = Math.min(cs0.pcs * DH_LE_DK_TRAN, (cs0.leDK && cs0.leDK.pcs) || 0), ngayCan = null;   // 07/12: công suất theo pcs, dành trước cho Lẻ + POD dự kiến
+  try { if (q.duyet && out.R && out.R.m) { var het = ''; Object.keys(out.R.m).forEach(function(k) { var e = out.R.m[k].eta; if (e && e < '9999' && e > het) het = e; });
+    if (het) { var laL = dhNgayLamFn_(cs0), dd = homNayVN_(), nn = 0; for (var z = 0; z < 800 && dd < het; z++) { dd = new Date(Date.parse(dd + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10); if (laL(dd)) nn++; } ngayCan = nn; } } } catch (eNC) {}
   return sach_({ ok: true, doiHan: doiHan, ds: out, bh: q.bh ? 1 : 0, duyet: q.duyet ? 1 : 0, owner: q.me.laOwner ? 1 : 0, ten: q.me.ten || '', kenh: dbKenh_(),
-    sp: Object.keys(sp).sort().slice(0, 3000), csNgay: DH_CS_MAC, tongThieu: q.duyet ? tongThieu : null, hom: homNayVN_(), dn: dn, lanTxt: dhLanTxt_() });
+    sp: Object.keys(sp).sort().slice(0, 3000), csNgay: cs0.pcs, csLe: Math.round(csLe), ngayCan: ngayCan, tongThieu: q.duyet ? tongThieu : null, hom: homNayVN_(), dn: dn, lanTxt: dhLanTxt_() });
 }
 function dbKiemDon_(p) {   // -> { loi } | { don }
   p = p || {};

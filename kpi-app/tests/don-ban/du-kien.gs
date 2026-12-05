@@ -80,7 +80,7 @@ function dbkMoPhong_(G, them, cs, ut) {   // G = dbkGiau_(); them = đơn thử 
     g.dong.forEach(function(o) { if (o.dl && dbkCach_(o.dl, hn) > DBK_TRE_MAX && !dau) { cho += o.thieu; return; } co = true; L.push(sim(o, g, bac(o), dau, i++)); });
     if (!co && !cho) L.push(sim(null, g, g.bac0 || 2, dau, i++)); });
   L.sort(function(a, b) { return (a.uu - b.uu) || String(a.han).localeCompare(String(b.han)) || ((b.tien || 0) - (a.tien || 0)) || (a.i - b.i); });
-  var SP = cs.pcs || DH_PCS_MAC, LE = Math.min(SP, Math.max(0, Number(cs.leDK && cs.leDK.pcs) || 0)), lan = {}, con = L.length, ngay = thu(hn, 1), E = 1e-6;   // 07/12: pcs/ngày, trừ trước phần Lẻ + POD dự kiến nhận thêm
+  var SP = cs.pcs || DH_PCS_MAC, LE = Math.min(SP * DH_LE_DK_TRAN, Math.max(0, Number(cs.leDK && cs.leDK.pcs) || 0)), lan = {}, con = L.length, ngay = thu(hn, 1), E = 1e-6;   // 07/12: pcs/ngày, trừ trước phần Lẻ + POD dự kiến nhận thêm
   LAN5.forEach(function(x) { lan[x[0]] = L.filter(function(l) { return l.lan === x[0]; }); });
   var lam = function(a, lim) { for (var j = 0; j < a.length && lim > E; j++) { var l = a[j]; if (l.eta) continue; var q = Math.min(l.need - l.dg, lim); if (q > E) { l.dg += q; lim -= q; } } return lim; };
   var conViec = function(k) { return lan[k].some(function(l) { return !l.eta && l.dg < l.need - E; }); };
