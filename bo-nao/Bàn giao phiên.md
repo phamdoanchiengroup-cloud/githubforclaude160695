@@ -1,9 +1,13 @@
 # Bàn giao phiên
 
-Nhóm: Bắt đầu · Cập nhật 29/11/2026
+Nhóm: Bắt đầu · Cập nhật 5/12/2026
 Liên quan: [[00 Mục lục]] · [[Tài nguyên và công cụ]] · [[Việc chờ chủ dự án]] · [[Lần dán lên Apps Script]] · [[Quyết định của chủ dự án]]
 
 Phiên mới đọc ghi chú này ngay sau `CLAUDE.md`, rồi [[Tài nguyên và công cụ]] (liên kết, repo, công cụ) và [[00 Mục lục]]. Mỗi lần chủ dự án yêu cầu "nén phiên / chuyển phiên mới", viết đè mục "Trạng thái hiện tại" bên dưới.
+
+## Trạng thái 5/12/2026
+- Đã đẩy mã giao diện `2026.12.05.2` (6021b2f): tab ✶ Phi Tinh mở cho khách (19 xu luận đầy đủ), Gieo và gặt bán 9/19 xu với giao diện mới, PDF chỉ chứa phần khách đã mua (f794665). Toàn bộ test đạt; code-reviewer không thấy lỗi chặn. Chi tiết: [[TCC Gieo và gặt]], [[TCC PDF]].
+- Còn ngỏ (nhỏ): nguồn bệnh của thần sát Lục Hại, Cửu Sửu chưa đối chiếu; bản PDF tóm tắt có 1 trang chỉ 1 dòng tràn; PDF chưa in 4 chủ đề năm đã mua (`r.namCd`).
 
 ## Trạng thái 29/11/2026
 - Đã đẩy lên nhánh chính bản văn hai mặt `2026.11.28.1` (toàn bộ test đạt; reality-checker rà 6 lá số mẫu, ~24.000 chuỗi, sửa 22 lỗi). Nhánh dự phòng `-du-phong` không còn cần.

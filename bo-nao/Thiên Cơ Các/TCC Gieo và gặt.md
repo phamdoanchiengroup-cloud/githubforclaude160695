@@ -10,6 +10,13 @@ Liên quan: [[TCC Tứ Hóa Phi Tinh]] · [[Quyết định của chủ dự án
 ## Kế hoạch (chủ dự án duyệt 24/11)
 - Hàm mới trong bộ sinh `nghien-cuu/phi-tinh/gen/`: `ptLocChuyenKy_`, `ptLucThanNhanQua_`, `ptNhanDv_`; văn ~100 mục theo quy tắc hai mặt (Thuận / Nghịch dài ngang nhau); "Hai hệ cùng nói" ở `HoiTu.gs`; PDF; giá Gốc miễn phí · 9 xu nguyên cục · 19 xu 12 đại vận. Làm sau đợt viết lại văn.
 
+## Đợt 2 – mở bán + giao diện (5/12, đã đẩy: máy chủ 76b2764, PDF f794665, giao diện 6021b2f mã `2026.12.05.2`)
+- Chủ dự án chốt: "Bài cũ quay lại" hiếm hơn (chỉ khi Kỵ vận chạm Kỵ gốc/Lai Nhân, không ở chặng đầu – còn 19,4%); chỉ hiện chặng tới ~95 tuổi (`PT_GG_TUOI_TOI_DA`); bỏ "Hai hệ cùng nói"; đổi tên "Các chặng mười năm"; Trọn đời KHÔNG gồm Gieo và gặt; mở tab cho khách.
+- Máy chủ: `phiTinhLuan` cần đăng nhập (`tkCan_`), giới hạn `ptGioiHan_`; `ptKhoaTheoQuyen_`, `ptGgTheoQuyen_`; gói `phi_tinh` 19, `gg_nguyen` 9, `gg_dai_van` 19 trong ThanhToan.gs.
+- Giao diện (frontend-developer): `vePt` (khách → khung mời đăng nhập), `ptKhoaHtml` (1 thẻ mời 19 xu), `ptGgHtml`/`ggMucHtml`/`ggDayHtml`/`ptVeChuoi` (mũi tên đánh số + nhãn Gieo/Gặt), `ptTaiLai` sau mua; PDF `ptPdfHtml` chỉ khi đã mua ít nhất 1 phần (`ptCoMua`).
+- code-reviewer: không lỗi chặn; đã sửa 3 lỗi nhỏ (bộ đệm PT khi đổi tài khoản lúc xuất PDF, PDF không dùng dữ liệu "Năm xem" đã đổi – cờ `namDoi`, ẩn câu "lời luận từng mẫu…" khi chưa mua).
+- Mặc định (chủ dự án có thể đổi): khách phải đăng nhập mới xem Tổng quan; lá số vẽ mũi tên phi hóa miễn phí; người chỉ có phần miễn phí không có chương Phi Tinh trong PDF.
+
 ## Đợt 1 – bộ máy + văn (29/11–5/12, đã đẩy; tab ✶ Phi Tinh chỉ chủ sở hữu thấy)
 - Nguồn: `nghien-cuu/phi-tinh/gen/gieo-gat.js` (`ptLocChuyenKy_`, `ptLucThanNhanQua_`, `ptNhanDv_`, `ptGieoGat_`, `ptGgPhan_`), văn `nghien-cuu/phi-tinh/gieo-gat.json` (~130 cặp Thuận/Nghịch); `ptBai_` chèn mục `gg` "🌱 Gieo và gặt" ngay sau Tổng quan; sinh lại `TuViPhiTinh.gs`. Mỗi mục có `tang` goc / nguyen_cuc / dai_van (để bán sau).
 - Test `tests/gieo-gat.js` 1.257.532 kiểm (250 lá số + lá số giả định mục 4.2 tính tay khớp); `phi-tinh.js` thêm `'gg'` vào thứ tự mục.

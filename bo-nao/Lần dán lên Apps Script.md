@@ -4,6 +4,7 @@ Nhóm: Bắt đầu · Cập nhật 22/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[TCC Kiểm thử]] · [[00 Mục lục]]
 
 ## Tình trạng
+- **5/12: mã `2026.12.05.2`** – mở tab **✶ Phi Tinh cho khách** (chưa đăng nhập: mời đăng nhập; đã đăng nhập: lá số + Tổng quan + Gốc miễn phí, phần còn lại 1 thẻ "Mở Phi Tinh – luận đầy đủ – 19 xu"); giao diện **🌱 Gieo và gặt** (Thuận/Nghịch 2 cột, dải các chặng tô màu, nút "Xem đường gieo → gặt trên lá số", thẻ mua 9 xu nguyên cục / 19 xu các chặng mười năm); PDF in chương Phi Tinh chỉ phần đã mua. Đổi **Index, Script, Styles**. Bấm `2-CAP-NHAT.bat`, Ctrl+F5.
 - **5/12: mã `2026.12.05.1`** – PDF chỉ chứa phần khách đã mua (bỏ dòng khóa, mời mua, giá, hé lộ, chương rỗng; bản xem thử chỉ chủ/VIP) + máy chủ Phi Tinh mở cho khách đã đăng nhập (gói phi_tinh 19 xu, Gieo và gặt 9/19 xu – giao diện tab chưa mở cho khách). Đổi **Script, Styles, Index, ThanhToan, TuViPhiTinh**. Bấm `2-CAP-NHAT.bat`, Ctrl+F5.
 - **5/12:** "🌱 Gieo và gặt" đợt 1 trong tab ✶ Phi Tinh (chỉ chủ sở hữu thấy) + đợt sửa ghép câu, Thái Ất mệnh, thần sát (29/11). Đổi **TuViPhiTinh, TuViHeThong, TuViChuyenSau, DeHieu, ThaiAtVan, BatTuThanSat**. Bấm `2-CAP-NHAT.bat`, Ctrl+F5.
 - **29/11: mã `2026.11.28.1`** – viết lại TOÀN BỘ văn luận theo quy tắc hai mặt (mặt tốt + mặt xấu nói thẳng, gợi ý ngắn đặt sau); sức khỏe nêu thẳng tên bệnh kèm nhắc hỏi bác sĩ; bỏ chữ tiền kiếp/nghiệp lực. Đổi gần như mọi file .gs + **Script, Styles, Index**. Bấm `2-CAP-NHAT.bat`, Ctrl+F5.

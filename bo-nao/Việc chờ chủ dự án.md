@@ -4,6 +4,7 @@ Nhóm: Bắt đầu · Cập nhật 22/10/2026
 Liên quan: [[Lần dán lên Apps Script]] · [[TCC Tiến trình]] · [[00 Mục lục]]
 
 ## Việc còn ngỏ
+- 5/12: bấm `2-CAP-NHAT.bat` lấy mã `2026.12.05.2`, Ctrl+F5. Dùng tài khoản phụ mở tab ✶ Phi Tinh: xem Tổng quan + Gieo và gặt phần Gốc miễn phí, mua thử 9 xu "Bản đồ nguyên cục" → bấm "Xem đường gieo → gặt trên lá số"; tải PDF xem chương Phi Tinh. Báo nếu muốn đổi 3 mặc định: (1) khách phải đăng nhập mới xem Tổng quan, (2) lá số mũi tên phi hóa miễn phí, (3) người chưa mua phần nào thì PDF không có chương Phi Tinh; và bản xem thử PDF chỉ chủ/VIP. – [[TCC Gieo và gặt]]
 - 29/11: bấm `2-CAP-NHAT.bat` lấy `2026.11.28.1` (văn hai mặt), đọc thử vài lá số và báo câu nào còn né, còn quá nặng, hoặc mâu thuẫn. (29/11: chủ dự án chọn giữ 2 chỗ %.)
 - 22/11: bấm `2-CAP-NHAT.bat` lấy mã `2026.11.22.2`, Ctrl+F5, xem trên máy tính màn rộng: cuộn trang Tử Vi (lá số dính bên phải), bấm ⤢ Phóng to, thử In và Tải ảnh Bát Tự. – [[TCC Giao diện]]
 - 22/11: bấm `2-CAP-NHAT.bat` lấy mã `2026.11.22.1` (nếu lần trước bị lỗi 503 thì lần này gộp luôn), Ctrl+F5; thử tab ☯ Thái Ất, mua thử combo 15 xu bằng tài khoản phụ. Cân nhắc: tab Thái Ất đang ở nhóm "Tôi" (cạnh Tiện ích) – muốn chuyển sang nhóm Vận hạn thì báo. – [[TCC Thái Ất Thần Kinh]]
