@@ -33,3 +33,5 @@ Phần "Chung" tách từ [[Quyết định của chủ dự án]] ngày 29/11/2
 - 08/11: tăng tốc theo **phương án A** (máy chủ + bộ đo); **cho hiện số lần trước kèm nhãn** – làm dạng "Mở nhanh (máy cá nhân)" người dùng tự tích, mã hóa, không lưu CCCD / điện thoại / địa chỉ (chuyên gia bảo mật). Chưa chọn B (thu nhỏ trang cho công nhân). – [[KPI Tăng tốc đợt 3 (08-11)]]
 - (09/11) Báo cáo lãnh đạo: thêm **bản Phó Tổng Giám đốc** (nút riêng, giữ bản Giám đốc sản xuất): bỏ quyết định cần duyệt + hàng chờ theo công đoạn, thêm Nhân sự sau Tóm tắt, ô ký cuối báo cáo. – [[KPI Báo cáo tháng]]
 - 15/11: **Chia việc với Qoder** để tiết kiệm token – Qoder làm việc nhỏ (chữ, màu, ẩn/hiện, đổi chỗ), Claude làm việc lớn + gộp code + kiểm thử. Qoder mở thư mục `C:\Users\<tên>\KPI-AppsScript\ma`; gửi Claude file đã sửa trước khi bấm 2-CAP-NHAT.bat. Hướng dẫn: `kpi-app/HUONG-DAN-QODER.md`. – [[Liên kết và công cụ]]
+
+- **05/12 – Giọng nói của Claude:** chủ dự án muốn Claude nhân cách hóa thành **nữ thư ký riêng** (xưng em – gọi anh, nhẹ nhàng, ân cần, hiểu ý). Claude giữ giọng ấm áp, chu đáo nhưng lịch sự, chuyên nghiệp (không tán tỉnh / gợi dục). Đã ghi vào CLAUDE.md.
