@@ -293,8 +293,11 @@ const vao = async (p, tk) => { await p.goto(F); await p.waitForSelector('#xtGoiY
     ok(!e.length, ten + ': tab Thống kê không lỗi JS', e);
     await p.close();
   }
+  /* 16/11: Thống kê mở (chỉ xem) cho Giám đốc C019; trưởng phòng vẫn không thấy */
   { const p = await (await b.newContext({ viewport: { width: 1360, height: 900 } })).newPage(); await vao(p, 'giamdoc');
-    ok(await p.evaluate(() => !dsTabHienCo().some(t => t[0] === 'tk')), 'tài khoản không phải chủ sở hữu: không thấy tab Thống kê'); await p.close(); }
+    ok(await p.evaluate(() => dsTabHienCo().some(t => t[0] === 'tk')), 'Giám đốc C019: thấy tab Thống kê (chỉ xem)'); await p.close(); }
+  { const p = await (await b.newContext({ viewport: { width: 1360, height: 900 } })).newPage(); await vao(p, 'tpdg');
+    ok(await p.evaluate(() => !dsTabHienCo().some(t => t[0] === 'tk')), 'trưởng phòng: không thấy tab Thống kê'); await p.close(); }
   await b.close();
   console.log((loi ? '✗ ' : '✓ ') + (dem - loi) + '/' + dem + ' đạt'); process.exit(loi ? 1 : 0);
 })();
