@@ -16,7 +16,7 @@ HaLac.gs	70342
 HoiTu.gs	108585
 Holo.html	59869
 HumanDesign.gs	57339
-Index.html	53712
+Index.html	53691
 KyMon.gs	40546
 KyMonVan.gs	60047
 LuanGiai.gs	103033
@@ -24,8 +24,8 @@ Lunar.gs	9371
 NghiemChung.gs	27779
 NghiemChungUI.html	11264
 PhoiNgau.gs	59818
-Script.html	896195
-Styles.html	273492
+Script.html	912974
+Styles.html	279045
 TaiKhoan.gs	32477
 ThaiAt.gs	40109
 ThaiAtVan.gs	89580

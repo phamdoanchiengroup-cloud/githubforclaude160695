@@ -27,7 +27,7 @@
     });
   }
   /** Mã phiên bản giao diện – phải trùng với Index.html (meta tcc-ban) và Styles.html (--tcc-ban) */
-  var BAN_GIAO_DIEN = '2026.12.05.1';
+  var BAN_GIAO_DIEN = '2026.12.05.2';
   /* 25/10: ảnh ngũ hành + 12 con giáp + bìa PDF mới của chủ dự án (tuvi-app/anh/*.webp) qua jsDelivr, ghim theo mã lần lưu */
   var TCC_ANH_CDN = 'https://cdn.jsdelivr.net/gh/phamdoanchiengroup-cloud/githubforclaude160695@19203fbd20433f395336269a411f8aebcf990086/tuvi-app/anh/';
   var ANH_HANH = { 'Mộc': 'NguHanhMoc', 'Hỏa': 'NguHanhHoa', 'Thổ': 'NguHanhTho', 'Kim': 'NguHanhKim', 'Thủy': 'NguHanhThuy' };
@@ -351,11 +351,8 @@
       if (!laChu()) { CHU.key = null; CHU.data = null; if ($('page-chu')) $('page-chu').innerHTML = '<div class="panel section muted">Hãy lập lá số trước.</div>'; if (tChu.classList.contains('active')) showTab('tong'); }
     }
     if (GD.cua !== (u ? u.ten : '')) { GD.cua = u ? u.ten : ''; GD.ds = null; GD.van = null; GD.chon = null; GD.qh = null; if (document.body.getAttribute('data-tab') === 'gd') veGd(); }   // tab Gia đình: danh sách theo tài khoản
-    var tPt = document.querySelector('#tabs [data-tab="pt"]');        // tab "Phi Tinh": 31/10 chỉ chủ sở hữu thấy (thử trước rồi mới mở bán)
-    if (tPt) {
-      tPt.style.display = laChu() ? '' : 'none';
-      if (!laChu()) { PT.key = null; PT.data = null; if ($('page-pt')) $('page-pt').innerHTML = '<div class="panel section muted">Hãy lập lá số trước.</div>'; if (tPt.classList.contains('active')) showTab('tong'); }
-    }
+    // tab "✶ Phi Tinh" (5/12 mở bán): mọi người thấy; dữ liệu theo tài khoản (quyền xem khác nhau) → đổi tài khoản thì tải lại
+    if (PT.cua !== (u ? u.ten : '')) { PT.cua = u ? u.ten : ''; PT.key = null; PT.data = null; PT.dang = false; PT.chuoi = false; if (document.body.getAttribute('data-tab') === 'pt') vePt(); }
     if (state.result) { dungMucLuc(); veCta(); veQc(); }
     if (document.body.getAttribute('data-tab') === 'toi') veToi();
   }
@@ -607,16 +604,17 @@
     else if (phan === 'tron_goi') { var nt = giaNangCap('tron_goi'); if (nt) xu = nt.gia; }
     else if (phan === 'hoi_vien') ten = 'Hội viên năm – vận năm, 12 tháng, nhật vận cho mọi lá số trong 12 tháng';
     else if (phan === 'co_ban') ten = 'Tổng hợp 6 hệ';
+    else if (PT_TEN_MUA[phan]) { if (!g.xu || g.ten === phan) ten = PT_TEN_MUA[phan]; if (PT.data && PT.data.gia && PT.data.gia[phan]) xu = PT.data.gia[phan]; }   // 5/12: Phi Tinh / Gieo và gặt
     else if (phan === 'chon_ngay') { var pc = String(id || '').split('|'); ten = 'Chọn ngày tốt: ' + (TI_VIEC_TEN[pc[0]] || '') + ' – tháng ' + String(pc[1] || '').split('-').reverse().join('/'); }
     return { ten: ten, xu: xu };
   }
   function muaGo(spec) {
     var ps = String(spec).split('|'), phan = ps[0], id = ps.length > 2 ? ps.slice(1).join('|') : ps[1];
-    var cap = phan === 'cap_doi', hoiVien = phan === 'hoi_vien', giaDinh = /^gia_dinh_/.test(phan) || hoiVien, ti = TI_SP.indexOf(phan) >= 0;
+    var laPt = !!PT_TEN_MUA[phan], cap = phan === 'cap_doi', hoiVien = phan === 'hoi_vien', giaDinh = /^gia_dinh_/.test(phan) || hoiVien, ti = TI_SP.indexOf(phan) >= 0;
     var inMua = cap ? state.cdInput : phan === 'hop_tac' ? TI.inHT : phan === 'dat_ten' ? TI.inDT : state.input;
     if (!giaDinh && !inMua) return;
     if (!state.token) {
-      state.sauDangNhap = function () { if (!toanQuyen()) muaGo(spec); else if (ti) tiChay(phan); else if (cap) xemCapDoi(); else lapLai(true); };
+      state.sauDangNhap = function () { if (!toanQuyen()) muaGo(spec); else if (laPt) ptTaiLai(); else if (ti) tiChay(phan); else if (cap) xemCapDoi(); else lapLai(true); };
       // 16/11 (phương án A): Tổng hợp 6 hệ và dò giờ sinh miễn phí cho tài khoản – lời mời không nhắc xu
       var qdk = quaDK();
       moDangNhap(phan === 'co_ban' || phan === 'do_gio' ? 'Tạo tài khoản miễn phí để đọc ' + (phan === 'co_ban' ? 'Tổng hợp 6 hệ' : 'công cụ dò giờ sinh') + ' – lá số đang xem được giữ nguyên.'
@@ -637,7 +635,7 @@
         if (hoiVien) { state.hoiVien = r.hoiVien || ''; mungMo('Hội viên năm'); toast(r.toanQuyen ? 'Tài khoản của bạn đã có toàn quyền.' : 'Bạn là Hội viên đến ' + ngayVn(r.hoiVien) + ' ✦'); if (state.result) lapLai(true); veToi(); return; }
         if (giaDinh) { mungMo(g.ten); toast('Đã thêm ' + r.luot + ' lượt gia đình ✦ – bạn có ' + r.soVe + ' lượt.'); if (state.result && (state.result.khach || tongKhoa(state.result)) && state.result.canMo) dungLuot(); return; }
         if (!r.daCo) mungMo(g.ten);
-        toast(r.daCo ? 'Phần này đã được mở trước đó.' : 'Đã mở khóa ✦ – đang tải nội dung…'); if (ti) tiChay(phan); else if (cap) xemCapDoi(); else lapLai(true); return;
+        toast(r.daCo ? 'Phần này đã được mở trước đó.' : 'Đã mở khóa ✦ – đang tải nội dung…'); if (laPt) ptTaiLai(); else if (ti) tiChay(phan); else if (cap) xemCapDoi(); else lapLai(true); return;
       }
       state.soDu = r.soDu; capNhatUser();
       state.sauNap = function () { muaGo(spec); };
@@ -1142,7 +1140,7 @@
 
   /* ------------------------ ĐIỀU HƯỚNG: MỤC LỤC, TIẾN ĐỘ ĐỌC, THANH MỞ KHÓA ------------------------ */
   var dh = { muc: [], on: -1, hen: 0, anCta: '' };
-  var TEN_TAB = { chart: 'Lá số & Luận giải', tong: 'Tổng quan 6 hệ', vh: 'Vận hạn', battu: 'Bát Tự', halac: 'Hà Lạc', astro: 'Chiêm tinh', so: 'Thần số', hd: 'Human Design', capdoi: 'Cặp đôi', hist: 'Lịch sử' };
+  var TEN_TAB = { chart: 'Lá số & Luận giải', tong: 'Tổng quan 6 hệ', vh: 'Vận hạn', battu: 'Bát Tự', halac: 'Hà Lạc', astro: 'Chiêm tinh', so: 'Thần số', hd: 'Human Design', pt: 'Phi Tinh', capdoi: 'Cặp đôi', hist: 'Lịch sử' };
   var TEN_PHAN_NGAN = { tron_dai_van: '12 đại vận', bien_co: 'Năm đáng chú ý', phoi_ngau: 'Phối ngẫu & tuổi hợp', pdf: 'PDF đầy đủ', do_gio: 'Dò giờ sinh' };
   function caoThanhTren() { var r = $('resTop'); return r ? r.getBoundingClientRect().height : 0; }
   function cuonToi(el) {
@@ -1250,7 +1248,7 @@
     var r = state.result;
     document.querySelectorAll('#tabs .tab').forEach(function (t) {
       var k = t.getAttribute('data-tab');
-      t.classList.toggle('khoa', !!(r && k !== 'tong' && (r.khach ? (k !== 'chart' && k !== 'hist' && k !== 'capdoi' && k !== 'vh' && k !== 'n27' && k !== 'ta') : false)));   // 17/11: Tổng hợp 6 hệ là trang mặc định (có phần miễn phí) – không gắn ổ khóa
+      t.classList.toggle('khoa', !!(r && k !== 'tong' && (r.khach ? (k !== 'chart' && k !== 'hist' && k !== 'capdoi' && k !== 'vh' && k !== 'n27' && k !== 'ta' && k !== 'pt') : false)));   // 17/11: Tổng hợp 6 hệ là trang mặc định (có phần miễn phí) – không gắn ổ khóa
     });
     try { n27Banner(); } catch (e) { if (window.console) console.error('[Năm 2027]', e); }
     dungMucLuc(); veCta(); veQc(); veCotPhai();
@@ -1870,12 +1868,24 @@
       showTab('capdoi'); xemCapDoi();
     }
   });
-  var PT = { key: null, data: null, dang: false };
+  var PT = { key: null, data: null, dang: false, cua: '', chuoi: false };
   var PT_CUNG_THU = ['Mệnh', 'Huynh Đệ', 'Phu Thê', 'Tử Tức', 'Tài Bạch', 'Tật Ách', 'Thiên Di', 'Nô Bộc', 'Quan Lộc', 'Điền Trạch', 'Phúc Đức', 'Phụ Mẫu'];
+  /* 5/12 mở bán (TuViPhiTinh.gs › phiTinhLuan cắt theo quyền): miễn phí khi đăng nhập = lá số vẽ + Tổng quan + đoạn Gốc của Gieo và gặt;
+     phi_tinh 19 xu = phần luận còn lại; gg_nguyen 9 xu / gg_dai_van 19 xu = hai tầng của Gieo và gặt. Mua qua muaGo (data-mua) như các phần khác. */
+  var PT_TEN_MUA = { phi_tinh: 'Phi Tinh – luận đầy đủ', gg_nguyen: 'Gieo và gặt – bản đồ nguyên cục', gg_dai_van: 'Gieo và gặt – các chặng mười năm' };
+  function ptGia(D, k) { return (D && D.gia && D.gia[k]) || giaPhan(k).xu || 0; }
+  /** Phần Phi Tinh nào đã mở (để PDF quyết định có in chương này) */
+  function ptCoMua(D) { var k = D && D.khoa; return !!(D && (D.toanQuyen || (k && (!k.phi_tinh || !k.gg_nguyen || !k.gg_dai_van)))); }
   function vePt() {
     var pg = $('page-pt'); if (!pg) return;
-    if (!laChu()) { pg.innerHTML = '<div class="panel section muted">Tab này hiện chỉ dành cho chủ sở hữu.</div>'; return; }
-    if (!state.input || !state.result || state.result.khach) { pg.innerHTML = '<div class="panel section muted">Hãy lập lá số trước.</div>'; return; }
+    if (!state.input || !state.result) { pg.innerHTML = '<div class="panel section muted">Hãy lập lá số trước.</div>'; return; }
+    if (!state.token) {   // khách chưa đăng nhập: lời mời (Tổng quan + Gốc miễn phí cho tài khoản)
+      pg.innerHTML = '<div class="panel section pt pt-moi-dn"><h2 class="panel-title"><span class="han">飛星</span> Tứ Hóa Phi Tinh</h2>' +
+        '<p class="lede">Một góc nhìn hiện đại của Tử Vi: can của mỗi cung "phi" bốn hóa sang cung khác, cho thấy mảng đời nào nuôi mảng đời nào, chỗ nào bạn dễ được, chỗ nào dễ hao. Kèm phần <b>🌱 Gieo và gặt</b>: nơi đời bạn khởi động, chỗ sẵn duyên và chỗ cần bỏ công.</p>' +
+        '<div class="lock-cta"><p>Đăng nhập (miễn phí) để xem lá số Phi Tinh của bạn, phần Tổng quan và đoạn "Gốc – nơi đời bạn khởi động".</p>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-dang-ky>' + nhanDK() + '</button><button type="button" class="btn btn-phu btn-sm" data-login>Đăng nhập</button></div></div>';
+      return;   // đăng nhập xong: capNhatUser thấy PT.cua đổi → vePt() vẽ lại
+    }
     var key = JSON.stringify(state.input);
     if (PT.key === key && PT.data) { pg.innerHTML = ptHtml(PT.data); ptGan(); dungMucLuc(); return; }
     if (PT.dang === key) return;
@@ -1890,6 +1900,8 @@
       if (JSON.stringify(state.input) === key) pg.innerHTML = '<div class="panel section muted">' + esc((e && e.message) || String(e)) + '</div>';
     });
   }
+  /** Sau khi mua một phần Phi Tinh: bỏ bộ nhớ đệm, tải lại tab */
+  function ptTaiLai() { PT.key = null; PT.data = null; PT.dang = false; if (document.body.getAttribute('data-tab') === 'pt') vePt(); }
   /* ---------- Lá số Phi Tinh 4×4 nền Hologram (31/10): bấm cung → 4 mũi tên Lộc/Quyền/Khoa/Kỵ; lớp Nguyên cục / Đại vận / Lưu niên ---------- */
   var PT_O = { 5: [1, 1], 6: [1, 2], 7: [1, 3], 8: [1, 4], 4: [2, 1], 9: [2, 4], 3: [3, 1], 10: [3, 4], 2: [4, 1], 1: [4, 2], 0: [4, 3], 11: [4, 4] };
   var PT_MAU = { 'Lộc': '#6EEBA4', 'Quyền': '#F0B46A', 'Khoa': '#7DB8FF', 'Kỵ': '#FF7A6A' };
@@ -1900,7 +1912,8 @@
     var dvNay = 0; (D.daiVan || []).forEach(function (d, i) { if (d.nay) dvNay = i; });
     if (PT.dvI == null || !(D.daiVan || [])[PT.dvI]) PT.dvI = dvNay;
     if (PT.lnI == null || !(D.luuNien || [])[PT.lnI]) PT.lnI = 0;
-    PT.lop = PT.lop || 'nc';
+    var coVan = !!((D.daiVan || []).length && (D.luuNien || []).length);   // chưa mua phi_tinh: máy chủ trả rỗng lớp Đại vận / Lưu niên
+    PT.lop = coVan ? PT.lop || 'nc' : 'nc';
     var o = D.banDo.map(function (c, i) {
       var g = PT_O[i];
       return '<button type="button" class="pt-o' + (i === D.menhO ? ' menh' : '') + '" data-pt-o="' + i + '" aria-label="' + esc('Cung ' + c.cung + ', ' + c.can + ' ' + c.chi + (c.sao.length ? ', ' + c.sao.map(function (x) { return x.n + (x.sn ? ' Hóa ' + x.sn : ''); }).join(', ') : '') + (c.tu.length ? ', tự hóa ' + c.tu.map(function (t) { return t.h + (t.loai === 'lyTam' ? ' ly tâm' : ' hướng tâm'); }).join(', ') : '') + (i === D.laiNhanO ? ', Lai Nhân cung' : '')) + '" style="grid-row:' + g[0] + ';grid-column:' + g[1] + '">' +
@@ -1911,8 +1924,9 @@
     var dvOpt = (D.daiVan || []).map(function (d, i) { return '<option value="' + i + '"' + (i === PT.dvI ? ' selected' : '') + '>' + d.tuoi + '–' + d.den + ' tuổi' + (d.nay ? ' ★' : '') + '</option>'; }).join('');
     var lnOpt = (D.luuNien || []).map(function (d, i) { return '<option value="' + i + '"' + (i === PT.lnI ? ' selected' : '') + '>Năm ' + d.nam + '</option>'; }).join('');
     var giua = '<div class="pt-giua"><div class="pt-giua-ten">Lá số Tứ Hóa Phi Tinh</div>' +
-      '<div class="pt-lop" role="group" aria-label="Lớp xem"><button type="button" data-pt-lop="nc">Nguyên cục</button><button type="button" data-pt-lop="dv">Đại vận</button><button type="button" data-pt-lop="ln">Lưu niên</button></div>' +
-      '<div class="pt-chon"><select id="ptDv" aria-label="Chọn đại vận">' + dvOpt + '</select><select id="ptLn" aria-label="Chọn năm">' + lnOpt + '</select></div>' +
+      (coVan ? '<div class="pt-lop" role="group" aria-label="Lớp xem"><button type="button" data-pt-lop="nc">Nguyên cục</button><button type="button" data-pt-lop="dv">Đại vận</button><button type="button" data-pt-lop="ln">Lưu niên</button></div>' +
+        '<div class="pt-chon"><select id="ptDv" aria-label="Chọn đại vận">' + dvOpt + '</select><select id="ptLn" aria-label="Chọn năm">' + lnOpt + '</select></div>'
+        : '<p class="pt-lop-khoa">🔒 Lớp Đại vận · Lưu niên mở khi mua Phi Tinh đầy đủ</p>') +
       '<div class="pt-mota" id="ptMoTa"></div></div>';
     var chu = '<div class="pt-chu">' + ['Lộc', 'Quyền', 'Khoa', 'Kỵ'].map(function (h) { return '<span><i style="background:' + PT_MAU[h] + '"></i>' + h + '</span>'; }).join('') + '</div>';
     return '<div class="panel section pt"><h2 class="panel-title"><span class="han">盤</span> Lá số Phi Tinh</h2><p class="lede">Bấm vào một cung để thấy cung đó "phi" Lộc – Quyền – Khoa – Kỵ đi đâu; lời luận của cung hiện ngay bên dưới. ↑ tự hóa ly tâm · ↓ tự hóa hướng tâm.</p>' +
@@ -1923,12 +1937,16 @@
     var D = PT.data, L = $('ptLuoi'), svg = $('ptSvg'); if (!D || !L || !svg) return;
     var lop = PT.lop, dv = (D.daiVan || [])[PT.dvI], ln = (D.luuNien || [])[PT.lnI];
     var goc = lop === 'dv' && dv ? dv.menhO : lop === 'ln' && ln ? ln.menhO : null;
+    var G = D.bai && D.bai.gieoGat, CL = G && G.chuoiLoc && (G.chuoiLoc.o || []).length ? G.chuoiLoc : null;
+    if (!CL) PT.chuoi = false;
     if (PT.chon == null) PT.chon = goc != null ? goc : D.menhO;
     Array.prototype.forEach.call(document.querySelectorAll('#ptLuoi [data-pt-lop]'), function (b) { var on = b.getAttribute('data-pt-lop') === lop; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     if ($('ptDv')) $('ptDv').hidden = lop !== 'dv'; if ($('ptLn')) $('ptLn').hidden = lop !== 'ln';
     Array.prototype.forEach.call(L.querySelectorAll('.pt-o'), function (el) {
       var i = +el.getAttribute('data-pt-o');
-      el.classList.toggle('chon', i === PT.chon); el.classList.toggle('goc', goc === i); el.setAttribute('aria-pressed', i === PT.chon ? 'true' : 'false');
+      var trongChuoi = PT.chuoi && CL.o.indexOf(i) >= 0, cuoiO = PT.chuoi ? CL.o[CL.o.length - 1] : -1;
+      if (PT.chuoi && i === CL.o[0]) el.setAttribute('data-gg', 'Gieo'); else if (PT.chuoi && i === cuoiO) el.setAttribute('data-gg', 'Gặt'); else el.removeAttribute('data-gg');
+      el.classList.toggle('chon', !PT.chuoi && i === PT.chon); el.classList.toggle('goc', goc === i); el.classList.toggle('chuoi', !!trongChuoi); el.setAttribute('aria-pressed', !PT.chuoi && i === PT.chon ? 'true' : 'false');
       el.querySelector('.pt-o-lop').textContent = goc != null ? (lop === 'dv' ? 'ĐV ' : 'LN ') + PT_GON[ptTenTu(goc, i)] : '';
     });
     // Mũi tên: lớp lưu niên + đang chọn Mệnh năm → Tứ Hóa theo can năm; còn lại → phi hóa theo can của cung được chọn
@@ -1936,6 +1954,7 @@
     if (lop === 'ln' && ln && PT.chon === ln.menhO) { dsHoa = ln.hoa; nhan = 'Tứ Hóa năm ' + ln.nam + ' (can ' + ln.can + ')'; }
     else { var c = D.banDo[PT.chon]; dsHoa = c.phi; nhan = c.cung + ' (can ' + c.can + ') phi'; }
     var lr = L.getBoundingClientRect();
+    if (PT.chuoi) { ptVeChuoi(D, CL, L, svg, lr); return; }
     function tam(i) { var e = L.querySelector('[data-pt-o="' + i + '"]').getBoundingClientRect(); return [e.left - lr.left + e.width / 2, e.top - lr.top + e.height / 2, e.width, e.height]; }
     svg.setAttribute('viewBox', '0 0 ' + lr.width + ' ' + lr.height); svg.setAttribute('width', lr.width); svg.setAttribute('height', lr.height);
     var a = tam(PT.chon), out = '<defs>' + ['Lộc', 'Quyền', 'Khoa', 'Kỵ'].map(function (h, k) { return '<marker id="ptM' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="' + PT_MAU[h] + '"/></marker>'; }).join('') + '</defs>';
@@ -1960,7 +1979,31 @@
     if (lop !== 'nc') { var T = lop === 'dv' ? dv : ln; if (T && T.de && T.de.length) ct += '<div class="pt-ct-lop"><b>' + (lop === 'dv' ? 'Giai đoạn ' + T.tuoi + '–' + T.den + ' tuổi' : 'Năm ' + T.nam) + ' – ' + esc(T.muc) + '</b><ul class="pt-de">' + T.de.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }
     if (C) ct += '<div class="pt-ct-cung"><b>Cung ' + esc(C.cung) + ' (' + esc(C.can + ' ' + C.chi) + ')</b>' + (C.de.length ? '<ul class="pt-de">' + C.de.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p class="muted">Cung này không có phi hóa nổi bật.</p>') +
       '<details class="pt-cc"><summary>Căn cứ Phi Tinh</summary><ul>' + C.ky.filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details></div>';
+    else if (D.khoa && D.khoa.phi_tinh) ct += '<div class="pt-ct-cung"><b>Cung ' + esc(cungTen) + '</b><p class="muted" style="margin:6px 0 0">Lời luận từng cung nằm trong phần Phi Tinh đầy đủ – xem thẻ mở khóa bên dưới.</p></div>';
     $('ptChiTiet').innerHTML = ct;
+  }
+  /** 5/12: đường gieo → gặt (Lộc chuyển Kỵ – bai.gieoGat.chuoiLoc) vẽ thành chuỗi mũi tên đánh số trên lá số 4×4 */
+  function ptVeChuoi(D, CL, L, svg, lr) {
+    function tam(i) { var e = L.querySelector('[data-pt-o="' + i + '"]').getBoundingClientRect(); return [e.left - lr.left + e.width / 2, e.top - lr.top + e.height / 2, e.width, e.height]; }
+    function mep(c, dx, dy) { var t = Math.min((c[2] / 2 - 8) / (Math.abs(dx) || 1e-6), (c[3] / 2 - 8) / (Math.abs(dy) || 1e-6)); return [dx * t, dy * t]; }
+    svg.setAttribute('viewBox', '0 0 ' + lr.width + ' ' + lr.height); svg.setAttribute('width', lr.width); svg.setAttribute('height', lr.height);
+    var mong = window.innerWidth <= 640, w = mong ? 2.6 : 3.4, ds = CL.o, out = '<defs><marker id="ptMc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FFE6A8"/></marker></defs>';
+    for (var k = 0; k + 1 < ds.length; k++) {
+      if (ds[k] === ds[k + 1]) continue;
+      var a = tam(ds[k]), b = tam(ds[k + 1]), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / d, ny = dx / d;
+      var m1 = mep(a, dx, dy), m2 = mep(b, dx, dy), x1 = a[0] + m1[0], y1 = a[1] + m1[1], x2 = b[0] - m2[0], y2 = b[1] - m2[1];
+      var cx = (x1 + x2) / 2 + nx * 22, cy = (y1 + y2) / 2 + ny * 22, dd = 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+      var mx = (x1 + 2 * cx + x2) / 4, my = (y1 + 2 * cy + y2) / 4;   // điểm giữa đường cong: số thứ tự bước
+      out += '<path d="' + dd + '" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="' + (w + 3) + '"/><path d="' + dd + '" fill="none" stroke="#FFE6A8" stroke-width="' + w + '" marker-end="url(#ptMc)"/>' +
+        '<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + (mong ? 8 : 10) + '" fill="#2A1E00" stroke="#FFE6A8" stroke-width="1.5"/><text x="' + mx.toFixed(1) + '" y="' + (my + (mong ? 3.5 : 4)).toFixed(1) + '" text-anchor="middle" font-size="' + (mong ? 10 : 12) + '" font-weight="700" fill="#FFE6A8">' + (k + 1) + '</text>';
+    }
+    // ô đầu (Gieo) và ô cuối (Gặt): nhãn HTML qua thuộc tính data-gg của ô (đặt trong ptVe), nằm trên các chip của ô
+    svg.innerHTML = out;
+    var ten = ds.map(function (i) { return D.banDo[i].cung; });
+    $('ptMoTa').innerHTML = '<b>Đường gieo → gặt</b>: ' + ten.map(esc).join(' → ') + '<br><small>Ô đầu nhận Lộc năm sinh (gieo), các bước sau là Kỵ chuyển tiếp tới nơi gặt. Bấm một cung để quay lại xem phi hóa.</small>';
+    var gg = (D.bai.phan || []).filter(function (p) { return p.id === 'gg'; })[0], nh = gg && (gg.phan || []).filter(function (n) { return /^3\./.test(n.ten); })[0], dc = (nh && nh.muc) || [];
+    $('ptChiTiet').innerHTML = '<div class="pt-ct-lop"><b>Dòng chảy gieo → gặt của bạn</b>' + (dc.length ? '<ol class="pt-de gg-buoc">' + dc.map(function (m) { var t = (m.de || [])[0] || ''; return '<li>' + (m.chu ? '<b>' + esc(m.chu) + '</b><br>' : '') + esc(t.replace(/^Thuận:\s*/, '')) + '</li>'; }).join('') + '</ol>' : '<p class="muted">Lộc năm sinh dừng ngay tại chỗ, không chuyển đi đâu.</p>') +
+      '<p class="muted" style="font-size:13px;margin:6px 0 0">Lời luận đầy đủ (cả mặt thuận và mặt nghịch) ở mục "3. Dòng chảy" trong phần Gieo và gặt bên dưới.</p></div>';
   }
   function ptGan() {
     var L = $('ptLuoi'); if (!L) return;
@@ -1969,9 +2012,13 @@
   }
   document.addEventListener('click', function (e) {
     var o = e.target.closest && e.target.closest('#ptLuoi [data-pt-o]');
-    if (o) { PT.chon = +o.getAttribute('data-pt-o'); ptVe(); return; }
+    if (o) { PT.chuoi = false; PT.chon = +o.getAttribute('data-pt-o'); ptVe(); return; }
     var l = e.target.closest && e.target.closest('#ptLuoi [data-pt-lop]');
-    if (l) { PT.lop = l.getAttribute('data-pt-lop'); PT.chon = null; ptVe(); }
+    if (l) { PT.chuoi = false; PT.lop = l.getAttribute('data-pt-lop'); PT.chon = null; ptVe(); return; }
+    var c = e.target.closest && e.target.closest('[data-pt-chuoi]');
+    if (c) { PT.chuoi = true; PT.lop = 'nc'; ptVe(); var k = document.querySelector('#page-pt .pt-khung'); if (k) cuonToi(k); return; }
+    var g = e.target.closest && e.target.closest('[data-gg-dv]');
+    if (g) { var dv = $('gg-dv-' + g.getAttribute('data-gg-dv')); if (dv) { dv.scrollIntoView({ block: 'center', behavior: 'smooth' }); dv.classList.add('nhay'); setTimeout(function () { dv.classList.remove('nhay'); }, 1600); } }
   });
   document.addEventListener('change', function (e) {
     if (e.target.id === 'ptDv') { PT.dvI = +e.target.value; PT.chon = null; ptVe(); }
@@ -2000,7 +2047,69 @@
   function ptPhanHtml(id, han, ten, phu, than, mo) {
     return '<details class="panel section pt pt-phan" id="pt-' + esc(id) + '"' + (mo ? ' open' : '') + '><summary><h2 class="panel-title"><span class="han">' + han + '</span> ' + esc(ten) + (phu ? ' <small class="pt-phu">' + esc(phu) + '</small>' : '') + '</h2></summary><div class="pt-than">' + than + '</div></details>';
   }
-  function ptHtml(D) {
+  /** Các mục chưa mua (máy chủ chỉ trả tiêu đề): một khối duy nhất – tiêu đề kèm 🔒 + MỘT thẻ mời mua phi_tinh */
+  function ptKhoaHtml(D, ds) {
+    var ten = ds.map(function (p) { return p.ten; }).concat(['Đại vận – 12 vận mười năm', 'Vận năm và 12 tháng', 'Phụ lục: chính tinh và cách cục tại Mệnh']);
+    return '<section class="panel section pt pt-khoa khoa-phan" id="pt-khoa"><h2 class="panel-title"><span class="han">宮</span> Luận đầy đủ: 12 cung, đại vận, vận năm</h2>' +
+      '<p class="lede">Từng mảng đời được luận riêng: mảng nào nuôi mảng nào, chỗ dễ được, chỗ dễ hao; rồi tới 12 vận mười năm, năm đang xem và 12 tháng.</p>' +
+      '<ul class="pt-khoa-ds">' + ten.map(function (t) { return '<li>🔒 ' + esc(t) + '</li>'; }).join('') + '</ul>' +
+      '<div class="khoa-gd pt-moi"><div class="kg-t">🔒 Phi Tinh – luận đầy đủ</div><p class="kg-moi">Mở toàn bộ phần luận ở trên cho lá số này, vĩnh viễn. Lá số Phi Tinh phía trên cũng hiện thêm lớp Đại vận và Lưu niên.</p>' +
+      '<div class="kg-nut">' + nutMua('phi_tinh', 'Mở Phi Tinh – luận đầy đủ – ' + fmtXu(ptGia(D, 'phi_tinh'))) + '</div></div></section>';
+  }
+  /* ---------- 🌱 Gieo và gặt (5/12): Thuận | Nghịch hai cột, dải các chặng mười năm tô màu theo nhãn, đường gieo → gặt trên lá số ---------- */
+  var GG_NHAN = { gat: ['Gặt', 'Chặng gặt', 'thành quả những gì đã gieo đến tay'], bo_cong: ['Bỏ công', 'Chặng bỏ công', 'phải gieo, bỏ sức nhiều hơn nhận về'],
+    bai_cu: ['Bài cũ', 'Bài cũ quay lại', 'chỗ yếu gốc trở lại để học tiếp'], vua_gat_vua_gieo: ['Gặt + gieo', 'Vừa gặt vừa gieo', 'nhận được nhưng cũng phải bỏ ra'],
+    can_bang: ['Cân bằng', 'Cân bằng', 'không lệch hẳn về bên nào'] };
+  function ggMucHtml(m, dv, i) {
+    var thuan = '', nghich = '', goiY = '', them = [];
+    (m.de || []).forEach(function (x) {
+      if (/^Thuận:\s*/.test(x)) thuan = x.replace(/^Thuận:\s*/, '');
+      else if (/^Nghịch:\s*/.test(x)) nghich = x.replace(/^Nghịch:\s*/, '').replace(/^Mặt (xấu|trái):\s*(.)/, function (a, b, c) { return c.toUpperCase(); });
+      else if (/^Gợi ý:\s*/.test(x)) goiY = x.replace(/^Gợi ý:\s*/, '');
+      else them.push(x);
+    });
+    var n = dv && GG_NHAN[dv.nhan];
+    return '<div class="cc-item pt-y gg-muc' + (dv ? ' gg-n-' + esc(dv.nhan) : '') + '"' + (dv ? ' id="gg-dv-' + i + '"' : '') + '>' +
+      (dv ? '<span class="pt-chu-de">' + esc(dv.tuoi + '–' + dv.den + ' tuổi' + (dv.nay ? ' · đang đi' : '')) + '</span>' : m.chu ? '<span class="pt-chu-de">' + esc(m.chu) + '</span>' : '') + (n ? ' <span class="gg-nhan gg-n-' + esc(dv.nhan) + '">' + esc(n[1]) + '</span>' : '') +
+      (thuan || nghich ? '<div class="gg-hai">' + (thuan ? '<div class="gg-mat gg-thuan"><small>Mặt thuận</small><p>' + esc(thuan) + '</p></div>' : '') + (nghich ? '<div class="gg-mat gg-nghich"><small>Mặt nghịch</small><p>' + esc(nghich) + '</p></div>' : '') + '</div>' : '') +
+      them.map(function (x) { return '<p class="gg-them">' + esc(x) + '</p>'; }).join('') +
+      (goiY ? '<p class="gg-goiy"><b>Gợi ý:</b> ' + esc(goiY) + '</p>' : '') +
+      (m.t || (m.cc || []).length ? '<details class="pt-cc"><summary>Căn cứ Phi Tinh</summary>' + (m.t ? '<p class="pt-t">' + esc(m.t) + '</p>' : '') + ((m.cc || []).length ? '<ul>' + m.cc.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + '</details>' : '') + '</div>';
+  }
+  function ggDayHtml(ds, pdf) {
+    if (!ds.length) return '';
+    var tag = pdf ? 'span' : 'button', co = {};
+    ds.forEach(function (d) { co[d.nhan] = 1; });
+    return '<div class="gg-day" role="list" aria-label="Các chặng mười năm tô màu theo nhãn">' + ds.map(function (d, i) {
+      var n = GG_NHAN[d.nhan] || [d.tenNhan, d.tenNhan, ''];
+      return '<' + tag + (pdf ? '' : ' type="button" data-gg-dv="' + i + '"') + ' role="listitem" class="gg-chang gg-n-' + esc(d.nhan) + (d.nay ? ' nay' : '') + '" title="' + esc(d.tuoi + '–' + d.den + ' tuổi: ' + (d.tenNhan || n[1]) + (d.nay ? ' (đang đi)' : '')) + '" aria-label="' + esc(d.tuoi + ' đến ' + d.den + ' tuổi, ' + (d.tenNhan || n[1]) + (d.nay ? ', đang đi' : '')) + '">' +
+        '<b>' + d.tuoi + '</b><small>' + esc(n[0]) + '</small>' + (d.nay ? '<i aria-hidden="true">▲</i>' : '') + '</' + tag + '>';
+    }).join('') + '</div><ul class="gg-chu">' + Object.keys(GG_NHAN).filter(function (k) { return co[k]; }).map(function (k) { return '<li><i class="gg-n-' + k + '"></i><b>' + esc(GG_NHAN[k][1]) + '</b> – ' + esc(GG_NHAN[k][2]) + '</li>'; }).join('') +
+      (ds.some(function (d) { return d.nay; }) ? '<li><i class="gg-nay-dau">▲</i>chặng bạn đang đi</li>' : '') + '</ul>';
+  }
+  function ptGgHtml(p, D, pdf) {
+    var G = (D.bai && D.bai.gieoGat) || {}, K = D.khoa || {}, dvDs = G.daiVan || [], CL = G.chuoiLoc && (G.chuoiLoc.o || []).length > 1 ? G.chuoiLoc : null, than = '', daMoi = false;
+    var moiNc = K.gg_nguyen && !pdf ? '<div class="khoa-gd gg-moi"><div class="kg-t">🔒 Bản đồ nguyên cục</div><p class="kg-moi">Chỗ bạn sẵn có duyên, dòng chảy gieo → gặt (vẽ được thành mũi tên trên lá số), chỗ cần bỏ công, sáu người trong đời và những chỗ nên buông – mỗi ý nói đủ mặt thuận và mặt nghịch.</p>' +
+      '<div class="kg-nut">' + nutMua('gg_nguyen', 'Bản đồ nguyên cục – ' + fmtXu(ptGia(D, 'gg_nguyen'))) + '</div></div>' : '';
+    (p.phan || []).forEach(function (nh) {
+      var la7 = /^7\./.test(nh.ten);
+      if (nh.ten === 'Lời mở') {
+        var m = nh.muc[0] || {};
+        than += '<p class="lede">' + esc((m.de || [])[0] || '') + '</p>' + ((m.cc || []).length ? '<details class="pt-cc"><summary>Cơ sở và độ tin cậy</summary><ul>' + m.cc.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '');
+        return;
+      }
+      than += '<h4 class="pt-nhom">' + esc(nh.ten) + '</h4>';
+      if (la7) than += ggDayHtml(dvDs, pdf);
+      if (/^3\./.test(nh.ten) && CL && !pdf) than += '<p class="gg-nut-chuoi"><button type="button" class="btn btn-ghost btn-sm" data-pt-chuoi>➶ Xem đường gieo → gặt trên lá số</button></p>';
+      than += '<div class="gg-ds">' + (nh.muc || []).map(function (m, i) { return ggMucHtml(m, la7 ? dvDs[i] : null, i); }).join('') + '</div>';
+      if (/^1\./.test(nh.ten) && moiNc) { than += moiNc; daMoi = true; }
+    });
+    if (moiNc && !daMoi) than += moiNc;
+    if (K.gg_dai_van && !pdf) than += '<div class="khoa-gd gg-moi"><div class="kg-t">🔒 Các chặng mười năm</div><p class="kg-moi">Mỗi chặng mười năm của đời bạn được gắn nhãn: gặt, bỏ công, bài cũ quay lại, vừa gặt vừa gieo hay cân bằng – có dải màu cả đời để nhìn một lượt và lời luận hai mặt cho từng chặng.</p>' +
+      '<div class="kg-nut">' + nutMua('gg_dai_van', 'Các chặng mười năm – ' + fmtXu(ptGia(D, 'gg_dai_van'))) + '</div></div>';
+    return ptPhanHtml('gg', '因果', p.ten || '🌱 Gieo và gặt', 'Lộc là nhân – Kỵ là quả', '<div class="gg">' + than + '</div>', true);
+  }
+  function ptHtml(D, pdf) {
     var MAU_H = { 'Lộc': 'pt-loc', 'Quyền': 'pt-quyen', 'Khoa': 'pt-khoa', 'Kỵ': 'pt-ky' };
     var B = D.coBan || {}, g = D.gioiThieu || {}, BAI = D.bai || { phan: [], daiVan: [], thang: [], phuLuc: [] };
     var tuHoaCua = {}; (D.tuHoa || []).forEach(function (t) { (tuHoaCua[t.cung] = tuHoaCua[t.cung] || []).push(t); });
@@ -2011,8 +2120,10 @@
           '<td>' + (snCua[c.cung] || []).map(function (s) { return '<span class="pt-h ' + MAU_H[s.h] + '">' + esc(s.h) + '</span> <small>' + esc(s.sao) + '</small>'; }).join(' ') + '</td>' +
           '<td>' + (tuHoaCua[c.cung] || []).map(function (t) { return '<span class="pt-h ' + MAU_H[t.h] + '">' + (t.loai === 'lyTam' ? '↑' : '↓') + esc(t.h) + '</span>'; }).join(' ') + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="muted" style="font-size:13px">↑ tự hóa ly tâm (hóa ngay trong cung) · ↓ tự hóa hướng tâm (hóa vào cung đối diện). Bảng Tứ Hóa theo trường Phi Tinh (can Nhâm: Khoa ở Tả Phù).</p>';
-    var out = '';
+    var out = '', khoaDs = [];
     BAI.phan.forEach(function (p, i) {
+      if (p.khoa === true) { khoaDs.push(p); return; }   // mục chưa mua: máy chủ chỉ trả khung {id, ten, khoa, phanMua, gia}
+      if (p.id === 'gg') { out += ptGgHtml(p, D, pdf); return; }
       if (p.id === 'tq') {
         var mauChip = (p.mau || []).length ? '<h4 class="pt-nhom">Mẫu Lộc – Kỵ của toàn lá số</h4><p class="pt-chips">' + p.mau.map(function (m) { return '<span class="chip ' + (/Kỵ/.test(m.ten) ? 'bad' : 'good') + '">' + esc(m.ten) + ' · ' + esc(m.cung) + '</span>'; }).join(' ') + '</p><p class="muted" style="font-size:13px">Lời luận từng mẫu nằm trong phần của cung tương ứng bên dưới.</p>' : '';
         out += ptPhanHtml('tq', '總', 'Tổng quan', '', '<p class="lede">' + esc(g.de || 'Cách luận lấy can của từng cung "phi" bốn hóa sang các cung khác để thấy dòng chảy giữa các mảng đời sống.') + '</p>' + (g.ky ? '<details class="pt-cc"><summary>Căn cứ Phi Tinh</summary><p>' + esc(g.ky) + '</p></details>' : '') + bang + ptNhomHtml(p.phan) + mauChip, true);
@@ -2025,7 +2136,8 @@
         '<p class="pt-hoa">' + (t.hoa || []).map(function (h) { return '<span class="pt-h ' + MAU_H[h.h] + '">' + esc(h.h) + '</span> ' + esc(h.cung || '—'); }).join(' · ') + '</p>' +
         (t.trung ? '<p class="muted">Cung vận trùng cung Mệnh gốc: hai tầng chồng khít nên không có dòng nhập – chiếu riêng; đọc phần Mệnh vận phi Tứ Hóa và M chất.</p>' : '') + ptTongHtml(t.tong, 'Tổng luận 12 chủ đề của 10 năm') + '<details class="pt-chitiet-vb"><summary>Chi tiết các dòng luận của vận</summary>' + ptNhomHtml(t.phan) + '</details></div></details>';
     }).join('');
-    out += ptPhanHtml('dv', '大運', 'Đại vận', '12 vận mười năm', '<p class="lede">Lấy lá số gốc làm Thể, cung vận làm Dụng: xem Tứ Hóa của vận đi vào đâu, các dòng nhập – chiếu – xung giữa hai tầng, rồi tổng kết 12 chủ đề. Vận đang đi mở sẵn.</p><div class="lg-list">' + dv + '</div>', false);
+    if (khoaDs.length && !pdf) out += ptKhoaHtml(D, khoaDs);
+    if (dv) out += ptPhanHtml('dv', '大運', 'Đại vận', '12 vận mười năm', '<p class="lede">Lấy lá số gốc làm Thể, cung vận làm Dụng: xem Tứ Hóa của vận đi vào đâu, các dòng nhập – chiếu – xung giữa hai tầng, rồi tổng kết 12 chủ đề. Vận đang đi mở sẵn.</p><div class="lg-list">' + dv + '</div>', false);
     var N = BAI.nam, namChon = '';
     if (N) {
       var nay = new Date().getFullYear(), ds = []; for (var y = nay - 3; y <= nay + 6; y++) ds.push(y); if (ds.indexOf(N.nam) < 0) ds.push(N.nam);
@@ -2040,7 +2152,7 @@
     }
     if ((BAI.phuLuc || []).length) out += ptPhanHtml('pl', '附', 'Phụ lục: chính tinh và cách cục tại Mệnh', '', '<div class="cc-list pt-ds">' + BAI.phuLuc.map(function (m) { return ptMucHtml(m, 'chính mình'); }).join('') + '</div>', false);
     var nguon = '<details class="tk-ng"><summary>Nguồn tham khảo Phi Tinh</summary><ul class="chu-nguon">' + (D.nguon || []).map(function (n) { return '<li>' + (n.url ? '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.ten) + '</a>' : esc(n.ten)) + '</li>'; }).join('') + '</ul></details>';
-    return ptBanDoHtml(D) + out + '<div class="panel section muted" style="font-size:13px">Tứ Hóa Phi Tinh là trường phái hiện đại (Đài Loan, từ thập niên 1980); đọc như một góc nhìn bổ sung cho lá số Tử Vi, không thay cho cách luận chính. Các mức "Thuận / Đan xen / Cần giữ" là xu hướng để chủ động sắp xếp, không phải lời phán chắc chắn. ' + nguon + '</div>';
+    return (pdf ? '' : ptBanDoHtml(D)) + out + '<div class="panel section muted" style="font-size:13px">Tứ Hóa Phi Tinh là trường phái hiện đại (Đài Loan, từ thập niên 1980); đọc như một góc nhìn bổ sung cho lá số Tử Vi, không thay cho cách luận chính. Các mức "Thuận / Đan xen / Cần giữ" là xu hướng để chủ động sắp xếp, không phải lời phán chắc chắn. ' + nguon + '</div>';
   }
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'ptNamXem' || !state.input) return;
@@ -7059,7 +7171,7 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
    * Mỗi phần = trang mở đầu chương + các khối chữ/bảng gọn; dàn trang tự động (danTrang) rồi chụp từng trang. */
   var PDF_TEN = { tom: 'Chân dung tóm lược', linhvuc: '6 hệ nhìn 9 lĩnh vực đời bạn', nguoi: 'Con người bạn', duyen: 'Tình duyên & gia đạo', doi: 'Đường đời & sự nghiệp',
     vh: 'Vận hạn: đại vận, năm & 12 tháng', bien: 'Những năm bước ngoặt', chart: 'Lá số Tử Vi – luận theo trình tự 26 bước', mo: 'Tuổi của bạn', nguhanh: 'Ngũ hành của bạn', chu: '👑 Lá số chủ sở hữu (riêng)', battu: 'Bát Tự – Tứ Trụ', halac: 'Bát Tự Hà Lạc',
-    astro: 'Chiêm tinh – Bản đồ sao', so: 'Thần số học', hd: 'Human Design', them: 'Phụ lục: bảng may mắn' };
+    astro: 'Chiêm tinh – Bản đồ sao', so: 'Thần số học', hd: 'Human Design', them: 'Phụ lục: bảng may mắn', pt: '✶ Tứ Hóa Phi Tinh & Gieo và gặt' };
   var PDF_HOOK = {
     tom: 'Bạn là ai trong vài trang: nguyên mẫu, điểm sáng, điều cần canh chừng, thời điểm vàng và 10 mật mã cá nhân.',
     linhvuc: 'Mỗi lĩnh vực được 6 hệ cùng chấm điểm: điều nhiều hệ cùng thấy là điều đáng tin nhất, kèm lời khuyên và năm nên hành động.',
@@ -7076,10 +7188,11 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     hd: 'Bản thiết kế năng lượng: cách bạn ra quyết định đúng và sống thuận với chính mình.',
     them: 'Màu sắc, con số, hướng, nghề và những điều hợp với bạn – gom lại trong một bảng.',
     mo: 'Con giáp, bản mệnh và những nét gốc của năm sinh.', nguhanh: 'Năm hành trong lá số của bạn: hành nào vượng, hành nào thiếu, nên bổ sung gì.',
-    chu: 'Bộ sao chi tiết, sao hạn từng đại vận, thọ khí – chỉ có trong bản của chủ sở hữu.'
+    chu: 'Bộ sao chi tiết, sao hạn từng đại vận, thọ khí – chỉ có trong bản của chủ sở hữu.',
+    pt: 'Can của từng cung phi bốn hóa sang cung khác: mảng đời nào nuôi mảng đời nào, kèm phần Gieo và gặt – Lộc là nhân, Kỵ là quả.'
   };
   var PDF_NHOM = { tom: 'I · Tổng quan', linhvuc: 'I · Tổng quan', nguoi: 'I · Tổng quan', duyen: 'I · Tổng quan', doi: 'I · Tổng quan',
-    vh: 'II · Vận hạn', bien: 'II · Vận hạn', them: 'Phụ lục', mo: 'I · Tổng quan', chu: 'Phụ lục' };
+    vh: 'II · Vận hạn', bien: 'II · Vận hạn', them: 'Phụ lục', mo: 'I · Tổng quan', chu: 'Phụ lục', pt: 'Phụ lục' };
   var PDF_TEOSER = { vh: 'van', linhvuc: 'nguoi' };   // bản xem thử: khóa hé lộ tương ứng trong res.teaser
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function setLoadingText(t) { var el = $('loadingText'); if (el) el.textContent = t; }
@@ -7876,6 +7989,12 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
       var c = rgb(cs.color); if (c && sang(c) > 0.72) el.style.setProperty('color', '#2B2A2E', 'important');
     });
   }
+  /** Chương Phi Tinh cho PDF: bỏ lá số tương tác, bỏ mọi khối khóa / mời mua (chủ sở hữu có toàn quyền nên không có khối khóa) */
+  function ptPdfHtml(D) {
+    var d = document.createElement('div'); d.innerHTML = ptHtml(D, true);
+    var c = pdfDonRong(pdfBoKhoa(pdfLamSach(d)));
+    return c.textContent.replace(/\s+/g, ' ').trim().length < 200 ? '' : '<div class="pdf-web">' + c.innerHTML + '</div>';
+  }
   function pdfTuHtml(html) { var d = document.createElement('div'); d.innerHTML = html; return '<div class="pdf-web">' + pdfLamSach(d).innerHTML + '</div>'; }
   /** Trang "Tuổi của bạn": ảnh con giáp + năm sinh, bản mệnh, cục, mệnh – thân */
   function pdfTuoi(res) {
@@ -7923,6 +8042,7 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
       if (k === 'mo') return pdfTuoi(res);
       if (k === 'nguhanh') return pdfNguHanh(res);
       if (k === 'chu') return PDF_WEB.chu || '';
+      if (k === 'pt') return PDF_WEB.pt || '';
       if (k === 'chart') return PDF_WEB.chart ? bcAnhHolo(anh, kich, 'Lá số Tử Vi') + PDF_WEB.chart : pdfChart(res, anh, kich);
       if (k === 'them') return pdfThem(res);
       var A = PDF_ANH_HE[k];
@@ -8228,6 +8348,16 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
         return new Promise(function (ok) { call('tuViChuSoHuu', [state.input], function (d) { CHU.key = key; CHU.data = d; ok(d); }, function () { ok(null); }); });
       }).then(function (d) { if (d) { PDF_WEB.chu = pdfTuHtml(chuHtml(d)); if (chon.indexOf('chu') < 0) chon = chon.concat(['chu']); } });
     }
+    // 5/12: chương Phi Tinh + Gieo và gặt (bản đầy đủ / gọn) – chỉ khi tài khoản đã mua ít nhất một phần (hoặc toàn quyền); chỉ in phần đã mở
+    if (!demo && kieu !== 'tomtat' && state.token && state.input) {
+      tongChuan++;
+      chuoi = chuoi.then(function () {
+        buoc('Đang lấy phần Phi Tinh…');
+        var key = JSON.stringify(state.input);
+        if (PT.key === key && PT.data) return PT.data;
+        return new Promise(function (ok) { call('phiTinhLuan', [state.input], function (d) { PT.key = key; PT.data = d; ok(d); }, function () { ok(null); }); });
+      }).then(function (d) { if (d && ptCoMua(d)) { PDF_WEB.pt = ptPdfHtml(d); if (PDF_WEB.pt && chon.indexOf('pt') < 0) chon = chon.concat(['pt']); } });
+    }
     // Bảng Hologram của Bát Tự, Hà Lạc, Chiêm tinh, Thần số, Human Design (chụp đúng như trên web)
     PDF_ANH_HE = {}; PDF_ANH_BIA = '';
     if (window.TCCHolo && TCCHolo.layAnh) chuoi = chuoi.then(function () { return TCCHolo.layAnh('TongHop'); }).then(function (u) { PDF_ANH_BIA = u || ''; });
@@ -8523,11 +8653,12 @@ if (c.cung === 'Huynh Đệ' && c.vanFacts && c.vanFacts.kieu === 'huynhde') {
     }
     var muc = [];
     if (r) muc.push(['data-sua-form', '✎', 'Sửa thông tin', 'Đổi ngày giờ sinh của lá số đang xem'], ['data-la-so-moi', '＋', 'Lá số mới', 'Lập cho người thân, người thương'],
-      ['data-toi="pdf"', '⤓', 'Tải báo cáo PDF', 'Bản A4 để đọc lại hoặc in'], ['data-mo-nc', '✓', 'Nghiệm chứng & dò giờ sinh', 'Kiểm tra lá số có đúng giờ sinh của bạn']);
+      ['data-toi="pdf"', '⤓', 'Tải báo cáo PDF', 'Bản A4 để đọc lại hoặc in'], ['data-mo-nc', '✓', 'Nghiệm chứng & dò giờ sinh', 'Kiểm tra lá số có đúng giờ sinh của bạn'],
+      ['data-di-tab="pt"', '✶', 'Phi Tinh · Gieo và gặt', 'Tứ Hóa phi cung – Tổng quan miễn phí khi đăng nhập']);
     muc.push(['data-di-tab="hist"', '☰', 'Lịch sử', 'Các lá số bạn đã lập'], ['data-di-tab="gd"', '👪', 'Gia đình', 'Lá số cả nhà, quan hệ trong gia đình'],
       ['data-di-tab="ti"', '✦', 'Tiện ích', 'Xem tuổi, phong thủy, chọn ngày, gieo quẻ…'], ['data-di-tab="ta"', '☯', 'Thái Ất', 'Bản đồ đời, hỏi một việc theo giờ, thời cuộc năm nay'], ['data-di-tab="que64"', '📚', 'Tham khảo', '64 quẻ, nghề nghiệp, thư viện bộ sao, thần sát'],
       ['data-chia-se', '↗', 'Mời bạn bè', 'Gửi link trang cho người thân, bạn bè']);
-    if (laChu()) muc.push(['data-di-tab="chu"', '👑', 'Lá số chủ sở hữu', 'Chỉ chủ sở hữu thấy'], ['data-di-tab="pt"', '✶', 'Phi Tinh', 'Chỉ chủ sở hữu thấy'], ['data-toi="qt"', '⚙', 'Quản trị', 'Doanh thu, tài khoản, bảng giá']);
+    if (laChu()) muc.push(['data-di-tab="chu"', '👑', 'Lá số chủ sở hữu', 'Chỉ chủ sở hữu thấy'], ['data-toi="qt"', '⚙', 'Quản trị', 'Doanh thu, tài khoản, bảng giá']);
     h += '<section class="panel toi-ds"><h2 class="panel-title">Công cụ & mục khác</h2><div class="toi-luoi">' + muc.map(function (m) {
       return '<button type="button" class="toi-o" ' + m[0] + '><i aria-hidden="true">' + m[1] + '</i><b>' + esc(m[2]) + '</b><span>' + esc(m[3]) + '</span></button>';
     }).join('') + '</div></section>';
