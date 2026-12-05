@@ -5,6 +5,11 @@ Liên quan: [[Quyết định của chủ dự án]] · [[Quyết định – KP
 Phần "Đơn hàng" tách từ [[Quyết định của chủ dự án]] ngày 29/11/2026 (giữ nguyên chữ, chỉ chuyển chỗ). Mảng này: Đơn hàng, Order-Flow, kênh / làn / hạn / ưu tiên, Thống kê đơn. Mục cũ có nhiều mảng thì mỗi file giữ phần thuộc mảng mình, tiêu đề ghi "– phần thuộc mảng này".
 
 
+## Quyền xem theo người (07/12/2026)
+- **Phó GĐ Lê Công Hiếu (C077): tab Đơn hàng chỉ xem** – không sửa, không ghi Note, không gắn ★ / hạn riêng; không dùng Nhật ký, Kế hoạch vật tư, Bàn giao xưởng, Duyệt định mức, Nhân sự. Danh sách ở `CHAN_NV` (tests/chan-nv/chan-nv.gs) + `CHAN_NV_WEB`.
+- **Tài khoản Bán hàng: tab Hàng lẻ + POD chỉ xem** (cả 3 kênh lẻ), tra cứu theo mã đơn, không thấy tên người quét.
+- **Dự kiến Đóng gói nhận = ngày Hoàn thiện nhận + 2 ngày** (chủ dự án 07/12).
+
 ## Kênh Kho chỉ theo đơn AIR / SEA (chốt với Bán hàng 05/12/2026)
 - Mọi đơn kênh Kho phục vụ đi air / sea. **Sau khi OAKSEA19 đi xong (08/12): kiểm kho 1 lượt, xóa hết đơn Kho cũ, từ đó chỉ nhận đơn Kho theo từng chuyến AIR / SEA.**
 - Đơn tháng 12 theo "Lệnh sản xuất đơn Kho tháng 12/2026" (tổng hợp 03/12): AIR Amazon 09/12 (80) · AIR Houston 10/12 (156) · AIR Houston 25/12 (226) · OAKSEA20 tàu 18/12 (1.682 = GĐ1 EVO 532 · GĐ2 Z Wave + Cuebots 414 · GĐ3 còn lại 736) – tổng 2.144 sp ≈ 4.366 pcs. Người ký: Giám đốc sản xuất.
