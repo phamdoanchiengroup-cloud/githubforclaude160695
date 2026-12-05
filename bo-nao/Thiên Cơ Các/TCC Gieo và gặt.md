@@ -9,3 +9,10 @@ Liên quan: [[TCC Tứ Hóa Phi Tinh]] · [[Quyết định của chủ dự án
 
 ## Kế hoạch (chủ dự án duyệt 24/11)
 - Hàm mới trong bộ sinh `nghien-cuu/phi-tinh/gen/`: `ptLocChuyenKy_`, `ptLucThanNhanQua_`, `ptNhanDv_`; văn ~100 mục theo quy tắc hai mặt (Thuận / Nghịch dài ngang nhau); "Hai hệ cùng nói" ở `HoiTu.gs`; PDF; giá Gốc miễn phí · 9 xu nguyên cục · 19 xu 12 đại vận. Làm sau đợt viết lại văn.
+
+## Đợt 1 – bộ máy + văn (29/11–5/12, đã đẩy; tab ✶ Phi Tinh chỉ chủ sở hữu thấy)
+- Nguồn: `nghien-cuu/phi-tinh/gen/gieo-gat.js` (`ptLocChuyenKy_`, `ptLucThanNhanQua_`, `ptNhanDv_`, `ptGieoGat_`, `ptGgPhan_`), văn `nghien-cuu/phi-tinh/gieo-gat.json` (~130 cặp Thuận/Nghịch); `ptBai_` chèn mục `gg` "🌱 Gieo và gặt" ngay sau Tổng quan; sinh lại `TuViPhiTinh.gs`. Mỗi mục có `tang` goc / nguyen_cuc / dai_van (để bán sau).
+- Test `tests/gieo-gat.js` 1.257.532 kiểm (250 lá số + lá số giả định mục 4.2 tính tay khớp); `phi-tinh.js` thêm `'gg'` vào thứ tự mục.
+- reality-checker rà 4 lá số: thêm nhãn lĩnh vực ngắn `lvNgan`, câu thay thế khi lặp mắt xích, gộp "Chỗ nên buông", sửa câu dự phòng mâu thuẫn ở 6 người, "bài cũ" lần đầu dùng câu "chỗ yếu gốc".
+- Chờ chủ dự án: nhãn "Bài cũ quay lại" ~31% số chặng (3 điều kiện: Kỵ gốc, Lai Nhân, cuối chuỗi) – có bớt không; 12 chặng kéo tới ~124 tuổi – có cắt không.
+- Đợt sau: giao diện (Thuận/Nghịch 2 cột, dải 12 chặng tô màu, mũi tên chuỗi trên lá số), bán theo `tang` (9/19 xu), "Hai hệ cùng nói", PDF.

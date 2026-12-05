@@ -386,6 +386,8 @@ function ptBai_(tv, vy) {
   }
   var dsMau = mauNC.filter(function (m) { return !m.an; }).map(function (m) { return { ten: m.khoa, cung: m.cung }; });
   var phan = [{ id: 'tq', ten: 'Tổng quan', phan: tq, mau: dsMau, gioiThieu: van.gioiThieu || {} }];
+  var gg = typeof ptGieoGat_ === 'function' ? ptGieoGat_(N) : null;                 // 🌱 Gieo và gặt ngay sau Tổng quan (29/11)
+  if (gg) phan.push(ptGgPhan_(gg));
   PT_THU_TU_BAI.forEach(function (X, n) {
     phan.push(ptCungBai_(N, tv, X, mauNC, ck));
     if (n === 0) {                                                                     // Cung Thân ngay sau Mệnh
@@ -419,5 +421,5 @@ function ptBai_(tv, vy) {
   if (!(P[mO].chinh || []).length) ptDay_(pl, ptMucK_('Mệnh vô chính diệu', ['sao|Vô chính diệu|Mệnh'], 'chính mình'));
   ptCach_(N, tv).forEach(function (c) { ptDay_(pl, ptMucK_('Cách ' + c, ['cach|' + c], 'chính mình')); });
   var thangGhiChu = thang.length ? 'Mệnh tháng an theo Đẩu quân (tháng Giêng ở ' + CHI[ptMenhThang_(tv, vy, 1).o] + ', các tháng sau đi thuận); Tứ Hóa tháng lấy can của cung nơi Mệnh tháng đóng.' : '';
-  return { phan: phan, daiVan: dv, nam: nam, thang: thang, thangGhiChu: thangGhiChu, phuLuc: pl, namXem: vy };
+  return { phan: phan, daiVan: dv, nam: nam, thang: thang, thangGhiChu: thangGhiChu, phuLuc: pl, namXem: vy, gieoGat: gg };
 }

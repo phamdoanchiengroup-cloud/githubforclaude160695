@@ -9,6 +9,7 @@ Thư mục này **không đẩy lên Apps Script** (bộ clasp chỉ đẩy file
 | `van.json` | Văn hai tầng (khuôn) dùng trong tab hiện tại |
 | `gen/vo.js` | Phần hàm JS của TuViPhiTinh.gs (ptNguyenCuc_, ptMau_, ptCung_, ptTang_, ptLap_, phiTinhLuan) |
 | `gen/bai.js`, `gen/cong-thuc.js` | Bộ dựng bài luận theo mục lục Bắc phái (`ptBai_`), Mệnh tháng Đẩu quân, Nghịch/Thuận thủy Kỵ |
+| `gen/gieo-gat.js`, `gieo-gat.json` | Khối "🌱 Gieo và gặt" (29/11): `ptLocChuyenKy_`, `ptLucThanNhanQua_`, `ptNhanDv_`, `ptGieoGat_`, `ptGgPhan_` + văn hai mặt (Thuận / Nghịch). Kiểm thử `tuvi-app/tests/gieo-gat.js` |
 | `gen/dung.py` | Ghép tất cả thành file .gs (kèm kho `PT_KHO` từ catalog.json + tong-hop/bo-sung.json) |
 | `cong-thuc-bo-sung.md` | Kết quả tìm công thức trên internet (1/11): mức chắc chắn từng mục |
 | `tong-hop/catalog.json` | **Kho luận giải tổng hợp** từ 4 bài luận Bắc phái mẫu của tuvi.cohoc.net (viết lại bằng lời mới, bỏ ý trùng, không dữ liệu cá nhân): `mucLuc` 18 phần theo mục lục cohoc, `dinhNghia` 42 khái niệm, `luan` 518 khóa / 606 ý (mỗi ý: `nguon`, `ky` tầng chuyên môn, `de` tầng dễ hiểu, `muc` cat/hung/trung) |
@@ -17,7 +18,7 @@ Thư mục này **không đẩy lên Apps Script** (bộ clasp chỉ đẩy file
 ## Sinh lại TuViPhiTinh.gs
 ```
 cd nghien-cuu/phi-tinh && python3 gen/dung.py ../../tuvi-app/TuViPhiTinh.gs
-cd ../../tuvi-app && node tests/phi-tinh.js && python3 tools/tao-ds-file.py && node tests/cai-dat.js
+cd ../../tuvi-app && node tests/phi-tinh.js && node tests/gieo-gat.js && python3 tools/tao-ds-file.py && node tests/cai-dat.js
 ```
 (1/11: chạy lệnh trên ra file giống hệt bản đang dùng.)
 

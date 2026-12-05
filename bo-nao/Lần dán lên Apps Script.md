@@ -4,6 +4,7 @@ Nhóm: Bắt đầu · Cập nhật 22/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[TCC Kiểm thử]] · [[00 Mục lục]]
 
 ## Tình trạng
+- **5/12:** "🌱 Gieo và gặt" đợt 1 trong tab ✶ Phi Tinh (chỉ chủ sở hữu thấy) + đợt sửa ghép câu, Thái Ất mệnh, thần sát (29/11). Đổi **TuViPhiTinh, TuViHeThong, TuViChuyenSau, DeHieu, ThaiAtVan, BatTuThanSat**. Bấm `2-CAP-NHAT.bat`, Ctrl+F5.
 - **29/11: mã `2026.11.28.1`** – viết lại TOÀN BỘ văn luận theo quy tắc hai mặt (mặt tốt + mặt xấu nói thẳng, gợi ý ngắn đặt sau); sức khỏe nêu thẳng tên bệnh kèm nhắc hỏi bác sĩ; bỏ chữ tiền kiếp/nghiệp lực. Đổi gần như mọi file .gs + **Script, Styles, Index**. Bấm `2-CAP-NHAT.bat`, Ctrl+F5.
 - **23/11: mã `2026.11.23.1`** – ô chọn "Năm lưu niên" (‹ năm ›) đặt ngay trên lá số Tử Vi: máy tính nằm đầu khung lá số bên phải, điện thoại hiện ngay trên lá số (không còn gập trong ⚙ Hiển thị). Đổi **Index, Script, Styles**. Bấm `2-CAP-NHAT.bat`, Ctrl+F5.
 - **22/11: mã `2026.11.22.2`** – giao diện máy tính 3 cột (≥1280px): trái danh sách trang + mục lục, giữa luận (≤860px), phải lá số dính khi cuộn + nút Phóng to. Điện thoại/máy tính bảng không đổi. Đổi **Index, Script, Styles, Holo**. Bấm `2-CAP-NHAT.bat`, Ctrl+F5.

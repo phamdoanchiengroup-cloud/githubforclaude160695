@@ -36,7 +36,7 @@ TongHop.gs	76315
 TuVi.gs	60845
 TuViChuyenSau.gs	140258
 TuViHeThong.gs	387844
-TuViPhiTinh.gs	372772
+TuViPhiTinh.gs	440206
 TuViTamPhap.gs	24311
 TuViTrinhTu.gs	38502
 VanSau.gs	64674

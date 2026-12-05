@@ -28,6 +28,10 @@ VAN = json.load(open(D + '/van.json')) if os.path.exists(D + '/van.json') else {
 vo = open(D + '/gen/vo.js').read()
 for f in ['cong-thuc.js', 'bai.js']:
     if os.path.exists(D + '/gen/' + f): vo += open(D + '/gen/' + f).read()
+# Khối "Gieo và gặt" (29/11): văn gieo-gat.json + hàm gen/gieo-gat.js
+GG = json.load(open(D + '/gieo-gat.json')) if os.path.exists(D + '/gieo-gat.json') else {}
+GG.pop('_ghiChu', None)
+if os.path.exists(D + '/gen/gieo-gat.js'): vo += open(D + '/gen/gieo-gat.js').read()
 # Kho luận giải tổng hợp (catalog.json): khóa -> [[nguồn, ky, de, muc]]; bỏ % / xác suất ở tầng chuyên môn (quy tắc 24/10)
 CAT = json.load(open(D + '/tong-hop/catalog.json'))
 BS = D + '/tong-hop/bo-sung.json'   # văn viết bổ sung cho khóa kho chưa có (content-creator, 1/11)
@@ -58,4 +62,7 @@ var PT_NGUON = %s;
 
 /** Kho luận giải Bắc phái tổng hợp (nghien-cuu/phi-tinh/tong-hop/catalog.json, viết lại bằng lời mới): khóa -> [[nguồn, chuyên môn, dễ hiểu, cat|hung|trung]] */
 var PT_KHO = %s;
-%s''' % (j(TH), j(LUAN), j(VAN), j(NG), json.dumps(KHO, ensure_ascii=False, separators=(',', ':')).replace('],"', '],\n"'), vo))
+
+/** Văn khối "Gieo và gặt" (nghien-cuu/phi-tinh/gieo-gat.json): mo, lv, goc, hat, qua, quaDuoi, chay, nguoi, nguoiChung, buong, dv */
+var PT_GG = %s;
+%s''' % (j(TH), j(LUAN), j(VAN), j(NG), json.dumps(KHO, ensure_ascii=False, separators=(',', ':')).replace('],"', '],\n"'), j(GG), vo))

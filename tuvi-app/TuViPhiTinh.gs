@@ -1504,6 +1504,514 @@ var PT_KHO = {"xiHoa|duong":[["Kinh nghiệm cao thủ Bắc phái","Điểm xí
 "cungKhi|*|cat":[["Sở Hoàng","Cung khí tiểu cát: nạp âm của can chi cung thuộc hành hỉ thần nhưng lực chưa mạnh, hoặc thuộc hành nhàn nghiêng về phía tốt; chủ đề cung này thuận ở mức vừa phải, có Hóa cát nhập thì dễ phát huy.","Mặt tốt: bạn có xu hướng thuận ở mảng này ở mức vừa phải. Mặt xấu: lực chưa mạnh, gặp hoàn cảnh xấu thì cái thuận dễ mất.","cat"]],
 "cungKhi|*|hung":[["Sở Hoàng","Cung khí hung nhiều hơn cát: nạp âm của can chi cung nghiêng về hành kỵ thần nhưng chưa đến mức đại hung; chủ đề cung này hay gặp trở ngại nhỏ, nếu thêm Hóa Kỵ nhập thì cần thận trọng hơn.","Mặt tốt: bạn có xu hướng vẫn làm được việc ở mảng này nếu thận trọng. Mặt xấu: mảng này hay gặp trở ngại nhỏ, thêm áp lực thì dễ thành chuyện lớn hơn.","hung"]]};
 
+/** Văn khối "Gieo và gặt" (nghien-cuu/phi-tinh/gieo-gat.json): mo, lv, goc, hat, qua, quaDuoi, chay, nguoi, nguoiChung, buong, dv */
+var PT_GG = {
+ "mo": "Phần này dùng hình ảnh gieo – gặt để chỉ ra chỗ lá số cho bạn thuận lợi và chỗ bạn dễ vấp, nói cả hai mặt như nhau. Đây không phải chuyện tâm linh hay số phận định sẵn mà là một góc nhìn cổ học để tham khảo và tự suy ngẫm: cách bạn sống hôm nay vẫn đổi được mùa gặt sau này.",
+ "lv": {
+  "Mệnh": "bản thân bạn",
+  "Huynh Đệ": "anh chị em và bạn thân ngang vai",
+  "Phu Thê": "chuyện lứa đôi",
+  "Tử Tức": "con cái và người nhỏ tuổi bạn dìu dắt",
+  "Tài Bạch": "tiền bạc và cách bạn kiếm tiền",
+  "Tật Ách": "sức bền và nhịp sinh hoạt hằng ngày",
+  "Thiên Di": "môi trường bên ngoài và người lạ",
+  "Nô Bộc": "bạn bè, đồng nghiệp và cộng sự",
+  "Quan Lộc": "công việc và mục tiêu nghề",
+  "Điền Trạch": "nhà cửa, gia đình và của để dành",
+  "Phúc Đức": "đời sống tinh thần và thú vui riêng",
+  "Phụ Mẫu": "cha mẹ, cấp trên và giấy tờ"
+ },
+ "lvNgan": {
+  "Mệnh": "bản thân bạn",
+  "Huynh Đệ": "anh chị em",
+  "Phu Thê": "chuyện lứa đôi",
+  "Tử Tức": "con cái",
+  "Tài Bạch": "tiền bạc",
+  "Tật Ách": "sức bền hằng ngày",
+  "Thiên Di": "chuyện bên ngoài",
+  "Nô Bộc": "bạn bè đồng nghiệp",
+  "Quan Lộc": "công việc",
+  "Điền Trạch": "nhà cửa",
+  "Phúc Đức": "đời sống tinh thần",
+  "Phụ Mẫu": "cha mẹ"
+ },
+ "goc": {
+  "Mệnh": {
+   "thuan": "Bạn thuộc mẫu người tự khởi động: động lực đời bạn đến từ chính ý muốn của mình, không cần ai đẩy. Bạn dám tự quyết, tự chịu trách nhiệm và thường là người mở đầu mọi việc.",
+   "nghich": "Mặt xấu: mọi thứ xoay quanh cái tôi nên bạn dễ ôm hết việc, khó nghe góp ý và hay coi thành bại của việc là thành bại của chính mình. Khi hụt hơi thì cả đời sống chững lại theo.",
+   "goiY": "Chọn một hai người được quyền nói thẳng với bạn."
+  },
+  "Huynh Đệ": {
+   "thuan": "Bạn thuộc mẫu người có động lực đời gắn với anh chị em và bạn thân ngang vai: được họ nâng đỡ, cùng làm, cùng góp sức, cùng chia vui. Bạn biết giữ tình thân và hay là chỗ dựa cho người cùng lứa.",
+   "nghich": "Mặt xấu: chuyện của anh em dễ thành chuyện của bạn, kể cả tiền nong và mâu thuẫn trong nhà. Bạn hay bị kéo vào việc góp vốn, cho vay, đứng ra bảo lãnh, và dễ mất lòng nhau vì tiền.",
+   "goiY": "Rạch ròi giấy tờ khi làm ăn với người thân."
+  },
+  "Phu Thê": {
+   "thuan": "Bạn thuộc mẫu người lấy chuyện lứa đôi làm điểm tựa: có người đồng hành thì bạn mạnh lên rõ rệt, làm gì cũng có hướng. Bạn coi trọng cam kết và sẵn lòng vun đắp lâu dài.",
+   "nghich": "Mặt xấu: tâm trạng và quyết định của bạn phụ thuộc nhiều vào người bên cạnh. Khi tình cảm trục trặc thì công việc, tiền bạc cũng chao theo; chọn sai người thì cái giá rất lớn và kéo dài.",
+   "goiY": "Đừng quyết việc lớn khi hai người đang giận nhau."
+  },
+  "Tử Tức": {
+   "thuan": "Bạn thuộc mẫu người có động lực từ con cái và người nhỏ tuổi mình dìu dắt: chịu khó vì thế hệ sau, giỏi dạy dỗ, dễ có học trò, và những việc riêng, dự án nhỏ của bạn thường có kết quả.",
+   "nghich": "Mặt xấu: bạn dễ dồn quá nhiều kỳ vọng và tiền của vào con, rồi thất vọng khi con không theo ý. Chuyện con cái hay thành nỗi lo thường trực, có giai đoạn hai bên căng thẳng và xa cách.",
+   "goiY": "Để con tự chọn ở những việc của con."
+  },
+  "Tài Bạch": {
+   "thuan": "Bạn thuộc mẫu người lấy tiền bạc làm thước đo và động lực: nhạy với cơ hội kiếm tiền, chịu khó, biết xoay xở và không ngại bắt đầu từ con số nhỏ.",
+   "nghich": "Mặt xấu: tiền chiếm quá nhiều chỗ trong suy nghĩ, bạn dễ đánh đổi thời gian với gia đình để kiếm thêm. Lúc túng bạn dễ nóng vội, liều lĩnh và mất tiền vì tin người hoặc đầu tư theo phong trào.",
+   "goiY": "Đặt mức đủ trước khi đặt mục tiêu kiếm thêm."
+  },
+  "Tật Ách": {
+   "thuan": "Bạn thuộc mẫu người lấy sức bền và nề nếp hằng ngày làm vốn: chịu được việc nặng, kiên trì, và chính những thói quen tốt lặp lại mỗi ngày là thứ đưa bạn đi xa.",
+   "nghich": "Mặt xấu: bạn hay gồng, coi mệt mỏi là chuyện nhỏ và chỉ dừng khi đã kiệt sức. Tâm trạng lên xuống theo thể trạng; giai đoạn mệt thì mọi việc khác cũng chậm và bạn dễ cáu với người gần.",
+   "goiY": "Giữ giờ nghỉ như giữ một cuộc hẹn."
+  },
+  "Thiên Di": {
+   "thuan": "Bạn thuộc mẫu người khởi động mạnh khi ra ngoài: đi xa, đổi môi trường, gặp người lạ là bạn thấy có sức sống. Bạn dễ được người ngoài quý và hợp với việc cần giao tiếp, đi lại.",
+   "nghich": "Mặt xấu: ở yên một chỗ thì bạn bức bối, dễ bỏ dở việc đang làm để đi tìm cái mới. Bạn cũng dễ chịu thiệt vì tin người ngoài và hay mang chuyện bên ngoài về làm nặng không khí trong nhà.",
+   "goiY": "Chọn một chỗ đứng vững trước khi đi xa."
+  },
+  "Nô Bộc": {
+   "thuan": "Bạn thuộc mẫu người có động lực từ bạn bè, đồng nghiệp và cộng sự: làm việc nhóm tốt, có duyên kết nối, được nhiều người giúp ở những lúc quan trọng.",
+   "nghich": "Mặt xấu: bạn dễ để người ngoài chiếm thời gian và tiền của, cả nể nên khó từ chối. Bị bạn bè phụ lòng, cộng sự rút vốn hoặc đồng nghiệp tranh công là chuyện bạn dễ gặp hơn người khác.",
+   "goiY": "Chọn bạn làm ăn kỹ như chọn người bạn đời."
+  },
+  "Quan Lộc": {
+   "thuan": "Bạn thuộc mẫu người lấy công việc làm động lực sống: có mục tiêu thì làm hết sức, chịu trách nhiệm, và công việc là nơi bạn thấy mình có giá trị nhất.",
+   "nghich": "Mặt xấu: bạn dễ để việc lấn hết đời sống riêng, coi thành bại ở chỗ làm là thành bại của cả con người mình. Khi công việc chững lại thì bạn hụt hẫng và dễ nóng nảy với người nhà.",
+   "goiY": "Giữ ít nhất một việc không liên quan tới công việc."
+  },
+  "Điền Trạch": {
+   "thuan": "Bạn thuộc mẫu người lấy nhà cửa và gia đình làm gốc: muốn có chỗ ở ổn định, biết tích lũy, giữ nếp nhà và thường là người lo toan chuyện trong nhà.",
+   "nghich": "Mặt xấu: bạn dễ ôm hết việc nhà, việc họ hàng và thấy nặng nề vì trách nhiệm. Chuyện nhà đất, chia của, vay mua nhà là nơi bạn dễ căng thẳng và dễ va chạm với người thân.",
+   "goiY": "Chia việc nhà rõ ràng thay vì gánh một mình."
+  },
+  "Phúc Đức": {
+   "thuan": "Bạn thuộc mẫu người lấy đời sống tinh thần làm gốc: biết tự làm mình vui, có sở thích riêng sâu và hồi sức nhanh mỗi khi được sống cho mình.",
+   "nghich": "Mặt xấu: tâm trạng quyết định gần hết mọi chuyện, buồn thì việc gì cũng bỏ. Bạn dễ chìm vào thế giới riêng, chi nhiều cho thú vui và có lúc né trách nhiệm để giữ yên cho mình.",
+   "goiY": "Gắn mỗi thú vui với một việc có ích."
+  },
+  "Phụ Mẫu": {
+   "thuan": "Bạn thuộc mẫu người có động lực từ cha mẹ, thầy và cấp trên: được dạy dỗ, được nâng đỡ, giỏi học hỏi và làm tốt khi có người dẫn dắt.",
+   "nghich": "Mặt xấu: bạn dễ sống theo kỳ vọng của người trên, khó tự quyết và hay thấy thiếu sự công nhận. Bất đồng với cha mẹ hoặc cấp trên dễ làm bạn chùn bước, có giai đoạn vướng chuyện giấy tờ.",
+   "goiY": "Tự đặt thước đo của mình bên cạnh thước đo của người trên."
+  }
+ },
+ "hat": {
+  "Mệnh": {
+   "tom": "Hạt giống tốt của bạn nằm ở chính bạn: sự dễ mến và lòng tự tin.",
+   "thuan": "Bạn có xu hướng được người khác thiện cảm ngay từ đầu, có duyên và dễ gặp cơ hội tự tìm đến. Sự tự tin và vẻ dễ gần là vốn sẵn có, không cần gồng.",
+   "nghich": "Mặt xấu: được thuận lợi sớm nên bạn dễ chủ quan, ỷ vào duyên mà ít rèn kỹ năng. Khi cái duyên ấy không còn tác dụng, bạn dễ hụt và khó chấp nhận thất bại.",
+   "goiY": "Biến cái duyên thành một kỹ năng cụ thể."
+  },
+  "Huynh Đệ": {
+   "tom": "Hạt giống tốt của bạn nằm ở anh chị em và bạn thân.",
+   "thuan": "Bạn có xu hướng được anh chị em, bạn bè cùng lứa thương và giúp; tình thân là chỗ dựa lúc khó, cũng là nguồn cơ hội làm ăn.",
+   "nghich": "Mặt xấu: cái tốt bạn có lại dễ chảy sang anh em; người thân cần là bạn cho, cho rồi khó lấy lại. Lâu dần bạn dễ thấy mình thiệt, còn họ quen được nhận.",
+   "goiY": "Cho thì cho hẳn, cho vay thì ghi rõ."
+  },
+  "Phu Thê": {
+   "tom": "Hạt giống tốt của bạn nằm ở chuyện lứa đôi.",
+   "thuan": "Bạn có xu hướng có duyên tình cảm, dễ gặp người hợp và được người bạn đời giúp sức, cả về tinh thần lẫn tiền bạc.",
+   "nghich": "Mặt xấu: dễ có duyên thì cũng dễ có nhiều mối, dễ bị cuốn theo cảm xúc mà chọn vội. Bạn dễ dồn hết vào người kia và chông chênh khi họ rời đi.",
+   "goiY": "Giữ một phần đời sống không phụ thuộc vào người kia."
+  },
+  "Tử Tức": {
+   "tom": "Hạt giống tốt của bạn nằm ở con cái và người nhỏ tuổi.",
+   "thuan": "Bạn có xu hướng có duyên với con cái, học trò, người trẻ; họ mang niềm vui và có khi cả may mắn về cho bạn. Việc riêng, dự án nhỏ cũng hay có kết quả.",
+   "nghich": "Mặt xấu: bạn dễ chiều con, chi cho con quá tay và khó nói không. Niềm vui đặt nhiều vào con thì nỗi buồn cũng vậy: con xa, con không nghe là bạn hụt hẫng lâu.",
+   "goiY": "Thương con bằng cách dạy con tự lập."
+  },
+  "Tài Bạch": {
+   "tom": "Hạt giống tốt của bạn nằm ở tiền bạc.",
+   "thuan": "Bạn có xu hướng có duyên với tiền: kiếm được, xoay được, nhạy với cơ hội và hay gặp lúc tiền về đúng khi cần.",
+   "nghich": "Mặt xấu: tiền dễ đến nên cũng dễ đi; bạn có xu hướng tiêu mạnh tay, cho vay dễ dãi và ít để dành. Có lúc đang dư dả thì gặp khoản chi lớn làm hụt cả vốn.",
+   "goiY": "Tách riêng một khoản không được động tới."
+  },
+  "Tật Ách": {
+   "tom": "Hạt giống tốt của bạn nằm ở sức bền và nhịp sống của bạn.",
+   "thuan": "Bạn có xu hướng có thể lực tốt, hồi phục nhanh, biết tận hưởng những thứ đơn giản như ăn ngon, ngủ đủ. Tính tình thường thoải mái, ít để bụng.",
+   "nghich": "Mặt xấu: thể lực tốt nên bạn dễ chủ quan, ăn uống, thức khuya quá đà và bỏ qua dấu hiệu mệt sớm. Thói quen hưởng thụ dễ thành nếp khó bỏ.",
+   "goiY": "Giữ giờ ngủ đều đặn."
+  },
+  "Thiên Di": {
+   "tom": "Hạt giống tốt của bạn nằm ở bên ngoài: nơi bạn đi tới và người bạn gặp.",
+   "thuan": "Bạn có xu hướng ra ngoài là gặp may: được người lạ giúp, đi xa có lợi, dễ được biết đến ở môi trường rộng.",
+   "nghich": "Mặt xấu: cái tốt của bạn hay ở ngoài chứ không ở trong nhà; người ngoài khen mà người nhà thấy vắng. Bạn dễ mải mê bên ngoài và để trống việc gần mình.",
+   "goiY": "Dành phần tốt nhất của mình cho người ở gần trước."
+  },
+  "Nô Bộc": {
+   "tom": "Hạt giống tốt của bạn nằm ở bạn bè, đồng nghiệp và cộng sự.",
+   "thuan": "Bạn có xu hướng được bạn bè quý, dễ có người giúp, hợp làm việc nhóm và có nhiều mối quan hệ dùng được khi cần.",
+   "nghich": "Mặt xấu: bạn hay hào phóng với người ngoài, giúp đỡ, khao mời, đứng ra lo việc chung, nên dễ hao tiền và thời gian. Người được bạn giúp không phải ai cũng nhớ.",
+   "goiY": "Biết ai là bạn thật trước khi dốc lòng."
+  },
+  "Quan Lộc": {
+   "tom": "Hạt giống tốt của bạn nằm ở công việc.",
+   "thuan": "Bạn có xu hướng có duyên với công việc: dễ được giao việc tốt, gặp cấp trên hoặc khách hàng ưng ý, và làm đúng nghề thì đi lên đều.",
+   "nghich": "Mặt xấu: thuận ở chỗ làm nên bạn dễ dồn hết vào việc, coi việc là chỗ trú ẩn và bỏ quên đời sống riêng. Khi môi trường làm việc đổi, bạn hụt hẫng hơn người khác.",
+   "goiY": "Đầu tư cho một kỹ năng mang theo được khi đổi việc."
+  },
+  "Điền Trạch": {
+   "tom": "Hạt giống tốt của bạn nằm ở nhà cửa và gia đình.",
+   "thuan": "Bạn có xu hướng có phúc về nhà cửa: dễ có chỗ ở ổn, được gia đình đùm bọc, biết tích góp và giữ của. Nhà là chỗ bạn hồi sức tốt nhất.",
+   "nghich": "Mặt xấu: bạn dễ bám vào sự an toàn của nhà, ngại thay đổi, ngại ra ngoài thử sức. Của để dành nhiều khi thành gánh phải trông nom và dễ thành chuyện tranh chấp trong họ.",
+   "goiY": "Giữ nhà nhưng đừng để nhà giữ chân mình."
+  },
+  "Phúc Đức": {
+   "tom": "Hạt giống tốt của bạn nằm ở đời sống tinh thần.",
+   "thuan": "Bạn có xu hướng có sẵn khả năng tự làm mình vui, lạc quan, có sở thích riêng và hồi sức nhanh mỗi khi được sống cho mình.",
+   "nghich": "Mặt xấu: bạn dễ đặt cái thích lên trên cái cần, tiêu nhiều cho thú vui và ngại việc khó. Khi đời sống riêng bị xâm phạm, bạn dễ thu mình hoặc buông việc.",
+   "goiY": "Dùng thú vui làm phần thưởng sau việc khó."
+  },
+  "Phụ Mẫu": {
+   "tom": "Hạt giống tốt của bạn nằm ở cha mẹ và người trên.",
+   "thuan": "Bạn có xu hướng được cha mẹ, thầy, cấp trên nâng đỡ; học hành, thi cử, giấy tờ thường suôn sẻ và hay có người dẫn đường.",
+   "nghich": "Mặt xấu: quen được che chở nên bạn dễ ỷ lại, chậm tự lập và lúng túng khi phải tự quyết. Bạn cũng dễ bị ràng buộc bởi ơn nghĩa và kỳ vọng của người trên.",
+   "goiY": "Tự đứng ra lo một việc lớn khi còn có người đỡ."
+  }
+ },
+ "hatTaiGoc": {
+  "thuan": "Hạt giống này nằm ngay ở chỗ đời bạn khởi động, nên càng cho đi càng có thêm.",
+  "nghich": "Thêm nữa, bạn dễ coi nó là điều đương nhiên và tiêu hao nó không tính toán."
+ },
+ "qua": {
+  "Mệnh": {
+   "thuan": "Bạn có xu hướng rất để tâm vào bản thân: tự đòi hỏi cao, giữ lời và chịu bỏ công rèn mình. Đây là chỗ bạn trưởng thành rõ nhất. Người quanh bạn thường tin lời bạn hứa.",
+   "nghich": "Mặt xấu: bạn hay tự làm khổ mình, lo nghĩ nhiều, cố chấp và khó buông chuyện đã qua. Tính khí dễ nóng hoặc dễ thu mình; nhiều giai đoạn thấy mình vất vả hơn người mà kết quả không tương xứng.",
+   "goiY": "Đặt giới hạn cho việc tự trách."
+  },
+  "Huynh Đệ": {
+   "thuan": "Bạn có xu hướng gắn bó và có trách nhiệm với anh chị em, bạn thân; lúc họ cần, bạn là người có mặt. Tình thân vì thế bền, và khi bạn khó, người cùng gốc thường nhớ những lần bạn đã đứng ra.",
+   "nghich": "Mặt xấu: anh chị em là nơi bạn tốn công và dễ phiền lòng nhất: bất đồng, so bì, chuyện tiền nong hoặc chia phần. Có giai đoạn tình thân lạnh đi, ít qua lại, hoặc bạn phải gánh thay.",
+   "goiY": "Nói rõ phần của mỗi người từ đầu."
+  },
+  "Phu Thê": {
+   "thuan": "Bạn có xu hướng nghiêm túc và chung thủy trong tình cảm, đã chọn thì muốn giữ đến cùng và chịu bỏ công vun đắp. Khi gặp đúng người, sự bền bỉ ấy giúp hai người đi được đường dài mà nhiều cặp khác bỏ cuộc giữa chừng.",
+   "nghich": "Mặt xấu: chuyện lứa đôi là chỗ bạn tốn công nhiều nhất và dễ thấy mình cho nhiều hơn nhận. Tình cảm dễ trắc trở, đến muộn hoặc có giai đoạn căng thẳng kéo dài; bất hòa trong nhà hay kéo theo trục trặc ở chỗ làm.",
+   "goiY": "Tách rõ giờ làm và giờ của hai người."
+  },
+  "Tử Tức": {
+   "thuan": "Bạn có xu hướng thương con sâu, có trách nhiệm với con và người nhỏ tuổi, chịu hy sinh để họ có điều kiện tốt hơn. Con cái, học trò lớn lên thường nhớ công bạn và mang theo nếp sống bạn đã dạy.",
+   "nghich": "Mặt xấu: con cái là nỗi lo thường trực: lo tiền học, lo con hư, lo con xa. Quan hệ dễ căng khi con lớn, bạn phải lo nhiều mà ít được đáp lại; việc nuôi dạy con có thể vất vả hơn người.",
+   "goiY": "Lo cho con vừa sức mình, đừng vay để lo."
+  },
+  "Tài Bạch": {
+   "thuan": "Bạn có xu hướng rất để tâm vào tiền: tính toán kỹ, biết giữ, chịu khó làm và ít tiêu hoang. Nhờ để tâm nên bạn hiểu rõ dòng tiền của mình, ít bị bất ngờ và biết đường xoay khi cần.",
+   "nghich": "Mặt xấu: tiền vào được nhưng khó giữ hoặc luôn thấy thiếu; bạn dễ lo âu về tiền, dễ mất tiền vì cho vay, góp vốn hoặc quyết định vội. Có giai đoạn nợ nần hoặc kẹt vốn kéo dài.",
+   "goiY": "Không cho vay khoản mà bạn không chịu mất được."
+  },
+  "Tật Ách": {
+   "thuan": "Bạn có xu hướng để ý tới nhịp sống của mình, biết sống có giới hạn; khi đã quyết bỏ một thói quen thì làm được. Biết giới hạn của mình giúp bạn đi đường dài mà không bỏ cuộc giữa chừng.",
+   "nghich": "Mặt xấu: căng thẳng dễ dồn vào trong người, bạn hay mệt, ngủ kém, lo vặt và khó thả lỏng. Có giai đoạn bạn tự ôm quá nhiều việc đến mức kiệt sức, rồi mọi chuyện khác bị kéo chậm theo.",
+   "goiY": "Chia bớt việc trước khi thấy mình quá tải."
+  },
+  "Thiên Di": {
+   "thuan": "Bạn có xu hướng cẩn trọng khi ra ngoài, để ý người lạ, ít bị cuốn theo đám đông và biết giữ mình nơi đông người. Sự cẩn trọng ấy giúp bạn tránh được nhiều chuyện mà người dễ dãi hay vướng.",
+   "nghich": "Mặt xấu: ra ngoài là chỗ bạn dễ vấp: va chạm, thị phi, bị người ngoài hiểu lầm hoặc gây khó. Đi xa, đổi môi trường thường tốn công hơn dự tính, và chuyện bên ngoài hay dội về làm bạn mất bình an.",
+   "goiY": "Chuẩn bị kỹ trước mỗi chuyến đi hay lần đổi chỗ."
+  },
+  "Nô Bộc": {
+   "thuan": "Bạn có xu hướng sống tình nghĩa với bạn bè, đồng nghiệp; giữ chữ tín và sẵn lòng gánh việc chung. Người làm cùng bạn lâu thường tin bạn, và chữ tín ấy là vốn giúp bạn có chỗ đứng lâu dài.",
+   "nghich": "Mặt xấu: bạn bè, cộng sự là chỗ bạn tốn công và dễ thất vọng nhất: bị nhờ vả nhiều, bị lợi dụng, bị phụ lòng hoặc mất tiền vì người ngoài. Làm ăn chung dễ đổ vỡ vì chuyện chia phần.",
+   "goiY": "Làm giấy tờ rõ ràng kể cả với bạn thân."
+  },
+  "Quan Lộc": {
+   "thuan": "Bạn có xu hướng rất có trách nhiệm với công việc, làm đến nơi đến chốn và chịu được áp lực lâu dài. Người giao việc cho bạn thường yên tâm, và tay nghề của bạn vững dần qua từng lần vượt khó.",
+   "nghich": "Mặt xấu: công việc là chỗ bạn vất vả nhất: hay đổi việc, gặp môi trường khó, cấp trên khắt khe hoặc làm nhiều mà không được ghi nhận đúng. Áp lực nghề dễ lấn sang sức bền và chuyện nhà.",
+   "goiY": "Đo kết quả bằng việc đã xong, không bằng giờ đã làm."
+  },
+  "Điền Trạch": {
+   "thuan": "Bạn có xu hướng gắn bó với nhà, giữ nếp gia đình và có trách nhiệm với người trong nhà, kể cả họ hàng. Nhờ bạn mà trong nhà có người lo toan, giữ được nếp và có chỗ để mọi người quay về.",
+   "nghich": "Mặt xấu: nhà cửa và chuyện gia đình là chỗ bạn tốn công nhất: chuyển nhà nhiều, nhà đất vướng giấy tờ, chi phí sửa chữa, nợ vay mua nhà hoặc không khí trong nhà nặng nề. Bạn dễ thấy ở nhà không phải là chỗ nghỉ.",
+   "goiY": "Làm giấy tờ nhà đất thật chặt chẽ."
+  },
+  "Phúc Đức": {
+   "thuan": "Bạn có xu hướng sống nội tâm, nghĩ sâu và biết tìm ý nghĩa trong những việc mình làm. Chiều sâu ấy giúp bạn hiểu người, hiểu mình, và thường tìm được bình an bằng con đường riêng khi đã qua giai đoạn rối.",
+   "nghich": "Mặt xấu: bạn dễ lo nghĩ không dứt, khó vui trọn vẹn, có giai đoạn buồn kéo dài không rõ lý do. Sở thích dễ thành tốn kém, và bạn hay mang tâm trạng nặng vào mọi việc khác.",
+   "goiY": "Giữ một thói quen giúp đầu óc được nghỉ mỗi ngày."
+  },
+  "Phụ Mẫu": {
+   "thuan": "Bạn có xu hướng có hiếu, để tâm đến cha mẹ, người trên và làm việc cẩn thận với giấy tờ. Sự chu đáo ấy giúp bạn được người trên tin cậy, giao việc quan trọng và ít khi bị bắt lỗi ở chỗ lớn.",
+   "nghich": "Mặt xấu: cha mẹ, cấp trên là chỗ bạn tốn công và dễ phiền lòng: bất đồng, bị kiểm soát hoặc phải lo cho cha mẹ sớm. Giấy tờ, hợp đồng, thủ tục dễ vướng, có lúc bị phạt hoặc chậm vì sai sót nhỏ.",
+   "goiY": "Đọc kỹ mọi thứ trước khi ký."
+  }
+ },
+ "quaDuoi": {
+  "tuHoaKy": {
+   "thuan": "Chuỗi lo toan này có lối thoát tự nhiên ở {B}: gánh nặng đến rồi đi, không đọng lại mãi.",
+   "nghich": "Nhưng thứ đi qua ở {B} cũng khó giữ: công sức đổ vào đó dễ trôi mất nếu bạn cứ níu."
+  },
+  "lap": {
+   "thuan": "Vòng này khép kín nên bạn dễ nhận ra nó, và khi đã thấy rõ vòng lặp thì bạn sửa được từ gốc.",
+   "nghich": "Thêm nữa, {A} với {B} kéo nhau thành một vòng, chuyện ở chỗ này chưa xong đã dội sang chỗ kia rồi quay lại."
+  },
+  "het": {
+   "thuan": "Gánh nặng cuối cùng dồn về {B}, nên đó cũng là nơi công sức của bạn kết thành quả nếu bạn kiên nhẫn.",
+   "nghich": "Thêm nữa, chuyện ở {A} rất hay lan sang {B}, khiến một rắc rối nhỏ kéo theo cả chuỗi việc phải lo."
+  }
+ },
+ "chay": {
+  "ngaTha": {
+   "thuan": "Cái bạn có sẵn ở {A} được đem ra cho {B}; nhờ vậy bạn được người khác cần đến và biết đến.",
+   "nghich": "Mặt trái: công sức và tiền của từ {A} chảy ra {B} nhiều hơn chảy về; bạn dễ hao người, hao của vì chỗ này mà ít ai thấy.",
+   "lai": {
+    "thuan": "Một lần nữa bạn lại là người cho: phần có ở {A} tiếp tục được dùng để lo cho {B}.",
+    "nghich": "Mặt trái: lần cho đi thứ hai này càng làm bạn hụt thêm, vì {A} chưa kịp đầy lại đã phải san sẻ."
+   }
+  },
+  "thaNga": {
+   "thuan": "Duyên đến từ {A} rồi dồn về {B}: phía ấy mở đường, bạn là người giữ lấy kết quả.",
+   "nghich": "Mặt trái: cái nhận từ {A} kèm theo trách nhiệm ở {B}; bạn dễ phải gánh hậu quả cho việc người khác khởi xướng.",
+   "lai": {
+    "thuan": "Lại thêm một lần bạn được nhận: {A} mở đường, kết quả quay về {B}.",
+    "nghich": "Mặt trái: nhận thêm cũng là gánh thêm; chuyện ở {A} lại để phần lo cho {B}."
+   }
+  },
+  "ngaNga": {
+   "thuan": "Thuận lợi ở {A} chuyển thành vốn cho {B}; hai mảng đời của chính bạn đỡ cho nhau.",
+   "nghich": "Mặt trái: bạn dễ dồn hết cái tốt của {A} vào {B}, rồi khi chỗ sau trục trặc thì chỗ trước cũng hụt theo.",
+   "lai": {
+    "thuan": "Rồi {A} lại tiếp sức cho {B}, nên vốn của bạn được xoay vòng trong chính đời mình.",
+    "nghich": "Mặt trái: vốn xoay vòng thì rủi ro cũng xoay vòng; một chỗ yếu là cả chuỗi yếu theo."
+   }
+  },
+  "thaTha": {
+   "thuan": "Duyên ở {A} lan sang {B}: các mối quan hệ của bạn nối vào nhau và mở thêm đường.",
+   "nghich": "Mặt trái: chuyện ở {A} kéo sang {B}, bạn dễ bị cuốn vào việc giữa hai phía mà không giữ lại được gì cho mình.",
+   "lai": {
+    "thuan": "Mối nối lại đi tiếp từ {A} sang {B}, quan hệ của bạn càng rộng.",
+    "nghich": "Mặt trái: càng rộng càng khó giữ; bạn dễ thành người đứng giữa lo chuyện cho cả {A} lẫn {B}."
+   }
+  },
+  "dung": {
+   "lap": {
+    "thuan": "Dòng này quay về chỗ cũ, nên cái tốt cũng quay về được nếu bạn biết giữ.",
+    "nghich": "Nhưng nó cũng thành một vòng lặp: chuyện cũ dễ tái diễn theo đúng một kiểu."
+   },
+   "tuHoaKy": {
+    "thuan": "Dòng này dừng ở chỗ tự thoát: việc đến rồi đi, không đọng lại thành gánh lâu.",
+    "nghich": "Đến cuối dòng, thứ gặt được cũng khó giữ, dễ trôi mất nếu không chủ động giữ lấy."
+   },
+   "khongTruy": {
+    "thuan": "Dòng này dừng gọn, không kéo dài sang chuyện khác.",
+    "nghich": "Đến cuối dòng, kết quả dừng lại ở đây, muốn đi tiếp bạn phải tự mở đường mới."
+   },
+   "toiDa": {
+    "thuan": "Dòng này chảy dài, nối nhiều mảng đời của bạn với nhau, nên một việc tốt dễ kéo theo nhiều việc tốt.",
+    "nghich": "Đến cuối dòng, một việc nhỏ dễ kéo theo cả chuỗi việc phải lo."
+   },
+   "khongSao": {
+    "thuan": "Dòng này không đi tiếp được nên cái tốt dừng lại ở đây.",
+    "nghich": "Đến cuối dòng, không có chỗ nhận rõ ràng, công sức dễ tản mát."
+   }
+  },
+  "khongDi": {
+   "thuan": "Cái tốt ở {A} tự đến và tự đi: bạn hưởng ngay, không phải đổi bằng công sức ở nơi khác.",
+   "nghich": "Mặt trái: nó cũng khó tích lại thành vốn lâu dài; có lúc vừa có đã hết."
+  },
+  "goiY": "Dùng chỗ thuận ở {A} để đỡ cho {B}."
+ },
+ "nguoi": {
+  "Huynh Đệ": {
+   "ai": "anh chị em và bạn thân ngang vai",
+   "locDi": "Bạn có xu hướng rộng rãi với anh chị em, sẵn lòng giúp và là người giữ tình thân trong nhà.",
+   "locDen": "Anh chị em, bạn thân hay mang cơ hội, lời khuyên đúng lúc hoặc sự giúp đỡ thiết thực đến cho bạn.",
+   "kyDi": "Bạn có xu hướng tốn công, tốn tiền vì anh chị em: lo hộ, cho vay, gánh thay, và dễ thấy mình làm nhiều mà không được ghi nhận.",
+   "kyDen": "Chuyện của anh chị em hay đổ sang bạn: nhờ vả, mâu thuẫn, so bì tiền bạc, có lúc làm bạn mất bình an hoặc hao tiền.",
+   "nenT": "Dù gần hay xa, đây vẫn là những người cùng gốc, lúc cần bạn có thể tìm về.",
+   "nenN": "Mặt trái chung là tình thân dễ bị thử thách khi dính tới tiền và chia phần.",
+   "goiY": "Rạch ròi tiền bạc với anh em."
+  },
+  "Phu Thê": {
+   "ai": "người bạn đời",
+   "locDi": "Bạn có xu hướng chiều và vun vén cho người bạn đời, sẵn lòng nhường và đầu tư cho hạnh phúc chung.",
+   "locDen": "Người bạn đời hay là chỗ mang thuận lợi đến cho bạn: giúp tiền, giúp việc, cho bạn sự yên tâm.",
+   "kyDi": "Bạn có xu hướng tốn công nhiều nhất cho người bạn đời, dễ cho nhiều hơn nhận và lo lắng quá mức về chuyện hai người.",
+   "kyDen": "Người bạn đời dễ là nguồn áp lực: đòi hỏi, kiểm soát, bất đồng chuyện tiền hoặc chuyện nhà, có lúc khiến bạn mệt mỏi kéo dài.",
+   "nenT": "Có người đồng hành vẫn là điều giúp bạn vững hơn khi đi đường dài.",
+   "nenN": "Mặt trái chung là chuyện hai người dễ kéo theo cả công việc và tiền bạc của bạn.",
+   "goiY": "Nói chuyện tiền và việc nhà sớm, rõ."
+  },
+  "Tử Tức": {
+   "ai": "con cái và người nhỏ tuổi bạn dìu dắt",
+   "locDi": "Bạn có xu hướng thương con, chịu chi và dành nhiều thời gian cho con hoặc cho người trẻ bạn dìu dắt.",
+   "locDen": "Con cái, học trò hay người trẻ dễ mang niềm vui, sự tự hào và có khi cả cơ hội đến cho bạn.",
+   "kyDi": "Bạn có xu hướng lo cho con quá mức, chi quá sức, và dễ hụt hẫng khi con không đáp lại như mong.",
+   "kyDen": "Chuyện con cái dễ thành nỗi lo dội về bạn: con cần tiền, con gặp chuyện, hai bên bất đồng, nhất là khi con lớn.",
+   "nenT": "Thế hệ sau vẫn là nơi bạn đặt niềm tin và thấy công sức mình có ý nghĩa.",
+   "nenN": "Mặt trái chung là kỳ vọng đặt vào con dễ thành áp lực cho cả hai phía.",
+   "goiY": "Lo cho con vừa sức, để con tự lập dần."
+  },
+  "Nô Bộc": {
+   "ai": "bạn bè, đồng nghiệp và cộng sự",
+   "locDi": "Bạn có xu hướng hào phóng với bạn bè, đồng nghiệp: hay giúp, hay khao, sẵn lòng đứng ra lo việc chung.",
+   "locDen": "Bạn bè, đồng nghiệp dễ là người mở đường cho bạn: giới thiệu việc, góp sức, đỡ bạn lúc khó.",
+   "kyDi": "Bạn có xu hướng tốn công và tiền cho bạn bè, cộng sự; dễ bị nhờ vả, dễ cả nể mà nhận việc không phải của mình.",
+   "kyDen": "Bạn bè, cộng sự dễ là nguồn phiền lòng: tranh công, lợi dụng, nói sau lưng, hoặc làm ăn chung rồi bỏ dở để bạn gánh.",
+   "nenT": "Quan hệ rộng vẫn là vốn giúp bạn có thêm lựa chọn.",
+   "nenN": "Mặt trái chung là người ngoài dễ chiếm thời gian và sức lực của bạn hơn bạn nghĩ.",
+   "goiY": "Giúp vừa sức, giấy tờ rõ ràng."
+  },
+  "Thiên Di": {
+   "ai": "người ngoài và môi trường xã hội",
+   "locDi": "Bạn có xu hướng cởi mở với người ngoài, dễ tạo thiện cảm khi đi xa hay ở chỗ đông người.",
+   "locDen": "Người ngoài và những nơi xa dễ mang cơ hội đến cho bạn: gặp người giúp, có khách, có việc mới.",
+   "kyDi": "Bạn có xu hướng tốn nhiều công sức để giữ hình ảnh bên ngoài, hay lo người ngoài nghĩ gì về mình.",
+   "kyDen": "Chuyện bên ngoài hay dội về bạn: va chạm, thị phi, việc phát sinh khi đi lại, có lúc làm bạn mất tiền hoặc mất bình an.",
+   "nenT": "Môi trường rộng vẫn là nơi bạn học được nhiều điều mới.",
+   "nenN": "Mặt trái chung là bạn dễ bị chuyện ngoài kéo đi, xao lãng việc gần mình.",
+   "goiY": "Chuẩn bị kỹ trước khi đi xa, ít hứa với người lạ."
+  },
+  "Phụ Mẫu": {
+   "ai": "cha mẹ và cấp trên",
+   "locDi": "Bạn có xu hướng có hiếu, chăm lo cho cha mẹ và biết cách làm vừa lòng người trên.",
+   "locDen": "Cha mẹ, thầy, cấp trên dễ là người nâng đỡ bạn: cho vốn, cho lời khuyên, mở đường trong học hành và công việc.",
+   "kyDi": "Bạn có xu hướng tốn nhiều công sức cho cha mẹ, người trên: lo lắng, chăm sóc, cố làm vừa lòng mà vẫn thấy chưa đủ.",
+   "kyDen": "Cha mẹ hoặc cấp trên dễ là nguồn áp lực: kỳ vọng nặng, kiểm soát, bất đồng, hoặc chuyện giấy tờ do người trên để lại.",
+   "nenT": "Người đi trước vẫn là nguồn kinh nghiệm bạn dùng được.",
+   "nenN": "Mặt trái chung là ơn nghĩa với người trên dễ thành ràng buộc khó nói ra.",
+   "goiY": "Lắng nghe người trên nhưng tự quyết việc của mình."
+  }
+ },
+ "nguoiChung": {
+  "tuanHoan": "Bạn với {ai} có một vòng ràng buộc: hai bên cùng khiến nhau bận lòng, khó tách bạch, giận rồi vẫn phải lo cho nhau.",
+  "thiPhiTaCho": "Bạn đối tốt với {ai} nhưng dễ nhận lại phiền toái hoặc trách móc; lòng tốt đặt không đúng chỗ dễ thành chuyện.",
+  "thiPhiNguoiCho": "{ai} đối tốt với bạn nhưng bạn dễ vô tình làm họ phiền lòng hoặc đáp lại bằng áp lực, dễ thành chuyện nói ra nói vào.",
+  "khongLoc": [
+   "Với {ai}, lá số không cho thấy dòng thuận nổi bật; mặt tốt là bạn không trông chờ nhiều ở phía này nên tự đứng được bằng sức mình.",
+   "Phía {ai} không phải nơi lá số dồn may cho bạn; bù lại, bạn ít bị lệ thuộc và giữ được sự tự chủ trong quan hệ này.",
+   "Lá số không đặt nhiều thuận lợi ở {ai}; điều đó giúp bạn nhìn quan hệ này tỉnh táo, ít ảo tưởng và tự lo được phần mình."
+  ],
+  "khongKy": [
+   "Với {ai}, lá số không thấy dây ràng buộc nặng; mặt trái là chính vì êm nên bạn dễ lơ là, ít chủ động vun đắp và để quan hệ nhạt dần lúc nào không hay.",
+   "Phía {ai} không có mối vướng lớn, nhưng mặt xấu là bạn dễ coi quan hệ này là chuyện đương nhiên, ít đáp lại cho xứng và lâu dần mất đi sự gắn bó.",
+   "Không thấy dây ràng buộc nặng với {ai}; mặt trái là bạn dễ giữ khoảng cách quá mức, ít chia sẻ chuyện thật nên hai bên khó hiểu nhau sâu."
+  ]
+ },
+ "buong": {
+  "lyTam": {
+   "Lộc": {
+    "thuan": "Ở {lv}, cái tốt đến tự nhiên và bạn cũng cho đi tự nhiên; bạn hào phóng, dễ chịu và không tính toán.",
+    "nghich": "Mặt trái: thứ có được ở {lv} khó giữ lâu, đến nhanh đi nhanh; bạn dễ tiêu hết, cho hết mà không để lại gì.",
+    "goiY": "Giữ lại một phần trước khi cho."
+   },
+   "Quyền": {
+    "thuan": "Ở {lv}, bạn tự có sức đẩy, quyết nhanh, làm mạnh, không cần ai thúc.",
+    "nghich": "Mặt trái: sức bật ở {lv} bùng lên rồi tắt nhanh; bạn dễ nóng vội, làm theo cảm hứng và bỏ dở giữa chừng.",
+    "goiY": "Chia việc lớn thành chặng nhỏ."
+   },
+   "Khoa": {
+    "thuan": "Ở {lv}, bạn có cách cư xử nhã nhặn, giữ thể diện tốt và dễ được người khác nể.",
+    "nghich": "Mặt trái: tiếng tốt ở {lv} dễ chỉ là bề ngoài, đến rồi đi; bạn dễ lo giữ thể diện mà không giải quyết tận gốc.",
+    "goiY": "Làm cho xong việc rồi mới lo hình ảnh."
+   },
+   "Kỵ": {
+    "thuan": "Ở {lv}, rắc rối đến rồi đi, ít đọng lại lâu; bạn có khả năng buông và làm lại.",
+    "nghich": "Mặt trái: công sức bạn bỏ ra ở {lv} rất khó giữ, càng níu càng mệt; bạn dễ thất vọng vì thấy nó trôi mất.",
+    "goiY": "Tập buông ở chỗ này, đừng cố giữ bằng mọi giá."
+   }
+  },
+  "huongTam": {
+   "Lộc": {
+    "thuan": "Cái tốt ở {lv} được đem sang đỡ cho {doi}: bạn dùng thuận lợi ở chỗ này để lo cho phía bên kia.",
+    "nghich": "Mặt trái: phần dành cho chính bạn ở {lv} dễ bị rút bớt, bạn thấy mình thiếu đúng ở nơi tưởng là có.",
+    "goiY": "Biết rõ mình đang cho đi bao nhiêu."
+   },
+   "Quyền": {
+    "thuan": "Sức mạnh ở {lv} được đẩy sang {doi}, giúp bạn làm chủ được chuyện ở phía đó.",
+    "nghich": "Mặt trái: bạn dễ áp đặt ở phía bên kia, còn ở {lv} thì lại thiếu người quyết và để việc trôi.",
+    "goiY": "Giữ lại một phần sức cho chính chỗ này."
+   },
+   "Khoa": {
+    "thuan": "Tiếng tốt ở {lv} lan sang {doi}, giúp bạn được tin cậy ở phía đó.",
+    "nghich": "Mặt trái: bạn dễ lo hình ảnh ở phía bên kia mà để chuyện thật ở {lv} thiếu sự chăm chút; tiếng thì có mà gốc chưa vững.",
+    "goiY": "Chăm chỗ gần trước chỗ xa."
+   },
+   "Kỵ": {
+    "thuan": "Bạn có xu hướng gánh thay cho {doi}: có trách nhiệm, chịu bớt phần của mình ở {lv} để giữ việc chung.",
+    "nghich": "Mặt trái: phần của bạn ở {lv} dễ bị hao vì phải lo cho chỗ khác; công sức chảy đi mà ít quay về, lâu dần bạn thấy kiệt.",
+    "goiY": "Đặt giới hạn rõ cho phần mình gánh thay."
+   }
+  }
+ },
+ "dv": {
+  "loc": {
+   "Mệnh": "cơ hội tìm đến chính bạn nhiều hơn, cả về việc lẫn hình ảnh bản thân; bạn tự tin và được chú ý.",
+   "Huynh Đệ": "anh chị em, bạn thân dễ giúp sức, góp vốn hoặc rủ làm chung; tình thân ấm lên và bạn có thêm chỗ dựa.",
+   "Phu Thê": "chuyện lứa đôi thuận hơn, dễ gặp người hợp hoặc được người bạn đời đỡ đần.",
+   "Tử Tức": "con cái, người trẻ hoặc một dự án riêng mang niềm vui và kết quả về cho bạn.",
+   "Tài Bạch": "tiền vào thuận hơn, dễ có thêm nguồn thu, cơ hội làm ăn và những khoản được trả đúng lúc.",
+   "Tật Ách": "nhịp sống dễ chịu hơn, bạn có thời gian chăm lo bản thân, ngủ ngon hơn và hồi sức nhanh.",
+   "Thiên Di": "ra ngoài gặp may, đi xa có lợi, người lạ dễ giúp đỡ và môi trường mới mở thêm đường cho bạn.",
+   "Nô Bộc": "bạn bè, đồng nghiệp, khách hàng mở đường và góp sức; làm việc nhóm dễ ra kết quả.",
+   "Quan Lộc": "công việc thuận, dễ được giao việc tốt, được ghi nhận hoặc lên vị trí mới.",
+   "Điền Trạch": "chuyện nhà thuận, dễ mua sắm, sửa sang nhà cửa hoặc có thêm của để dành.",
+   "Phúc Đức": "tinh thần thoải mái, có thời gian cho thú vui, thấy đủ đầy hơn và ít lo nghĩ vặt.",
+   "Phụ Mẫu": "cha mẹ, cấp trên nâng đỡ; học hành, giấy tờ, thi cử dễ suôn sẻ và bạn dễ được người trên tin giao việc."
+  },
+  "ky": {
+   "Mệnh": "bạn dễ tự gánh quá nhiều, lo nghĩ, nóng nảy, quyết định vội và thấy mình vất vả hơn người.",
+   "Huynh Đệ": "anh chị em, bạn thân dễ là nơi tốn công: nhờ vả, bất đồng, chuyện tiền bạc hoặc chia phần.",
+   "Phu Thê": "chuyện lứa đôi dễ căng: bất hòa, xa cách, hoặc bạn phải gánh phần của người kia.",
+   "Tử Tức": "con cái thành nơi tốn công: dễ phải lo tiền cho con, căng thẳng với con, bị giữ chân ở nhà.",
+   "Tài Bạch": "tiền dễ hụt: chi lớn, kẹt vốn, mất tiền vì cho vay hoặc quyết định vội.",
+   "Tật Ách": "nhịp sống dễ quá tải: làm nhiều, ngủ ít, mệt mỏi tích lại và kéo chậm mọi việc.",
+   "Thiên Di": "ra ngoài dễ vấp: va chạm, thị phi, việc phát sinh khi đi lại hoặc đổi chỗ không như ý.",
+   "Nô Bộc": "bạn bè, cộng sự dễ gây phiền: tranh công, lợi dụng, làm ăn chung đổ vỡ.",
+   "Quan Lộc": "công việc nặng: áp lực, đổi việc, cấp trên khó hoặc làm nhiều mà không được ghi nhận.",
+   "Điền Trạch": "nhà cửa tốn công: chuyển nhà, sửa chữa, vay mua nhà hoặc không khí trong nhà nặng nề.",
+   "Phúc Đức": "tinh thần dễ chùng: lo nghĩ không dứt, khó vui, chi tiêu theo cảm xúc.",
+   "Phụ Mẫu": "cha mẹ, cấp trên, giấy tờ dễ là nơi vướng: phải lo cho cha mẹ, bất đồng với người trên, thủ tục chậm."
+  },
+  "nhan": {
+   "gat": {
+    "ten": "Chặng gặt",
+    "thuanMo": "Đây là chặng gặt: ",
+    "nghichMo": "Cái giá của chặng này là ",
+    "goiY": "Tranh thủ chặng thuận để tích vốn cho chặng sau."
+   },
+   "bo_cong": {
+    "ten": "Chặng bỏ công",
+    "thuanMo": "Chặng này vẫn có chỗ thuận: ",
+    "nghichMo": "Đây là chặng bỏ công, ",
+    "goiY": "Làm chắc từng việc, đừng mở rộng khi chưa vững."
+   },
+   "vua_gat_vua_gieo": {
+    "ten": "Vừa gặt vừa gieo",
+    "thuanMo": "Phần gặt của chặng này: ",
+    "nghichMo": "Phần phải bỏ công là ",
+    "goiY": "Dùng chỗ thuận để đỡ cho chỗ phải bỏ công."
+   },
+   "bai_cu": {
+    "ten": "Bài cũ quay lại",
+    "thuanMo": "Chỗ thuận của chặng này: ",
+    "nghichMo": "Bài cũ quay lại ở chỗ ",
+    "goiY": "Nhận ra chỗ yếu gốc này và chủ động làm khác đi.",
+    "goiYLai": "Xem lại cách mình đã xử lý lần trước rồi làm khác đi."
+   },
+   "can_bang": {
+    "ten": "Cân bằng",
+    "thuanMo": "Chặng này khá cân bằng, chỗ thuận là: ",
+    "nghichMo": "Chỗ cần để ý là ",
+    "goiY": "Giữ nhịp đều, đây là lúc tốt để chuẩn bị."
+   }
+  },
+  "baiCu": {
+   "thuan": "Mặt tốt là đây đúng chỗ yếu gốc của lá số, nên bạn biết trước cần phòng ở đâu.",
+   "nghich": "Chặng này chạm đúng chỗ yếu gốc ấy; chuyện gì để dồn mà không xử lý sẽ nặng dần lên."
+  },
+  "baiCuLai": {
+   "thuan": "Mặt tốt là bạn đã chạm vào chỗ yếu gốc của lá số ở chặng trước, nên lần này dễ nhận ra hơn.",
+   "nghich": "Đây là lần nữa chỗ yếu gốc bị chạm; nếu lần trước chưa xử lý xong thì lần này nặng hơn."
+  },
+  "lapNhip": {
+   "thuan": "Nhịp chặng này giống chặng {a}–{b} tuổi.",
+   "nghich": "Chỗ vấp cũng như lần ấy."
+  }
+ }
+};
+
 /* ---------------------------------------------------------------- Bộ tính ---------------------------------------------------------------- */
 var PT_CUNG = ['Mệnh', 'Huynh Đệ', 'Phu Thê', 'Tử Tức', 'Tài Bạch', 'Tật Ách', 'Thiên Di', 'Nô Bộc', 'Quan Lộc', 'Điền Trạch', 'Phúc Đức', 'Phụ Mẫu'];
 var PT_NGA = { 'Mệnh': 1, 'Tài Bạch': 1, 'Tật Ách': 1, 'Quan Lộc': 1, 'Điền Trạch': 1, 'Phúc Đức': 1 };          // ngã cung (lục nội)
@@ -2118,6 +2626,8 @@ function ptBai_(tv, vy) {
   }
   var dsMau = mauNC.filter(function (m) { return !m.an; }).map(function (m) { return { ten: m.khoa, cung: m.cung }; });
   var phan = [{ id: 'tq', ten: 'Tổng quan', phan: tq, mau: dsMau, gioiThieu: van.gioiThieu || {} }];
+  var gg = typeof ptGieoGat_ === 'function' ? ptGieoGat_(N) : null;                 // 🌱 Gieo và gặt ngay sau Tổng quan (29/11)
+  if (gg) phan.push(ptGgPhan_(gg));
   PT_THU_TU_BAI.forEach(function (X, n) {
     phan.push(ptCungBai_(N, tv, X, mauNC, ck));
     if (n === 0) {                                                                     // Cung Thân ngay sau Mệnh
@@ -2151,5 +2661,257 @@ function ptBai_(tv, vy) {
   if (!(P[mO].chinh || []).length) ptDay_(pl, ptMucK_('Mệnh vô chính diệu', ['sao|Vô chính diệu|Mệnh'], 'chính mình'));
   ptCach_(N, tv).forEach(function (c) { ptDay_(pl, ptMucK_('Cách ' + c, ['cach|' + c], 'chính mình')); });
   var thangGhiChu = thang.length ? 'Mệnh tháng an theo Đẩu quân (tháng Giêng ở ' + CHI[ptMenhThang_(tv, vy, 1).o] + ', các tháng sau đi thuận); Tứ Hóa tháng lấy can của cung nơi Mệnh tháng đóng.' : '';
-  return { phan: phan, daiVan: dv, nam: nam, thang: thang, thangGhiChu: thangGhiChu, phuLuc: pl, namXem: vy };
+  return { phan: phan, daiVan: dv, nam: nam, thang: thang, thangGhiChu: thangGhiChu, phuLuc: pl, namXem: vy, gieoGat: gg };
+}
+
+/* ------------------------------------------------------------------------------------------------------------------------------------
+ * "Gieo và gặt" (29/11/2026) – đọc Phi Tinh theo khung "Lộc là nhân tốt, Kỵ chuyển tới là quả" của Phi Tinh hiện đại (Lương Nhược Du,
+ * Khâm Thiên môn). Nghiên cứu: nghien-cuu/tu-vi-nhan-qua/00-nghien-cuu.md (mục 3, 4, 6.3, 7). Văn: nghien-cuu/phi-tinh/gieo-gat.json (PT_GG).
+ * Quyết định chủ dự án 24/11: chỉ chủ sở hữu thấy (tab ✶ Phi Tinh); không dùng chữ tâm linh ở chỗ khách thấy; bỏ trục Tật Ách;
+ * mỗi mục có Thuận / Nghịch dài ngang nhau, gợi ý một câu đặt sau; tầng bán: goc (miễn phí) | nguyen_cuc (9 xu) | dai_van (19 xu).
+ * ---------------------------------------------------------------------------------------------------------------------------------- */
+var PT_GG_NGUOI = ['Huynh Đệ', 'Phu Thê', 'Tử Tức', 'Nô Bộc', 'Thiên Di', 'Phụ Mẫu'];
+var PT_GG_TANG = { goc: 'Gốc – miễn phí', nguyen_cuc: 'Bản đồ nguyên cục – 9 xu', dai_van: '12 đại vận – 19 xu' };
+function ggV_() { return typeof PT_GG !== 'undefined' ? PT_GG : {}; }
+function ggLv_(X) { return (ggV_().lv || {})[X] || ptLv_(X); }
+/** Nhãn ngắn của cung để ghép vào câu (nhãn dài lv vẫn dùng cho tiêu đề) */
+function ggLn_(X) { return (ggV_().lvNgan || {})[X] || ggLv_(X); }
+/** Ghép danh sách: 'a, b và c'; noi = ', ở ' để mỗi mục có chữ 'ở' riêng */
+function ggDs_(ds, noi) { noi = noi || ', '; return ds.length < 2 ? (ds[0] || '') : ds.slice(0, -1).join(noi) + (noi === ', ' ? ' và ' : ' và ở ') + ds[ds.length - 1]; }
+/** Chọn câu thứ n khi văn nguồn là mảng (đổi câu để các dòng liền nhau không lặp khuôn) */
+function ggChon_(x, n) { return Array.isArray(x) ? x[n % x.length] : x; }
+function ggHoa_(s) { s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function ggThay_(s, o) { return String(s || '').replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }); }
+function ggNoi_(ds) { return ds.filter(Boolean).map(ggHoa_).join(' ').replace(/\s+/g, ' ').trim(); }
+/** Cân hai mặt: bên nào ngắn quá (dưới 60% bên kia) thì thêm câu nền của bên đó (nếu có) */
+function ggCan_(T, N, nenT, nenN) {
+  var lt = ggNoi_(T).length, ln = ggNoi_(N).length;
+  if (nenT && lt < ln * 0.6) T.push(nenT); else if (nenN && ln < lt * 0.6) N.push(nenN);
+}
+function ggMuc_(tang, T, N, goiY, canCu, them) {
+  var m = { tang: tang, thuan: ggNoi_(T), nghich: ggNoi_(N), goiY: ggHoa_(goiY || ''), canCu: canCu || [] };
+  Object.keys(them || {}).forEach(function (k) { m[k] = them[k]; });
+  return m;
+}
+function ggNga_(N, o) { return !!PT_NGA[N.ten[o]]; }
+
+/** Chuỗi Lộc chuyển Kỵ có truy Lộc / truy Kỵ (Lương Nhược Du – trục 3).
+ *  Lộc vào ô dau → can của ô đó phi Kỵ sang B. Tại B: truy Lộc (cung khác phi Lộc CÙNG SAO với sao Kỵ vừa tới B) hoặc
+ *  truy Kỵ (cung khác phi Kỵ vào B, không cần cùng sao) thì nối tiếp: B phi Kỵ sang ô sau. Dừng khi: lặp lại ô cũ ('lap'),
+ *  ô tự hóa Kỵ ly tâm ('tuHoaKy'), không truy được ('khongTruy'), sao không có trên lá số ('khongSao'), hoặc đủ 6 bước ('toiDa').
+ *  Trả về { o: [ô...], buoc: [{tu, den, sao, truy: {loai, o, sao} | null}], dung } */
+function ptLocChuyenKy_(N, dau) {
+  var phi = N.phi, o = [], buoc = [], dung = null;
+  if (dau == null) return { o: o, buoc: buoc, dung: 'khongSao' };
+  o.push(dau);
+  var cur = dau;
+  for (var n = 0; n < 6; n++) {
+    var k = phi[cur][3];
+    if (k.toi == null) { dung = 'khongSao'; break; }
+    if (k.toi === cur) { dung = 'tuHoaKy'; break; }
+    var B = k.toi, b = { tu: cur, den: B, sao: k.sao, truy: null };
+    buoc.push(b);
+    if (o.indexOf(B) >= 0) { o.push(B); dung = 'lap'; break; }
+    o.push(B);
+    if (phi[B][3].toi === B) { dung = 'tuHoaKy'; break; }
+    var t = null;
+    for (var c = 0; c < 12 && !t; c++) if (c !== cur && c !== B && phi[c][0].toi === B && phi[c][0].sao === k.sao) t = { loai: 'truyLoc', o: c, sao: phi[c][0].sao };
+    for (var c2 = 0; c2 < 12 && !t; c2++) if (c2 !== cur && c2 !== B && phi[c2][3].toi === B) t = { loai: 'truyKy', o: c2, sao: phi[c2][3].sao };
+    if (!t) { dung = 'khongTruy'; break; }
+    b.truy = t; cur = B;
+  }
+  return { o: o, buoc: buoc, dung: dung || 'toiDa' };
+}
+
+/** Bảng 6 người (trục 6): với mỗi tha cung X – Kỵ đi (ngã cung → X), Kỵ đến (X → ngã cung), Lộc đi/đến, Lộc/Kỵ năm sinh tại X,
+ *  Tuần hoàn Kỵ (X ⇄ ngã cung đều phi Kỵ cho nhau), Thị phi Kỵ (một bên cho Lộc, bên kia trả Kỵ). "Ta" = Mệnh và các ngã cung. */
+function ptLucThanNhanQua_(N) {
+  var phi = N.phi, ten = N.ten, nga = [];
+  for (var i = 0; i < 12; i++) if (PT_NGA[ten[i]]) nga.push(i);
+  function tenDs(ds) { return ds.map(function (a) { return ten[a]; }); }
+  return PT_GG_NGUOI.map(function (X) {
+    var x = N.o[X];
+    var kyDi = nga.filter(function (a) { return phi[a][3].toi === x; }), locDi = nga.filter(function (a) { return phi[a][0].toi === x; });
+    var kyDen = nga.filter(function (a) { return phi[x][3].toi === a; }), locDen = nga.filter(function (a) { return phi[x][0].toi === a; });
+    return { cung: X, o: x,
+      kyDi: tenDs(kyDi), kyDen: tenDs(kyDen), locDi: tenDs(locDi), locDen: tenDs(locDen),
+      kyGoc: N.sn[3].toi === x, locGoc: N.sn[0].toi === x,
+      tuanHoan: tenDs(nga.filter(function (a) { return phi[x][3].toi === a && phi[a][3].toi === x; })),
+      thiPhiTaCho: tenDs(nga.filter(function (a) { return phi[a][0].toi === x && phi[x][3].toi === a; })),
+      thiPhiNguoiCho: tenDs(nga.filter(function (a) { return phi[x][0].toi === a && phi[a][3].toi === x; })) };
+  });
+}
+
+/** Nhãn 12 đại vận (trục 9, mục 4.1 bước 6). Tứ Hóa đại vận = phi hóa của cung vận (can cố định theo Ngũ Hổ Độn).
+ *  gặt: Lộc vận vào ngã cung hoặc trùng ô Lộc năm sinh.
+ *  bỏ công: Kỵ vận vào hoặc xung tam hợp Mệnh – Tài – Quan, hoặc xung chính cung vận (ví dụ 4.3).
+ *  bài cũ quay lại: Kỵ vận rơi đúng ô Kỵ năm sinh, ô Lai Nhân hoặc ô cuối chuỗi Kỵ chuyển Kỵ của Kỵ năm sinh (ưu tiên cao nhất).
+ *  Nhãn: bai_cu > vua_gat_vua_gieo > gat > bo_cong > can_bang. Độ tin của nhãn: thấp (suy luận). */
+function ptNhanDv_(N) {
+  var P = N.P, I = N.I, ten = N.ten, L0 = N.sn[0].toi, K0 = N.sn[3].toi, ra = [];
+  var ck = K0 != null ? N.chuyenKy(K0) : { o: [] }, cuoi = ck.o.length > 1 ? ck.o[ck.o.length - 1] : null;
+  for (var d = 0; d < 12; d++) {
+    if (P[d].daiHan == null) continue;
+    var L = N.phi[d][0].toi, K = N.phi[d][3].toi, ly = { gat: [], boCong: [], baiCu: [] };
+    if (L != null && PT_NGA[ten[L]]) ly.gat.push('Lộc vận nhập ngã cung ' + ten[L]);
+    if (L != null && L === L0) ly.gat.push('Lộc vận trùng ô Lộc năm sinh (' + ten[L] + ')');
+    if (K != null) {
+      if (N.tamHop.indexOf(K) >= 0) ly.boCong.push('Kỵ vận nhập ' + ten[K] + ' (tam hợp Mệnh – Tài – Quan)');
+      if (N.tamHop.indexOf(ptD_(K)) >= 0) ly.boCong.push('Kỵ vận xung ' + ten[ptD_(K)] + ' (tam hợp Mệnh – Tài – Quan)');
+      if (ptD_(K) === d && N.tamHop.indexOf(d) < 0) ly.boCong.push('Kỵ vận xung chính cung vận ' + ten[d]);
+      if (K === K0) ly.baiCu.push('Kỵ vận trùng ô Kỵ năm sinh (' + ten[K] + ')');
+      if (K === N.ln && K !== K0) ly.baiCu.push('Kỵ vận nhập ô Lai Nhân (' + ten[K] + ')');
+      if (cuoi != null && K === cuoi && K !== K0 && K !== N.ln) ly.baiCu.push('Kỵ vận nhập ô cuối chuỗi Kỵ chuyển Kỵ (' + ten[K] + ')');
+    }
+    var gat = ly.gat.length > 0, bo = ly.boCong.length > 0, cu = ly.baiCu.length > 0;
+    var nhan = cu ? 'bai_cu' : gat && bo ? 'vua_gat_vua_gieo' : gat ? 'gat' : bo ? 'bo_cong' : 'can_bang';
+    ra.push({ o: d, cung: ten[d], can: CAN[P[d].can], chi: CHI[d], tuoi: P[d].daiHan, den: P[d].daiHan + 9, nay: I.tuoi >= P[d].daiHan && I.tuoi <= P[d].daiHan + 9,
+      loc: L == null ? null : { o: L, cung: ten[L], sao: N.phi[d][0].sao }, ky: K == null ? null : { o: K, cung: ten[K], sao: N.phi[d][3].sao },
+      gat: gat, boCong: bo, baiCu: cu, ly: ly, nhan: nhan });
+  }
+  ra.sort(function (a, b) { return a.tuoi - b.tuoi; });
+  return ra;
+}
+
+/** Dựng khối "Gieo và gặt": { mo, goc, hatGiong, dongChay[], qua, nguoi[6], buong[], daiVan[12], canCu[] }.
+ *  Mỗi mục: { tang, thuan, nghich, goiY, canCu, ... dữ liệu thô }. */
+function ptGieoGat_(N) {
+  var V = ggV_(), ten = N.ten, P = N.P, L0 = N.sn[0].toi, K0 = N.sn[3].toi, ln = N.ln;
+  var lv = function (o) { return ggLn_(ten[o]); };
+  var G = { mo: { tang: 'goc', text: V.mo || '' } };
+  // 1. Gốc – Lai Nhân
+  if (ln >= 0) {
+    var g = (V.goc || {})[ten[ln]] || {};
+    G.goc = ggMuc_('goc', [g.thuan], [g.nghich], g.goiY, ['Lai Nhân cung: ' + ten[ln] + ' (' + CAN[P[ln].can] + ' ' + CHI[ln] + ') – cung có can trùng can năm sinh (bỏ Tý, Sửu), nơi phát ra Tứ Hóa năm sinh. Khâm Thiên môn gọi là nơi khởi lên động lực và bài học của đời này (độ tin cao cho cách tìm cung, trung bình cho ý nghĩa).'],
+      { cung: ten[ln], o: ln, hatGiong: L0 != null ? (((V.hat || {})[ten[L0]] || {}).tom || '') : '' });
+  }
+  // 2. Hạt giống – Lộc năm sinh
+  if (L0 != null) {
+    var h = (V.hat || {})[ten[L0]] || {}, T = [h.thuan], Nn = [h.nghich];
+    if (L0 === ln) { T.push((V.hatTaiGoc || {}).thuan); Nn.push((V.hatTaiGoc || {}).nghich); }
+    G.hatGiong = ggMuc_('nguyen_cuc', T, Nn, h.goiY, ['Hóa Lộc năm sinh (' + N.sn[0].sao + ') nhập ' + ten[L0] + ' (' + (ggNga_(N, L0) ? 'ngã cung' : 'tha cung') + ')' + (L0 === ln ? ' – trùng ô Lai Nhân' : '') + '. Lộc là "nhân tốt": chỗ đời dễ cho duyên, niềm vui và cơ hội.'],
+      { cung: ten[L0], o: L0, nga: ggNga_(N, L0), tom: h.tom || '' });
+  }
+  // 3. Dòng chảy – Lộc chuyển Kỵ
+  var C = ptLocChuyenKy_(N, L0), CH = V.chay || {}, DU = CH.dung || {};
+  G.chuoiLoc = { o: C.o, cung: C.o.map(function (x) { return ten[x]; }), dung: C.dung };
+  var daGap = {};
+  G.dongChay = C.buoc.map(function (b, n) {
+    var kieu = (ggNga_(N, b.tu) ? 'nga' : 'tha') + (ggNga_(N, b.den) ? 'Nga' : 'Tha'), k = CH[kieu] || {}, o = { A: lv(b.tu), B: lv(b.den) };
+    if (daGap[kieu] && k.lai) k = k.lai;                                    // cùng kiểu mắt xích lần thứ hai trở đi: câu khác cho đỡ lặp
+    daGap[kieu] = 1;
+    var T2 = [ggThay_(k.thuan, o)], N2 = [ggThay_(k.nghich, o)], cuoi = n === C.buoc.length - 1;
+    if (cuoi && DU[C.dung]) { T2.push(DU[C.dung].thuan); N2.push(DU[C.dung].nghich); }
+    var cc = [(n === 0 ? 'Lộc chuyển Kỵ: ' : 'Mắt xích ' + (n + 1) + ': ') + ten[b.tu] + ' (can ' + CAN[P[b.tu].can] + ') phi Kỵ (' + b.sao + ') nhập ' + ten[b.den] + ' – ' + (ggNga_(N, b.tu) ? 'ngã' : 'tha') + ' cung sang ' + (ggNga_(N, b.den) ? 'ngã' : 'tha') + ' cung.'];
+    if (b.truy) cc.push((b.truy.loai === 'truyLoc' ? 'Truy Lộc: ' + ten[b.truy.o] + ' phi Lộc cùng sao ' + b.truy.sao : 'Truy Kỵ: ' + ten[b.truy.o] + ' phi Kỵ (' + b.truy.sao + ')') + ' vào ' + ten[b.den] + ' nên dòng chảy nối tiếp.');
+    if (cuoi) cc.push('Dừng: ' + ({ lap: 'quay lại ô đã đi qua', tuHoaKy: 'ô cuối tự hóa Kỵ ly tâm', khongTruy: 'không truy Lộc, truy Kỵ được', toiDa: 'đủ 6 bước', khongSao: 'sao Kỵ không có trên lá số' }[C.dung]) + '. Quy tắc: Lương Nhược Du (truy Lộc cần cùng sao, truy Kỵ không cần).');
+    return ggMuc_('nguyen_cuc', T2, N2, n === 0 ? ggThay_(CH.goiY, o) : '', cc, { tu: ten[b.tu], den: ten[b.den], kieu: kieu, truy: b.truy ? { loai: b.truy.loai, cung: ten[b.truy.o], sao: b.truy.sao } : null });
+  });
+  if (!G.dongChay.length && L0 != null) {
+    var kd = C.dung === 'tuHoaKy' ? CH.khongDi : DU[C.dung], o2 = { A: lv(L0) };
+    G.dongChay.push(ggMuc_('nguyen_cuc', [ggThay_((kd || {}).thuan, o2)], [ggThay_((kd || {}).nghich, o2)], '', [ten[L0] + ' nhận Lộc năm sinh nhưng ' + (C.dung === 'tuHoaKy' ? 'tự hóa Kỵ ly tâm ngay tại chỗ' : 'không phi Kỵ đi được') + ' – dòng chảy không đi tiếp.'], { tu: ten[L0], den: null, kieu: 'tai_cho', truy: null }));
+  }
+  // 4. Quả – Kỵ năm sinh và chuỗi Kỵ chuyển Kỵ
+  if (K0 != null) {
+    var q = (V.qua || {})[ten[K0]] || {}, ck = N.chuyenKy(K0), QD = V.quaDuoi || {}, T3 = [q.thuan], N3 = [q.nghich], cuoiO = ck.o[ck.o.length - 1];
+    var lapLai = ck.o.length > 1 && ck.o.indexOf(cuoiO) < ck.o.length - 1;
+    if (ck.kyXuat) { var x1 = QD.tuHoaKy || {}; T3.push(ggThay_(x1.thuan, { B: lv(cuoiO) })); N3.push(ggThay_(x1.nghich, { B: lv(cuoiO) })); }
+    else if (lapLai) { var x2 = QD.lap || {}, oL = { A: lv(K0), B: lv(ck.o[1]) }; T3.push(ggThay_(x2.thuan, oL)); N3.push(ggThay_(x2.nghich, oL)); }
+    else if (ck.o.length > 1) { var x3 = QD.het || {}, oH = { A: lv(K0), B: lv(cuoiO) }; T3.push(ggThay_(x3.thuan, oH)); N3.push(ggThay_(x3.nghich, oH)); }
+    G.qua = ggMuc_('nguyen_cuc', T3, N3, q.goiY, ['Hóa Kỵ năm sinh (' + N.sn[3].sao + ') nhập ' + ten[K0] + ', xung ' + ten[ptD_(K0)] + '. Kỵ là chỗ chấp giữ, phải bỏ công – không đồng nghĩa với xấu.',
+      'Chuỗi Kỵ chuyển Kỵ: ' + ck.o.map(function (x) { return ten[x]; }).join(' → ') + (ck.kyXuat ? ' (dừng ở tự hóa Kỵ – Kỵ xuất)' : lapLai ? ' (lặp lại, dừng)' : '') + '.'],
+      { cung: ten[K0], o: K0, chuoi: ck.o.map(function (x) { return ten[x]; }), kyXuat: ck.kyXuat });
+  }
+  // 5. Người trong đời – bảng 6 người
+  var NG = V.nguoi || {}, NC = V.nguoiChung || {};
+  var demKL = 0, demKK = 0;
+  G.nguoi = ptLucThanNhanQua_(N).map(function (r) {
+    var v = NG[r.cung] || {}, oa = { ai: v.ai || ggLv_(r.cung) }, T4 = [], N4 = [], cc = [];
+    if (r.locGoc || r.locDi.length) T4.push(v.locDi);
+    if (r.locDen.length) T4.push(v.locDen);
+    if (r.tuanHoan.length) N4.push(ggThay_(NC.tuanHoan, oa));               // mẫu đặc biệt đứng trước, rồi Kỵ đi / Kỵ đến
+    else if (r.thiPhiTaCho.length) N4.push(ggThay_(NC.thiPhiTaCho, oa));
+    else if (r.thiPhiNguoiCho.length) N4.push(ggThay_(NC.thiPhiNguoiCho, oa));
+    if (r.kyGoc || r.kyDi.length) N4.push(v.kyDi);
+    if (r.kyDen.length) N4.push(v.kyDen);
+    var coLoc = T4.length > 0, coKy = N4.length > 0;
+    if (!coLoc) T4.push(ggThay_(ggChon_(NC.khongLoc, demKL++), oa));
+    if (!coKy) N4.push(ggThay_(ggChon_(NC.khongKy, demKK++), oa));
+    N4 = N4.slice(0, 2);                                                     // tối đa hai ý mỗi bên để hai mặt cân nhau
+    ggCan_(T4, N4, v.nenT, v.nenN);
+    if (r.locGoc) cc.push('Hóa Lộc năm sinh nhập ' + r.cung + '.');
+    if (r.kyGoc) cc.push('Hóa Kỵ năm sinh nhập ' + r.cung + '.');
+    if (r.locDi.length) cc.push('Lộc đi (ta → người): ' + r.locDi.join(', ') + ' phi Lộc nhập ' + r.cung + '.');
+    if (r.locDen.length) cc.push('Lộc đến (người → ta): ' + r.cung + ' phi Lộc nhập ' + r.locDen.join(', ') + '.');
+    if (r.kyDi.length) cc.push('Kỵ đi (ta → người): ' + r.kyDi.join(', ') + ' phi Kỵ nhập ' + r.cung + '.');
+    if (r.kyDen.length) cc.push('Kỵ đến (người → ta): ' + r.cung + ' phi Kỵ nhập ' + r.kyDen.join(', ') + '.');
+    if (r.tuanHoan.length) cc.push('Tuần hoàn Kỵ: ' + r.cung + ' và ' + r.tuanHoan.join(', ') + ' phi Kỵ cho nhau.');
+    if (r.thiPhiTaCho.length) cc.push('Thị phi Kỵ: ' + r.thiPhiTaCho.join(', ') + ' phi Lộc nhập ' + r.cung + ', ' + r.cung + ' phi Kỵ trả lại.');
+    if (r.thiPhiNguoiCho.length) cc.push('Thị phi Kỵ: ' + r.cung + ' phi Lộc nhập ' + r.thiPhiNguoiCho.join(', ') + ', bên ấy phi Kỵ trả lại ' + r.cung + '.');
+    if (!cc.length) cc.push('Không có dòng Lộc, Kỵ nào nối ' + r.cung + ' với Mệnh và các ngã cung.');
+    cc.push('Cách đọc ngã – tha cung theo S18–S20 (độ tin trung bình); không đọc thành chuyện ai mắc nợ ai.');
+    r.ai = oa.ai;
+    return ggMuc_('nguyen_cuc', T4, N4, coKy ? v.goiY : '', cc, { cung: r.cung, ai: oa.ai, coLoc: coLoc, coKy: coKy, du: r });
+  });
+  // 6. Chỗ nên buông – tự hóa
+  var BU = V.buong || {};
+  var UU = function (t) { return (t.loai === 'lyTam' ? 0 : 4) + [1, 2, 3, 0][t.h]; };      // Kỵ, Lộc trước; ly tâm trước hướng tâm
+  // Cùng kiểu tự hóa (cùng loại, cùng Hóa) gộp làm một mục để khỏi lặp một khuôn câu nhiều lần
+  var nhom = [], theoKhoa = {};
+  N.tuHoa.slice().sort(function (a, b) { return UU(a) - UU(b); }).forEach(function (t) {
+    var kh = t.loai + '|' + t.h;
+    if (!theoKhoa[kh]) { theoKhoa[kh] = []; nhom.push(theoKhoa[kh]); }
+    theoKhoa[kh].push(t);
+  });
+  G.buong = nhom.map(function (ds) {
+    var t = ds[0], v = ((BU[t.loai] || {})[PT_H[t.h]]) || {};
+    var lvDs = ds.map(function (x) { return ggLn_(ten[x.o]); }), doiDs = ds.map(function (x) { return ggLn_(ten[ptD_(x.o)]); });
+    var o = { lv: ggDs_(lvDs, ', ở '), doi: ds.length < 2 ? doiDs[0] : doiDs.slice().sort().join() === lvDs.slice().sort().join() ? 'nhau' : 'phía đối diện của từng chỗ (lần lượt là ' + ggDs_(doiDs) + ')' };
+    var cc = ds.map(function (x) { return ten[x.o] + ' tự hóa ' + PT_H[x.h] + (x.loai === 'lyTam' ? ' ly tâm' : ' hướng tâm (hóa vào cung đối ' + ten[ptD_(x.o)] + ')') + ' (' + x.sao + ').'; });
+    cc.push('Tự hóa đọc theo khung buông – giữ: thứ đến rồi đi, khó giữ (S6, S7; lời "buông" độ tin trung bình).');
+    return ggMuc_('nguyen_cuc', [ggThay_(v.thuan, o)], [ggThay_(v.nghich, o)], v.goiY, cc,
+      { cung: ten[t.o], dsCung: ds.map(function (x) { return ten[x.o]; }), tieuDe: ggDs_(lvDs), h: PT_H[t.h], loai: t.loai });
+  });
+  // 7. 12 đại vận
+  var DV = V.dv || {};
+  var soBaiCu = 0, nhip = {};
+  G.daiVan = ptNhanDv_(N).map(function (d) {
+    var nh = (DV.nhan || {})[d.nhan] || {}, T5 = [nh.thuanMo + ((DV.loc || {})[d.loc ? d.loc.cung : ''] || '')], N5 = [nh.nghichMo + ((DV.ky || {})[d.ky ? d.ky.cung : ''] || '')];
+    var khoaNhip = (d.loc ? d.loc.o : '-') + '|' + (d.ky ? d.ky.o : '-'), cu = nhip[khoaNhip], goiYDv = nh.goiY;
+    if (cu && DV.lapNhip) { T5.unshift(ggThay_(DV.lapNhip.thuan, cu)); N5.unshift(DV.lapNhip.nghich); }   // cùng can với một chặng trước: nói rõ là lặp nhịp
+    else nhip[khoaNhip] = { a: d.tuoi, b: d.den };
+    if (d.baiCu) {
+      var bc = soBaiCu++ && DV.baiCuLai ? DV.baiCuLai : (DV.baiCu || {});          // lần đầu không nhắc "lần trước"
+      T5.push(bc.thuan); N5.push(bc.nghich);
+      if (soBaiCu > 1 && nh.goiYLai) goiYDv = nh.goiYLai;
+    }
+    var cc = ['Đại vận ' + d.tuoi + '–' + d.den + ' tuổi, cung vận ' + d.cung + ' (' + d.can + ' ' + d.chi + '): Lộc vận (' + (d.loc ? d.loc.sao : '–') + ') nhập ' + (d.loc ? d.loc.cung : '–') + ', Kỵ vận (' + (d.ky ? d.ky.sao : '–') + ') nhập ' + (d.ky ? d.ky.cung : '–') + '.'];
+    d.ly.gat.concat(d.ly.boCong, d.ly.baiCu).forEach(function (x) { cc.push(x + '.'); });
+    cc.push('Nhãn "' + (nh.ten || d.nhan) + '" là suy luận theo kỹ thuật đại vận Phi Tinh (độ tin thấp cho nhãn).');
+    return ggMuc_('dai_van', T5, N5, goiYDv, cc, { cung: d.cung, o: d.o, tuoi: d.tuoi, den: d.den, nay: d.nay, nhan: d.nhan, tenNhan: nh.ten || d.nhan, loc: d.loc ? d.loc.cung : null, ky: d.ky ? d.ky.cung : null });
+  });
+  G.canCu = ['Khung "Lộc là nhân tốt, Kỵ chuyển tới là quả" của Phi Tinh hiện đại (Lương Nhược Du; Khâm Thiên môn, Đài Loan): độ tin trung bình cho câu chữ, cao cho kỹ thuật Lộc chuyển Kỵ.',
+    'Sách cổ (Toàn thư, Toàn tập) không luận Tứ Hóa theo khung này; "gieo – gặt" ở đây là ẩn dụ cho dòng chảy sự việc, không bàn chuyện tâm linh.',
+    'Nhãn gieo/gặt của đại vận và bảng 6 người là cách đọc của người viết dựa trên kỹ thuật Phi Tinh: độ tin thấp đến trung bình.',
+    'Cung Tật Ách không đọc theo khung này (chỉ hiện như nhịp sống, sức bền khi Lộc hoặc Kỵ rơi vào đó).'];
+  return G;
+}
+
+/** Khối "Gieo và gặt" → một phần của bài luận (cùng khuôn mục {t, chu, muc, de, cc} mà tab ✶ Phi Tinh đang hiển thị) */
+function ptGgPhan_(G) {
+  function muc(m, t, chu, mucDo) {
+    var de = ['Thuận: ' + m.thuan, 'Nghịch: ' + m.nghich]; if (m.goiY) de.push('Gợi ý: ' + m.goiY);
+    return { t: t || m.canCu[0] || '', chu: chu || '', muc: mucDo || 'trung', de: de, cc: m.canCu.slice(t ? 0 : 1).concat(['Tầng bán (dự kiến, chưa bán): ' + PT_GG_TANG[m.tang] + '.']), tang: m.tang };
+  }
+  var phan = [{ ten: 'Lời mở', muc: [{ t: 'Gieo và gặt – đọc Phi Tinh theo khung Lộc là nhân, Kỵ là quả', chu: '', muc: 'trung', de: [G.mo.text], cc: G.canCu.slice(), tang: 'goc' }] }];
+  if (G.goc) phan.push({ ten: '1. Gốc – nơi đời bạn khởi động', muc: [muc(G.goc, '', ggLv_(G.goc.cung), 'cat')] });
+  if (G.goc && G.goc.hatGiong) phan[phan.length - 1].muc[0].de.push(G.goc.hatGiong);
+  if (G.hatGiong) phan.push({ ten: '2. Hạt giống – chỗ bạn sẵn có duyên', muc: [muc(G.hatGiong, '', ggLv_(G.hatGiong.cung), 'cat')] });
+  if (G.dongChay.length) phan.push({ ten: '3. Dòng chảy – gieo ở đâu, gặt ở đâu', muc: G.dongChay.map(function (m) { return muc(m, '', m.den ? ggLv_(m.tu) + ' → ' + ggLv_(m.den) : ggLv_(m.tu), 'trung'); }) });
+  if (G.qua) phan.push({ ten: '4. Chỗ cần bỏ công', muc: [muc(G.qua, '', ggLv_(G.qua.cung), 'hung')] });
+  phan.push({ ten: '5. Người trong đời', muc: G.nguoi.map(function (m) { return muc(m, '', m.ai, m.coLoc && !m.coKy ? 'cat' : m.coKy && !m.coLoc ? 'hung' : 'trung'); }) });
+  if (G.buong.length) phan.push({ ten: '6. Chỗ nên buông', muc: G.buong.map(function (m) { return muc(m, '', m.tieuDe || ggLv_(m.cung), m.h === 'Kỵ' ? 'hung' : 'trung'); }) });
+  var MD = { gat: 'cat', bo_cong: 'hung', bai_cu: 'hung', vua_gat_vua_gieo: 'binh', can_bang: 'trung' };
+  if (G.daiVan.length) phan.push({ ten: '7. Mười hai chặng mười năm', muc: G.daiVan.map(function (m) { return muc(m, '', m.tuoi + '–' + m.den + ' tuổi · ' + m.tenNhan + (m.nay ? ' · đang đi' : ''), MD[m.nhan]); }) });
+  return { id: 'gg', ten: '🌱 Gieo và gặt', phu: 'thử nội bộ', chu: '', phan: phan, tang: 'goc' };
 }

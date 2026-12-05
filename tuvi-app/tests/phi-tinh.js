@@ -43,7 +43,7 @@ for (let i = 0; i < 250; i++) {
   kt(R.luuNien.every(l => !l.mau.some(m => m.k === 'phanCung')), id + 'phản cung chỉ ở đại vận');
   kt(R.luuNien.every(l => l.ky.every(x => x.indexOf('của vận') < 0)), id + 'lưu niên ghi "của năm"');
   // Bài luận theo mục lục Bắc phái (1/11)
-  const BA = R.bai, TT = ['tq', 'c-Mệnh', 'c-Thân', 'c-Phu Thê', 'c-Tử Tức', 'c-Tài Bạch', 'c-Phúc Đức', 'c-Điền Trạch', 'c-Tật Ách', 'c-Thiên Di', 'c-Quan Lộc', 'c-Phụ Mẫu', 'c-Huynh Đệ', 'c-Nô Bộc'];
+  const BA = R.bai, TT = ['tq', 'gg', 'c-Mệnh', 'c-Thân', 'c-Phu Thê', 'c-Tử Tức', 'c-Tài Bạch', 'c-Phúc Đức', 'c-Điền Trạch', 'c-Tật Ách', 'c-Thiên Di', 'c-Quan Lộc', 'c-Phụ Mẫu', 'c-Huynh Đệ', 'c-Nô Bộc'];
   kt(BA && BA.phan.map(p => p.id).join() === TT.join(), id + 'thứ tự mục lục: ' + (BA && BA.phan.map(p => p.id).join()));
   kt(BA.daiVan.length === 12 && BA.daiVan.filter(d => d.nay).length <= 1, id + 'bài: 12 đại vận');
   kt(BA.nam && BA.nam.nam === 2026, id + 'bài: vận năm 2026');
