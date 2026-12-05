@@ -203,3 +203,17 @@ function hlKiemTraGhi(token) {
   if (!ht) kq.push({ tab: 'HT-' + Utilities.formatDate(new Date(), TZ_VN, 'yyyy'), cot: {}, khoa: [], loi: ['không có tab HT-<năm> → không tự chuyển được'] });
   return sach_({ ok: true, ai: ai, kq: kq, dat: kq.every(function(r) { return !r.loi.length; }) });
 }
+
+/* 06/12 (chủ dự án): BIÊN BẢN GIAO NHẬN THEO NGÀY – các lần quét trong khoảng ngày (tu..den 'yyyy-MM-dd'), kèm kênh / custom của cây nếu còn mở. */
+function hlNhatKy(token, tu, den) {
+  var q = hlQuyen_(token); if (q.loi) return q.loi;
+  tu = String(tu || homNayVN_()).slice(0, 10); den = String(den || tu).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tu) || !/^\d{4}-\d{2}-\d{2}$/.test(den) || den < tu) return sach_({ ok: false, msg: 'Ngày không hợp lệ.' });
+  var info = {}; try { hlTinh_().ds.forEach(function(x) { info[x.id] = x; }); } catch (e) {}
+  var ds = doc_(HL_SHEET).map(function(r) {
+    var luc = hlNgay_(r.Luc), id = String(r.Id || ''), x = info[id] || {};
+    return { luc: luc, id: id, tab: String(r.Tab || ''), kenh: DH_NHAN_TAB[r.Tab] || String(r.Tab || ''), ma: String(r.MaDon || ''), ten: String(r.Ten || ''), sku: String(r.Sku || ''), cay: String(r.Cay || ''),
+      hd: String(r.HanhDong || ''), bp: String(r.BoPhan || ''), ve: String(r.VeCD || ''), ai: String(r.HoTen || r.Nguoi || ''), gc: String(r.GhiChu || ''), vd: String(r.VanDon || ''), custom: x.custom || '' };
+  }).filter(function(r) { var d = r.luc.slice(0, 10); return d >= tu && d <= den; }).sort(function(a, b) { return a.luc < b.luc ? -1 : 1; });
+  return sach_({ ok: true, ds: ds, tu: tu, den: den });
+}

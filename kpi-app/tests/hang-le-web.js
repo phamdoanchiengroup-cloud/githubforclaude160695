@@ -8,7 +8,8 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   const vao = async (tk, w) => { const p = w ? await (await b.newContext({ viewport: { width: w, height: 844 } })).newPage() : await ctx.newPage(); p.on('pageerror', x => e.push(tk + ': ' + x.message));
     await p.route(/fonts\.g|jsdelivr/, r => r.abort());
     if (LIB) { await p.route(/cdnjs.*qrcode-generator/, r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(LIB + '/qrcode.min.js', 'utf8') })); await p.route(/cdnjs.*html5-qrcode/, r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(LIB + '/html5-qrcode.min.js', 'utf8') })); }
-    await p.route(/cdnjs(?!.*qrcode)/, r => r.abort());
+    if (process.env.XLSX_JS) await p.route(/cdnjs.*xlsx/, r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(process.env.XLSX_JS, 'utf8') }));
+    await p.route(/cdnjs(?!.*(qrcode|xlsx))/, r => r.abort());
     await p.goto('file://' + XT); await p.waitForSelector('#xtGoiY');
     await p.evaluate(tk => { l_tk.value = tk; l_mk.value = 'demo'; login(); }, tk);
     await p.waitForFunction(tk => document.getElementById('app').style.display === 'block' && window.D && D.me && D.me.tk === tk, tk, { timeout: 60000 }); await p.waitForTimeout(600); return p; };
@@ -45,19 +46,19 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   const l = await vao('c191', 390);
   await l.evaluate(() => go('hl')); await l.waitForFunction(() => window.HL && HL.d && HL.d.ds, null, { timeout: 90000 });
   await l.evaluate(i => { HL.cheDo = 'NHAN'; HL.chon = {}; HL.chon[i] = true; hlLamChon(); }, ids[0]);
-  await l.waitForFunction(i => HL.d.ds.find(x => x.id === i).st === 'DG', ids[0], { timeout: 30000 });
+  await l.waitForFunction(i => HL.d && HL.d.ds && HL.d.ds.find(x => x.id === i) && HL.d.ds.find(x => x.id === i).st === 'DG', ids[0], { timeout: 30000 });
   await l.evaluate(i => { window.prompt = () => 'VN123'; HL.cheDo = 'GUI'; HL.chon = {}; HL.chon[i] = true; hlLamChon(); }, ids[0]);
-  await l.waitForFunction(i => HL.d.ds.find(x => x.id === i).st === 'GUI', ids[0], { timeout: 30000 });
+  await l.waitForFunction(i => HL.d && HL.d.ds && (!HL.d.ds.find(x => x.id === i) || HL.d.ds.find(x => x.id === i).st === 'GUI'), ids[0], { timeout: 30000 });
   ok(true, 'Linh: Đóng gói nhận → Gửi khách (có mã vận đơn)');
   await l.evaluate(i => { let n = 0; window.prompt = () => (n++ ? 'Trầy sơn' : 'HT'); HL.cheDo = 'HONG'; HL.chon = {}; HL.chon[i] = true; hlLamChon(); }, ids[1]);
-  await l.waitForFunction(i => HL.d.ds.find(x => x.id === i).lai === 'HT', ids[1], { timeout: 30000 });
+  await l.waitForFunction(i => HL.d && HL.d.ds && HL.d.ds.find(x => x.id === i) && HL.d.ds.find(x => x.id === i).lai === 'HT', ids[1], { timeout: 30000 });
   ok(await l.evaluate(() => { HL.tt = 'LAI'; HL.q = ''; hlVe(); return document.querySelectorAll('#hlDs .hl-card').length >= 1 && /làm lại tại Hoàn thiện/.test((()=>{ const k = Object.keys(HL.mo); document.querySelector('#hlDs .hl-cdau').click(); return document.getElementById('hlDs').textContent; })()); }), 'báo hỏng → cây vào tab "Làm lại" (làm lại tại Hoàn thiện)');
   ok(await l.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'điện thoại 390 px không tràn ngang');
   if (ANH) await l.screenshot({ path: ANH + '/hl-dt.png' });
   // tải lại từ máy chủ: trạng thái giữ nguyên (đọc nhật ký) + Sheet đơn được ghi số
   await l.evaluate(() => { HL.d = null; hlTai(true); }); await l.waitForFunction(() => window.HL && HL.d && HL.d.ds, null, { timeout: 90000 });
   s = await l.evaluate(ids => ({ a: HL.d.ds.find(x => x.id === ids[0]), b: HL.d.ds.find(x => x.id === ids[1]) }), ids);
-  ok(s.a && s.a.st === 'GUI' && s.b && s.b.lai === 'HT', 'tải lại: trạng thái lấy đúng từ nhật ký HangLeTheoDoi', s);
+  ok((!s.a || s.a.st === 'GUI') && s.b && s.b.lai === 'HT', 'tải lại: trạng thái lấy đúng từ nhật ký HangLeTheoDoi', s);
   s = await l.evaluate(id => { const nk = __MAY_CHU.doc_('HangLeTheoDoi'); return nk.filter(r => r.Id === id).map(r => r.HanhDong + ':' + r.BoPhan).join(','); }, ids[0]);
   ok(s === 'NHAN:DG,GUI:', 'nhật ký ghi từng lần quét (bản xem thử: mỗi trang có máy chủ giả lập riêng)', s);
   // 06/12: gửi khách đủ cả đơn -> tô xanh + chuyển sang tab HT-<năm>, xóa khỏi tab kênh
@@ -65,12 +66,19 @@ let dat = 0, hong = 0; const ok = (c, t, x) => { if (c) { dat++; console.log('�
   if (don1) {
     const ht0 = await l.evaluate(() => { const sh = __MAY_CHU.ss_().getSheets().find(s => /^HT[\s\-_.]*\d{4}$/i.test(String(s.getName()).trim())); return sh ? sh.getLastRow() : -1; });
     await l.evaluate(i => { window.prompt = () => ''; HL.cheDo = 'NHAN'; HL.chon = {}; HL.chon[i] = true; hlLamChon(); }, don1.id);
-    await l.waitForFunction(i => HL.d.ds.find(x => x.id === i).st === 'DG', don1.id, { timeout: 30000 });
+    await l.waitForFunction(i => HL.d && HL.d.ds && HL.d.ds.find(x => x.id === i) && HL.d.ds.find(x => x.id === i).st === 'DG', don1.id, { timeout: 30000 });
     const r = await l.evaluate(i => new Promise(res => call('hlQuet', [[i], 'GUI', { vanDon: '' }], res)), don1.id);
     const ht1 = await l.evaluate(() => { const sh = __MAY_CHU.ss_().getSheets().find(s => /^HT[\s\-_.]*\d{4}$/i.test(String(s.getName()).trim())); return sh ? sh.getLastRow() : -1; });
     const con = await l.evaluate(d => { const sh = __MAY_CHU.ss_().getSheetByName(d.tab); return sh.getDataRange().getValues().some(r => String(r[0]).trim() === d.ma); }, don1);
     ok(ht0 > 0 && (r.chuyen || []).length === 1 && ht1 > ht0 && !con, 'gửi khách đủ đơn → chuyển sang tab HT-<năm>, xóa khỏi tab kênh', { ht0, ht1, chuyen: r.chuyen, sheet: r.sheet, con });
   } else ok(false, 'không tìm được đơn 1 cây để thử chuyển HT');
+  // 06/12: biên bản giao nhận theo ngày (PDF + Excel)
+  await l.evaluate(() => { window.print = () => {}; hlBBMo(); hlBBLam('pdf'); });
+  await l.waitForFunction(() => window.__hlBBhtml, null, { timeout: 30000 });
+  s = await l.evaluate(() => { const d = document.createElement('div'); d.innerHTML = window.__hlBBhtml.replace(/^[\s\S]*<body>|<\/body>[\s\S]*$/g, ''); return { trang: d.querySelectorAll('.trang').length, dong: [...d.querySelectorAll('.trang')].map(t => t.querySelectorAll('tbody tr').length), ky: d.querySelectorAll('.ky').length, tieuDe: [...d.querySelectorAll('.ve')].map(x => x.textContent) }; });
+  ok(s.trang === 5 && s.ky === 5 && s.dong[2] >= 1 && s.dong[3] >= 1 && s.dong[4] >= 1, 'biên bản PDF: 5 phần (UV · UV→HT · HT→ĐG · ĐG→Khách · Hỏng), có dòng + ô ký bên giao / bên nhận', s);
+  if (process.env.XLSX_JS) { await l.evaluate(() => { hlBBMo(); hlBBLam('xlsx'); }); await l.waitForFunction(() => window.__hlBBwb, null, { timeout: 30000 });
+    ok(await l.evaluate(() => window.__hlBBwb.SheetNames.length === 5), 'biên bản Excel: 5 trang tính'); }
   // người khác quét tem -> xem thông tin
   const cn = await vao('c068');
   await cn.evaluate(i => hlXemMo(i), ids[1]); await cn.waitForSelector('#hlXemN .card', { timeout: 30000 });

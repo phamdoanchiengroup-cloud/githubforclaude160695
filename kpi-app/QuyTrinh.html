@@ -4472,7 +4472,7 @@ function hlVe(){
   if(typeof tabHienTai!=='undefined'&&tabHienTai!=='hl') return;
   var M=$('main'); if(!M) return;
   var dau='<div class="dh-dau" style="flex-wrap:wrap"><div style="flex:1 1 240px"><div class="ptitle">Hàng lẻ + POD</div><div class="dh-mota">'+(HL.d&&HL.d.luc?'Sheet đơn đọc lúc '+esc(HL.d.luc)+' · ':'')+'In UV → Hoàn thiện → Đóng gói → Gửi khách</div></div>'+
-    '<div class="hl-nut"><button class="btn pri" type="button" onclick="hlQuetMo()">📷 Quét</button> <button class="btn" type="button" onclick="hlInTem()">🖨 In tem</button> <button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳</button>'+(HL.d&&HL.d.chu?' <button class="btn" type="button" onclick="hlKiemTra()" title="Kiểm tra quyền ghi Sheet đơn (không sửa gì)">🔎 Kiểm tra quyền ghi Sheet</button>':'')+'</div></div>';
+    '<div class="hl-nut"><button class="btn pri" type="button" onclick="hlQuetMo()">📷 Quét</button> <button class="btn" type="button" onclick="hlInTem()">🖨 In tem</button> <button class="btn" type="button" onclick="hlBBMo()">📋 Giao nhận theo ngày</button> <button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳</button>'+(HL.d&&HL.d.chu?' <button class="btn" type="button" onclick="hlKiemTra()" title="Kiểm tra quyền ghi Sheet đơn (không sửa gì)">🔎 Kiểm tra quyền ghi Sheet</button>':'')+'</div></div>';
   if(!HL.d){ M.innerHTML=dau+'<div class="pdesc">Đang tải…</div>'; hlTai(); return; }
   if(HL.d.loi){ M.innerHTML=dau+'<div class="alert a-wn">'+esc(HL.d.loi)+'</div>'; return; }
   var ds=hlDs(), dem=function(f){ return ds.filter(f).length; }, hn=HL.d.hn;
@@ -4596,5 +4596,47 @@ function hlKiemTra(){ toast('Đang kiểm tra Sheet đơn…',true); call('hlKie
       (t.trong?'<div style="font-size:13px">Tab chưa có đơn – bỏ qua</div>':'')+'<div style="font-size:13px">Vùng khóa: '+(t.khoa.length?t.khoa.map(function(k){ return esc(k.loai)+(k.sua?' (web sửa được)':' <b style="color:#e05b4f">(web KHÔNG sửa được)</b>'); }).join(' · '):'không có')+'</div>'+
       (t.loi.length?'<div style="color:#e05b4f;font-size:13px">'+t.loi.map(esc).join('<br>')+'</div>':'')+'</div>'; }).join('');
   hlKqNoi({kq:[]}); var n=document.getElementById('hlKqN'); if(n) n.innerHTML=h+'<div style="text-align:right;margin-top:8px"><button class="btn sm" type="button" onclick="this.closest(\'#hlKqN\').remove()">Đóng</button></div>'; }); }
+/* ===== 06/12: BIÊN BẢN GIAO NHẬN THEO NGÀY (PDF / Excel) – thay bản ghi tay ===== */
+var HL_BB=[['UV','In UV – đã in xong','In UV','(In UV)',function(r){return r.hd==='NHAN'&&r.bp==='UV'}],['HT','In UV → Hoàn thiện','In UV','Hoàn thiện',function(r){return r.hd==='NHAN'&&r.bp==='HT'}],
+  ['DG','Hoàn thiện → Đóng gói','Hoàn thiện','Đóng gói',function(r){return r.hd==='NHAN'&&r.bp==='DG'}],['GUI','Đóng gói → Gửi khách','Đóng gói','Khách hàng / vận chuyển',function(r){return r.hd==='GUI'}],
+  ['HONG','Hỏng → làm lại','Bộ phận phát hiện','Bộ phận làm lại',function(r){return r.hd==='HONG'}]];
+function hlBBMo(){ var cu=document.getElementById('hlBB'); if(cu) cu.remove(); var hn=(HL.d&&HL.d.hn)||dhHomNay();
+  var n=document.createElement('div'); n.id='hlBB'; n.setAttribute('role','dialog'); n.setAttribute('aria-label','Biên bản giao nhận theo ngày'); n.style.cssText='position:fixed;inset:0;z-index:9400;background:rgba(5,10,14,.7);display:flex;justify-content:center;align-items:flex-start;padding:40px 12px;overflow:auto';
+  n.innerHTML='<div class="card" style="max-width:520px;width:100%;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📋 Biên bản giao nhận theo ngày</h3><button class="btn sm" type="button" onclick="document.getElementById(\'hlBB\').remove()" aria-label="Đóng">✕</button></div>'+
+    '<div class="row r2" style="margin-top:10px"><div><label>Từ ngày</label><input type="date" id="hlBBtu" value="'+hn+'"></div><div><label>Đến ngày</label><input type="date" id="hlBBden" value="'+hn+'"></div></div>'+
+    '<label>Phần cần lập</label><div style="display:grid;gap:4px;margin:4px 0 8px">'+HL_BB.map(function(b){ return '<label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" class="hlBBc" value="'+b[0]+'" checked style="width:20px;height:20px"> '+esc(b[1])+'</label>'; }).join('')+'</div>'+
+    '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" onclick="hlBBLam(\'xlsx\')">Tải Excel</button><button class="btn pri" type="button" onclick="hlBBLam(\'pdf\')">Xem &amp; in PDF</button></div>'+
+    '<div class="note" style="margin-top:8px">Lấy từ các lần quét tem trên web. Mỗi phần 1 bảng (PDF) / 1 trang tính (Excel), có ô ký bên giao – bên nhận.</div></div>';
+  n.onclick=function(e){ if(e.target===n) n.remove(); }; document.body.appendChild(n); }
+function hlBBLam(dang){ var tu=$('hlBBtu').value, den=$('hlBBden').value, chon=[].slice.call(document.querySelectorAll('.hlBBc:checked')).map(function(x){return x.value});
+  if(!tu||!den||den<tu){ toast('Chọn ngày cho đúng'); return; } if(!chon.length){ toast('Chọn ít nhất 1 phần'); return; }
+  call('hlNhatKy',[tu,den],function(r){ if(!r||!r.ok){ toast((r&&r.msg)||'Không đọc được'); return; } window.__hlBBds=r.ds;
+    var phan=HL_BB.filter(function(b){ return chon.indexOf(b[0])>=0; }).map(function(b){ return {b:b, ds:r.ds.filter(b[4])}; });
+    var tg=tu===den?hlNgVN(tu):hlNgVN(tu)+' – '+hlNgVN(den);
+    if(dang==='xlsx') hlBBExcel(phan,tg,tu,den); else hlBBPdf(phan,tg); }); }
+function hlNgVN(s){ return s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4); }
+function hlBBCot(b){ return b[0]==='GUI'?['STT','Giờ','Mã đơn','SKU / sản phẩm','Yêu cầu custom','Cây','Kênh','Người ghi','Mã vận đơn']:b[0]==='HONG'?['STT','Giờ','Mã đơn','SKU / sản phẩm','Cây','Kênh','Làm lại tại','Lý do','Người báo']:['STT','Giờ','Mã đơn','SKU / sản phẩm','Yêu cầu custom','Cây','Kênh','Người nhận','Ghi chú']; }
+function hlBBDong(b,r,i){ var sp=r.sku||r.ten, g=r.luc.slice(11,16)+(r.luc.slice(0,10)!==(window.__hlBBdon||'')?' '+r.luc.slice(8,10)+'/'+r.luc.slice(5,7):'');
+  return b[0]==='GUI'?[i+1,g,r.ma,sp,r.custom,r.cay,r.kenh,r.ai,r.vd]:b[0]==='HONG'?[i+1,g,r.ma,sp,r.cay,r.kenh,HL_BPT[r.ve]||r.ve,r.gc,r.ai]:[i+1,g,r.ma,sp,r.custom,r.cay,r.kenh,r.ai,r.gc]; }
+function hlBBPdf(phan,tg){ var E=function(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var dau='<div class="dau"><div><b>CÔNG TY TNHH CARBON BILLIARDS</b><br>Khối Sản xuất</div><div style="text-align:center"><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b><br><b style="font-weight:600">Độc lập – Tự do – Hạnh phúc</b></div></div>';
+  var h=phan.map(function(p,k){ var b=p.b, kenh={}; p.ds.forEach(function(r){ kenh[r.kenh]=(kenh[r.kenh]||0)+1; });
+    return '<div class="trang'+(k?' moi':'')+'">'+dau+'<h1>BIÊN BẢN GIAO NHẬN HÀNG LẺ + POD</h1><p class="ve">'+E(b[1].toUpperCase())+' · NGÀY '+E(tg)+'</p>'+
+      '<p><b>Bên giao:</b> '+E(b[2])+' &nbsp;·&nbsp; <b>Bên nhận:</b> '+E(b[3])+' &nbsp;·&nbsp; <b>Tổng: '+p.ds.length+' cây</b>'+(Object.keys(kenh).length?' ('+Object.keys(kenh).map(function(x){ return E(x)+' '+kenh[x]; }).join(' · ')+')':'')+'</p>'+
+      (p.ds.length?'<table><thead><tr>'+hlBBCot(b).map(function(c){ return '<th>'+c+'</th>'; }).join('')+'</tr></thead><tbody>'+p.ds.map(function(r,i){ return '<tr>'+hlBBDong(b,r,i).map(function(c){ return '<td>'+E(c)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table>':'<p class="nho">Không có lần quét nào trong ngày.</p>')+
+      '<div class="ky"><div><b>BÊN GIAO</b><i>(Ký, ghi rõ họ tên)</i></div><div><b>BÊN NHẬN</b><i>(Ký, ghi rõ họ tên)</i></div></div></div>'; }).join('');
+  var css='@page{size:A4;margin:11mm 11mm 12mm 11mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;font-size:9pt;color:#1d2a33;margin:0}.moi{break-before:page}'+
+    '.dau{display:flex;justify-content:space-between;font-size:9.5pt;border-bottom:2px solid #0f4c5c;padding-bottom:5px}.dau b{color:#0f4c5c}h1{text-align:center;font-size:15pt;color:#0f4c5c;margin:10px 0 0}.ve{text-align:center;font-weight:700;margin:2px 0 8px}'+
+    'table{width:100%;border-collapse:collapse;font-size:8.3pt}th,td{border:1px solid #c9d1d7;padding:3px 4px;text-align:left;vertical-align:top}th{background:#e7eff1;color:#0f4c5c}tr{break-inside:avoid}.nho{color:#5b6770}'+
+    '.ky{display:flex;justify-content:space-around;margin-top:16px;text-align:center;break-inside:avoid}.ky b{display:block}.ky i{display:block;color:#8a949c;margin-bottom:50px}';
+  var html='<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Biên bản giao nhận '+E(tg)+'</title><style>'+css+'</style></head><body>'+h+'</body></html>';
+  window.__hlBBhtml=html; var cu=document.getElementById('hlBBF'); if(cu) cu.remove(); var f=document.createElement('iframe'); f.id='hlBBF'; f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+  var dd=f.contentWindow.document; dd.open(); dd.write(html); dd.close(); setTimeout(function(){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} },400); }
+function hlBBExcel(phan,tg,tu,den){
+  napThuVien('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','XLSX',function(){
+    var wb=XLSX.utils.book_new();
+    phan.forEach(function(p){ var b=p.b, rows=[['BIÊN BẢN GIAO NHẬN HÀNG LẺ + POD – '+b[1]+' – ngày '+tg],['Bên giao: '+b[2]+' · Bên nhận: '+b[3]+' · Tổng: '+p.ds.length+' cây'],[],hlBBCot(b)].concat(p.ds.map(function(r,i){ return hlBBDong(b,r,i); }));
+      var ws=XLSX.utils.aoa_to_sheet(rows); ws['!cols']=hlBBCot(b).map(function(c,i){ return {wch:[5,10,20,34,30,6,16,18,24][i]||14}; }); XLSX.utils.book_append_sheet(wb,ws,b[1].replace(/[\[\]:*?\/\\]/g,' ').slice(0,31)); });
+    var ten='Giao-nhan-hang-le-'+tu+(den!==tu?'_'+den:'')+'.xlsx'; window.__hlBBwb=wb; XLSX.writeFile(wb,ten); toast('Đã tải '+ten,true); }); }
 window.__qtDaNap=true;
 </script>
