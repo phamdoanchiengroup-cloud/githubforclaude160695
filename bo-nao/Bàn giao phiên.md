@@ -3,6 +3,15 @@
 Nhóm: Chung · Cập nhật 29/11/2026
 Liên quan: [[00 Mục lục]] · [[Liên kết và công cụ]] · [[Việc chờ chủ dự án]] · [[Lần dán lên Apps Script]] · [[Quyết định của chủ dự án]] · [[KPI Kiểm thử]]
 
+## BÀN GIAO SANG PHIÊN MỚI (07/12 – Đợt 2 + 3 sau rà soát đơn hàng)
+- Báo cáo rà soát (3 chuyên gia): https://claude.ai/artifact/EVFgCWyuDsQhLJxhWrV4eP. Commit cuối: Đợt 1 sửa lỗi (xem [[Nhật ký thay đổi]] 07/12).
+- **Chủ dự án đã chốt:**
+  - Công suất: deadline VẪN tính theo số pcs nhập ở ⚙, nhưng **hiện thêm số đo thực tế** (TB pcs xưởng thực làm 20 ngày làm gần nhất, tính cả ngày 0) để so sánh + cảnh báo khi lệch nhiều (chỉ trang Công suất / ⚙, KHÔNG hiện ở Order-Flow).
+  - **Đơn lẻ trễ (446 đơn) tính vào chỉ số trễ chính** (bảng, báo cáo, email, KPI).
+  - Thời gian tối thiểu mỗi đơn: **bỏ qua** (chủ dự án không thấy cần); giữ đệm +2/+6.
+  - Làm cả Đợt 3 giao diện: thống nhất số liệu (1 bộ máy tính, các số công suất / ngày xong / tổng sp không mâu thuẫn), sắp lại trang Công suất (ô số → biểu đồ → đơn nguy cơ; "thử nếu" vào ngăn kéo; ⚙ sang Cài đặt), giao diện điện thoại (thẻ đơn, nút ≥ 44px, bảng kênh không tràn), gộp 2 kiểu "thử nếu".
+- Còn lỗi vừa / nhẹ chưa sửa (danh sách trong báo cáo, mục 1): DH_HC_TRUOC > 9KB, dbGhiSheet_ getLastRow, hlId_ trùng, tháng 1 lấy HT năm trước, huỷ rồi khôi phục phình "Vào", mã đơn ngày tương lai, thiếu khóa luuCongSuat / dthRa_.
+
 Chỉ giữ khoảng 2 tuần gần nhất (từ 16/11). Phần cũ hơn (15/11 trở về trước), nguyên văn: [[Bàn giao phiên – lưu trữ đến 15-11]].
 
 
