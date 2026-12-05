@@ -121,3 +121,5 @@ Phần "Đơn hàng" tách từ [[Quyết định của chủ dự án]] ngày 2
 - Sổ sản lượng Đóng gói: **sổ riêng Tuyết Anh tự nhập** (ngọn, chuôi, nối, gậy, combo), KHÔNG tính theo Sheet đơn (số trên Sheet chưa sát thực tế). Định mức tháng = số ngày làm việc × **620 pcs/ngày**.
 - Bàn giao kênh khác (Dealer, Kho, Nội địa, OEM): các xưởng bàn giao theo **mã sản phẩm + số lượng**, luôn làm dư để bù hỏng / xếp đơn sau → chỉ là bản bàn giao nắm số lượng giữa xưởng, **chưa nối trạng thái đơn**. Riêng **Dealers: Hoàn thiện giao Đóng gói ghi rõ thuộc đơn nào**.
 
+
+- **07/12 (chủ dự án, sau rà soát):** deadline vẫn tính theo công suất pcs ở ⚙, trang Công suất hiện thêm công suất thực đo + cảnh báo; **đơn lẻ / POD quá hạn ngầm tính vào Trễ hạn chính** (bảng, báo cáo, email); **không** đặt thời gian tối thiểu mỗi đơn (giữ đệm +2/+6).

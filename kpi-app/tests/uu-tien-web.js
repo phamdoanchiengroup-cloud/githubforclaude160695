@@ -71,7 +71,7 @@ ok(!c.dhCoNote_({ maNV: 'C077' }) && c.dhCoUu_({ maNV: 'C056' }), '07/12: C077 k
   ok(w.le10.join() === 'L1', 'đơn lẻ / POD còn thiếu quá hạn kênh (thường 7 ngày làm) từ ngày đặt → cảnh báo (bỏ đơn mới đặt, đơn đã xong)', w.le10);
   ok(w.h10.join() === 'B1:4,A1:2,A1:3', 'Đến hạn 10 ngày tới: đủ dòng của đơn hạn trong 10 ngày, hạn sớm trước; bỏ đơn xa + đơn đã trễ', w.h10);
   ok(!w.loiBang && !/data-t="@han10"/.test(w.bang) && !/data-t="@tre"/.test(w.bang) && !/data-t="@huy"/.test(w.bang) && !/@le10/.test(w.bang), '28/11: bảng Trạng thái đơn KHÔNG còn nút Đơn trễ hẹn / Đến hạn 10 ngày / Đơn đã hủy (ô "Đến hạn 10 ngày tới" vẫn mở được mục)', w.loiBang || '');
-  ok(w.chon.join() === 'bang,@han10' && w.nhom === 'bang,congsuat', 'ô "Đến hạn 10 ngày tới" mở thẳng mục trong bảng đơn; bỏ mục đứng riêng', [w.chon, w.nhom]);
+  ok(w.chon.join() === 'bang,@han10' && w.nhom === 'bang,congsuat,baocao', 'ô "Đến hạn 10 ngày tới" mở thẳng mục trong bảng đơn; bỏ mục đứng riêng', [w.chon, w.nhom]);
   ok(w.chonLe.join() === 'bang,@le10' && !w.loiLe && /Đơn lẻ \/ POD quá hạn<\/b>/.test(w.bangLe) && /L9/.test(w.bangLe) && !/A1/.test(w.bangLe), 'ô đầu trang "Lẻ / POD quá hạn" mở danh sách đơn lẻ / POD quá hạn trong bảng đơn', w.loiLe || w.chonLe);
   ok(w.cuHan10 && w.cuHan10.join() === 'bang,@han10', '16/11 rà soát: Tổng quan → Đến hạn 10 ngày → Xem tất cả mở mục trong bảng (không mở màn hình cũ đã bỏ)', w.cuHan10);
   ok(/Gắn ưu tiên cả đơn/.test(w.nut) && !/button/.test(w.nut2), 'nút ★ Gắn ưu tiên chỉ hiện với 4 tài khoản', '');

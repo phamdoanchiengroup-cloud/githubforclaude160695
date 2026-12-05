@@ -1,6 +1,10 @@
 <!-- Tab "Quy trình sản xuất" (31/10) – mảnh tải sau QuyTrinh.html, chỉ tài khoản Ban điều hành tải được (máy chủ: MANH_GD.QuyTrinh).
      Nguồn: kpi-app/tests/quy-trinh/quy-trinh-web.html (va-quy-trinh-web.py chép ra kpi-app/QuyTrinh.html). Kiểm thử: tests/quy-trinh-web.js -->
 <style>
+html[data-gd="toi"]:not(.cn-moi) .dh-tl3>.dh-tl:nth-child(2) small,html[data-gd="toi"]:not(.cn-moi) .dh-tl3>.dh-tl:nth-child(2) span{color:#3d3322!important}   /* 07/12 (ux): ô nền be – chữ phụ đủ đậm */
+/* 07/12 Đợt 3 (ux-architect): ngăn kéo Thử nếu, nút bấm to hơn trên điện thoại */
+.dh-thunep>summary{cursor:pointer;font-weight:600;padding:2px 0} .dh-thunep[open]>summary{margin-bottom:8px} .dh-thunep .card{box-shadow:none;border:1px solid var(--line);margin:8px 0 0}
+@media(max-width:640px){.dh-sub button,.dh-seg button,.dh-loc .btn,.dh-loc select,.dh-loc input,.dh-thunep>summary,.dh-doc>summary{min-height:40px} .dh-loc input,.dh-loc select{font-size:16px}}
 .qt-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:14px}
 .qt-bar label{display:block;font-size:12px;color:var(--ink3);margin-bottom:3px}
 .qt-bar input,.qt-bar select{width:96px;min-height:38px}
@@ -1522,7 +1526,7 @@ function dhVeLai(){ if(typeof tabHienTai!=='undefined'&&tabHienTai==='dash'){ if
   if(typeof tabHienTai!=='undefined'&&tabHienTai==='dh') dhTrangVe(); else if(typeof tabHienTai!=='undefined'&&tabHienTai==='tk') tkVe(); else if(typeof tabHienTai==='undefined'||tabHienTai==='qt') qtVe(); }   /* 16/11 khuya: dữ liệu đơn tải xong ở nền không còn vẽ đè trang Quy trình lên tab khác (vd Đơn bán hàng) */   /* 07/11: tab chính Thống kê dùng chung dữ liệu Đơn hàng */
 function dhHomNay(){ var d=new Date(Date.now()+7*36e5); return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2); }   /* 16/11 rà soát: giờ Việt Nam (UTC+7) dù máy người xem đặt múi giờ khác */
 function dhCachNgay(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5); }
-function dhSt(o,hn){ if(o.thieu<=0&&o.daTra>0&&o.daTra>=o.sl)return 'daGiao'; if(o.thieu<=0)return 'sanSang'; if(o.dung)return 'tamDung'; /* 05/12 rà soát: đơn tạm dừng không bị ghi đè thành Trễ hạn */ if(o.dl&&o.dl<hn)return 'treHan'; return 'dangSX'; }
+function dhSt(o,hn){ if(o.thieu<=0&&o.daTra>0&&o.daTra>=o.sl)return 'daGiao'; if(o.thieu<=0)return 'sanSang'; if(o.dung)return 'tamDung'; /* 05/12 rà soát: đơn tạm dừng không bị ghi đè thành Trễ hạn */ var d0=o.dl||(dhLaSX(o)?dhDlLe(o):''); if(d0&&d0<hn)return 'treHan'; /* 07/12 (chủ dự án): đơn lẻ / POD quá hạn ngầm cũng là Trễ hạn */ return 'dangSX'; }
 function dhNg(d){ return d?d.slice(8,10)+'/'+d.slice(5,7):'–'; }
 /* 07/11 (chủ dự án): thanh % hoàn thành 2 màu cho mọi đơn – đậm = đã xong (đặt − còn thiếu), nhạt = đang làm ở các xưởng
    (đã ghi "đã qua" ở ít nhất 1 xưởng nhưng chưa xong). Mẫu số = SL đặt. */
@@ -1557,7 +1561,7 @@ function dhGomDon(ds){
    bộ lọc gọn dính trên cùng (điện thoại: nút "Lọc"), bảng gọn, điện thoại hiện thẻ. */
 /* 14/11 khuya (chủ dự án): chỉ còn 2 mục. Bỏ "Theo dõi" (Cần chú ý / Thời hạn gộp vào 2 tab Trễ hẹn + Đến hạn 10 ngày), bỏ "Gom theo đơn" (thay bằng thanh % ở cột Mã đơn);
    "Thay đổi hôm nay" + "Thống kê theo kênh" chuyển xuống Số liệu sản xuất. */
-var DH_NHOM=[['tt','Trạng thái đơn hàng',[['bang','Tất cả đơn (như Sheet)'],['congsuat','Công suất & deadline']]   /* 15/11 khuya (chủ dự án): "Đến hạn 10 ngày tới" thành 1 mục trong bảng đơn (@han10), bỏ mục đứng riêng */],['sx','Số liệu sản xuất',[['xuong','Việc theo xưởng'],['congdoan','Công đoạn'],['sanluong','Sản lượng'],['thaydoi','Thay đổi hôm nay'],['kenh','Thống kê theo kênh'],['thongke','Thống kê ↗']]]];
+var DH_NHOM=[['tt','Trạng thái đơn hàng',[['bang','Tất cả đơn'],['congsuat','Công suất & deadline'],['baocao','Báo cáo lãnh đạo']]   /* 15/11 khuya (chủ dự án): "Đến hạn 10 ngày tới" thành 1 mục trong bảng đơn (@han10), bỏ mục đứng riêng */],['sx','Số liệu sản xuất',[['xuong','Việc theo xưởng'],['congdoan','Công đoạn'],['sanluong','Sản lượng'],['thaydoi','Thay đổi hôm nay'],['kenh','Thống kê theo kênh'],['thongke','Thống kê ↗']]]];
 /* 15/11 (chủ dự án): bỏ tab Đơn ưu tiên / Đơn trễ hẹn – thành 2 nút đầu tiên trong "Tất cả đơn"; Công suất & deadline chuyển sang Trạng thái đơn hàng */
 var DH_HAN=10, DH_CU={chuy:'@tre',thoihan:'@han10',han10:'@han10',le10:'@le10',gom:'bang',tre:'@tre',uutien:'@uu',chitiet:'bang'};   /* 16/11 rà soát: han10 -> mục trong bảng (trước mở lại màn hình cũ đã bỏ) */   /* tên chế độ xem cũ (đã bỏ) -> mới */
 function dhCu(v){ var m=DH_CU[v]; if(!m) return v; if(m.charAt(0)==='@'){ DHB.tab=m; DHB.mo=''; DHB.het=120; return 'bang'; } return m; }
@@ -1585,7 +1589,7 @@ function dhTrangVe(){
   if((DH.tabMoi||[]).length) h+='<div class="alert a-wn">Sheet đơn có tab kênh mới, web đang đọc thêm: '+DH.tabMoi.map(function(t){return '<b>'+esc(t)+'</b> <button class="btn sm" type="button" data-t="'+esc(t)+'" onclick="dhBoTab(this.dataset.t,true)">Bỏ qua tab này</button>'}).join(' · ')+'</div>';
   /* 3 ô trả lời – một cách tính duy nhất cho "trễ" (deadline đã qua, còn thiếu) */
   h+='<div class="dh-tl3">'+
-    '<button type="button" class="dh-tl do'+(DHV==='bang'&&DHB.tab==='@tre'?' on':'')+'" onclick="dhChon(\'tre\')"><span>Trễ hạn</span><b>'+qtSo(tre.length,0)+'</b><small>đơn còn thiếu đã qua deadline'+(dem('qua30')?' · '+dem('qua30')+' đơn trễ quá '+DH_TRE_MAX+' ngày':'')+'</small></button>'+
+    '<button type="button" class="dh-tl do'+(DHV==='bang'&&DHB.tab==='@tre'?' on':'')+'" onclick="dhChon(\'tre\')"><span>Trễ hạn</span><b>'+qtSo(tre.length,0)+'</b><small>đơn còn thiếu đã qua deadline'+(function(){ var n=dhGomDon(le10a).length; return n?' · gồm '+n+' đơn lẻ / POD':''; })()+(dem('qua30')?' · '+dem('qua30')+' đơn trễ quá '+DH_TRE_MAX+' ngày':'')+'</small></button>'+
     '<button type="button" class="dh-tl vang'+(DHV==='bang'&&DHB.tab==='@le10'?' on':'')+'" onclick="dhChon(\'le10\')"><span>Lẻ / POD quá hạn</span><b>'+qtSo(dhGomDon(le10a).length,0)+'</b><small>đơn còn thiếu · '+qtSo(sum(le10a,'thieu'),0)+' sp'+(function(){ var n=dhGomDon(dhLeSapDs(ds)).length; return n?' · <span style="color:var(--amber,#d4a600)">'+n+' đơn sắp hết hạn</span>':''; })()+'</small></button>'+   /* 15/11 khuya (chủ dự án): ô đầu trang = đơn lẻ / POD quá 10 ngày; Đến hạn 10 ngày tới đã thành mục trong bảng đơn */
     '<button type="button" class="dh-tl uu'+(DHV==='bang'&&DHB.tab==='@uu'?' on':'')+'" onclick="dhChon(\'uutien\')"><span>Ưu tiên còn thiếu</span><b>'+qtSo(Object.keys(uuDon).length,0)+'</b><small>đơn · '+qtSo(uuCon.length,0)+' mã · thiếu '+qtSo(sum(uuCon,'thieu'),0)+' sp</small></button>'+
     '<div class="dh-so"><span><b>'+qtSo(don.length,0)+'</b> đơn</span><span class="th"><b>'+qtSo(sum(ds,'thieu'),0)+'</b> sp còn thiếu</span></div></div>';   /* 28/11 (đánh giá bố cục): dòng tổng vào cùng dải với 3 ô số */
@@ -1827,6 +1831,7 @@ function dhLanPT(){ return Math.round(dhLanLe().pct*100)+'%'; }
 function dhLanTxt(){ dhCS(); return DH_LAN5.map(function(x){ return x[1]+' '+Math.round(x[2]*100)+'%'; }).join(' · '); }   /* 17/11 tối: 5 làn */
 function dhLaLe(o){ var t=String((o&&o.tab)||'').toUpperCase().trim(); return !!DH_LE_TAB[t]||/^POD/.test(t); }
 function dhLan1(o){ var t=String((o&&o.tab)||'').toUpperCase().trim(); return !!DH_TAB_BAC1[t]||/^POD/.test(t); }
+function dhDlLe(o){ if(!o||o.dl) return ''; if(o._dnk!==o.ngayDat){ o._dnk=o.ngayDat; o._dn=dhDlNgam(o); } return o._dn; }   /* 07/12: nhớ hạn ngầm đơn lẻ (dhSt gọi nhiều lần) */
 function dhDlNgam(o){ var n=dhHanLeN(o); return (o&&!o.dl&&o.ngayDat&&n)?dhCongNgayLam(o.ngayDat,n[1]):''; }
 function dhQua30(o,hn){ return !!(o&&o.dl&&dhCachNgay(o.dl,hn||dhHomNay())>DH_TRE_MAX); }
 var DH_SIM_C=['PHOI_C','SON','UV','HT'], DH_SIM_N=['PHOI_N','TARO','HT1','TIP','HT'], DH_SIM_1K=['PHOI_C','SON','UV','HT','TIP'];   /* 15/11: gậy 1 khúc 1 luồng, Làm đầu sau Hoàn thiện rồi Đóng gói */
@@ -1884,7 +1889,7 @@ function dhMoPhong(don,them,ut,spDG){
 function dhCSDon(){ var sx=DH.don.filter(function(o){return o.thieu>0&&dhLaSX(o)}); return dhGomDon(sx).map(function(g){ var dl=''; g.dong.forEach(function(o){ if(o.thieu>0&&o.dl&&(!dl||o.dl<dl)) dl=o.dl; }); g.dl=dl; g.dlNgam=g.dong.map(dhDlNgam).filter(Boolean).sort()[0]||''; g.pcs=g.dong.reduce(function(a,o){ return a+(o.thieu>0?o.thieu*dhPcs(o):0); },0); g.tatCa=DH.don.filter(function(o){return o.maDon===g.ma||(!o.maDon&&g.ma==='(không mã)')}); return g; }); }
 function dhHrTag(g){ var a=(g.dong||[]).filter(function(o){ return o.hanRieng&&o.thieu>0; }); if(!a.length) return ''; var h=a.map(function(o){ return o.hanRieng.han; }).sort()[0];
   return ' <span class="dh-han sap" style="font-size:11px" title="'+esc(a.map(function(o){ return o.ten+': hạn riêng '+dhNg(o.hanRieng.han); }).join('; '))+'">⏱ '+a.length+' mã hạn riêng '+dhNg(h)+'</span>'; }
-var DHCSThu=null, DHCSHet=50; var DHCSHetK={};   /* 21/11: "xem thêm" theo từng nhóm */
+var DHTHUMO=false, DHCSThu=null, DHCSHet=50; var DHCSHetK={};   /* 21/11: "xem thêm" theo từng nhóm */
 /* 13/11 (chủ dự án): "Thử đẩy một đơn lên ưu tiên" – chọn theo MÃ ĐƠN hoặc TÊN HÀNG (cả hai), đẩy lên trước mọi bậc rồi
    so ngày xong cũ / mới của từng đơn: đơn được đẩy sớm bao nhiêu, các đơn khác lùi bao nhiêu ngày (kèm theo từng tab). */
 var DHUT=null;
@@ -1907,12 +1912,13 @@ function dhUTinh(){
     }
   }
   if(!loai){ toast('Không tìm thấy đơn / tên hàng "'+gt+'" trong các đơn còn phải làm.'); return; }
-  DHUT={loai:loai,gt:gtChuan,nhan:nhan}; dhVeLai();
+  DHUT={loai:loai,gt:gtChuan,nhan:nhan}; dhVeLai(); dhCuonKQ();
 }
 function dhUTXoa(){ DHUT=null; dhVeLai(); }
 function dhEmailBat(bat){ call('batTatEmailDonHang',[!!bat],function(r){ if(!r||!r.ok){ toast((r&&r.msg)||'Không lưu được.'); return; } DH.email=r.email; toast(r.msg,true); dhVeLai(); }); }
 function dhEmailThu(){ toast('Đang gửi thử…',true); call('guiThuEmailDonHang',[],function(r){ toast((r&&r.msg)||'Không gửi được.',!!(r&&r.ok)); }); }
-function dhCSThu(){ var sl=Math.round(Number(($('dhCsSL')||{}).value)), dl=String(($('dhCsDL')||{}).value||''); if(!(sl>0)){ toast('Nhập số lượng của đơn mới (deadline có thể để trống – web gợi ý ngày hẹn).'); return; } if(dl&&!/^\d{4}-\d\d-\d\d$/.test(dl)) dl=''; DHCSThu={sl:sl,dl:dl,tab:String(($('dhCsKenh')||{}).value||'KHO')}; dhVeLai(); }
+function dhCSThu(){ var sl=Math.round(Number(($('dhCsSL')||{}).value)), dl=String(($('dhCsDL')||{}).value||''); if(!(sl>0)){ toast('Nhập số lượng của đơn mới (deadline có thể để trống – web gợi ý ngày hẹn).'); return; } if(dl&&!/^\d{4}-\d\d-\d\d$/.test(dl)) dl=''; DHCSThu={sl:sl,dl:dl,tab:String(($('dhCsKenh')||{}).value||'KHO')}; dhVeLai(); dhCuonKQ(); }
+function dhCuonKQ(){ setTimeout(function(){ var e=document.querySelector('.dh-thunep .dh-csthu'); if(e&&e.scrollIntoView) e.scrollIntoView({block:'nearest',behavior:'smooth'}); },60); }   /* 07/12 (ux): điện thoại – cuộn tới kết quả */
 /* 15/11 chiều (chủ dự án chọn: có gợi ý + chỉ cảnh báo): NGÀY HẸN GỢI Ý cho đơn nhiều sp = chạy mô phỏng 2 làn từng ngày qua từng bộ phận,
    đơn mới xếp CUỐI hàng đợi bậc 3 (sau mọi đơn đang có) -> ngày xong; cộng 20% dự phòng số ngày làm (quan-ly-van-hanh). Đã gồm hàng đứng trước,
    công suất từng bộ phận và thời gian chảy qua xưởng. Deadline ghi sớm hơn ngày gợi ý: chỉ cảnh báo (vàng; sớm hơn > 20% số ngày: đỏ), không chặn. */
@@ -1989,9 +1995,11 @@ function dhVeCongSuat(){
   if(!DHTD) dhTaiTD();
   var LD=c.leDK||null, LEp=dhLeDK(c);
   var h='<div class="dh-ghi">Giả định: làm <b>mọi hàng sản xuất</b> (gậy + chuôi lẻ + ngọn lẻ, không tính phụ kiện / tay nối) với <b>'+qtSo(c.pcs,0)+' pcs/ngày</b> (gậy 2 khúc = 2 pcs, gậy 1 khúc / ngọn / chuôi = 1, COMBOMAX = 3), thứ 2 – thứ 7, trừ '+c.nghi.filter(function(x){return x[0]>=hn}).length+' ngày nghỉ sắp tới. '+(LEp?'Mỗi ngày <b>dành trước '+qtSo(LEp,0)+' pcs</b> cho đơn Lẻ + POD sẽ nhận thêm (trung bình đơn đặt '+(LD&&LD.tu?dhNg(LD.tu)+' → '+dhNg(LD.den):'')+', '+((LD&&LD.nNgay)||10)+' ngày làm gần nhất, gồm cả đơn đặt chủ nhật), còn <b>'+qtSo(K.CN,0)+' pcs</b> chia <b>5 làn</b> ('+esc(dhLanTxt())+'); ':'<span class="bad">Chưa tính được dự báo đơn Lẻ + POD nhận thêm</span> – tạm không dành trước; chia <b>5 làn</b> ('+esc(dhLanTxt())+'); ')+'làn hết việc thì nhường phần dư. Trong làn dòng ưu tiên rồi <b>deadline sớm trước</b> (đơn lẻ không ghi deadline: hạn ngầm ngày đặt + '+DH_HAN_TXT+'); <b>deadline lấy cột "HẠN MỚI"</b> nếu có; dòng trễ quá '+DH_TRE_MAX+' ngày chờ hạn mới, không xếp lịch.'+(K.spDo?' Công suất Đóng gói thực đo (trung vị '+((c.do||{}).n||0)+' ngày làm): <b>'+qtSo(K.spDo,0)+' sp/ngày ≈ '+qtSo(K.pcsDo,0)+' pcs/ngày</b>.':'')+(K.leQua?' <b class="bad">'+K.leQua+' đơn lẻ đã quá hạn giao</b> ('+DH_HAN_TXT+' từ ngày đặt) mà chưa xong.':'')+(tb?' Sản lượng thực tế trung bình 7 lần chụp gần nhất: <b>'+qtSo(Math.round(tb),0)+' sp/ngày</b> ('+Math.round(tb/c.sp*100)+'% mục tiêu Đóng gói '+qtSo(c.sp,0)+' sp).':'')+'</div>';
-  h+='<div class="dh-tl3"><div class="dh-tl uu"><span>Còn phải làm</span><b>'+qtSo(tong,0)+'</b><small>sp = '+qtSo(K.tongP,0)+' pcs = <strong>'+ngayCan+' ngày làm</strong> · làm hết khoảng <strong>'+dhNg(xongHet)+'/'+xongHet.slice(0,4)+'</strong> nếu không nhận thêm đơn</small></div>'+
-    '<div class="dh-tl do"><span>Đã quá hạn (hàng sản xuất)</span><b>'+qtSo(nhom.tre.length,0)+'</b><small>đơn · '+qtSo(treSp,0)+' sp = '+(K.CN?Math.ceil(K.treP/K.CN):0)+' ngày làm chỉ để trả nợ</small></div>'+
-    '<div class="dh-tl vang"><span>Chưa trễ nhưng sẽ trễ</span><b>'+qtSo(nhom.setre.length,0)+'</b><small>đơn · '+qtSo(sum(nhom.setre),0)+' sp · '+qtSo(nhom.kip.length,0)+' đơn kịp hạn</small></div></div>';
+  var P0=h.length;
+  if(K.pcsDo){ var tlDo=Math.round(K.pcsDo/c.pcs*100); h+='<div class="alert '+(tlDo<85?'a-wn':'a-ok')+'" style="margin:0 0 8px">Công suất thực đo: <b>≈ '+qtSo(K.pcsDo,0)+' pcs/ngày</b> (Đóng gói '+qtSo(K.spDo,0)+' sp/ngày, trung vị 10 ngày làm gần nhất) = <b>'+tlDo+'%</b> công suất ⚙ '+qtSo(c.pcs,0)+' pcs/ngày.'+(tlDo<85?' Ngày dự kiến xong đang tính theo số ⚙ nên <b>có thể sớm hơn thực tế</b> – xem cột "Dự kiến xong (thực đo)" trong bảng, hoặc chỉnh lại số ở ⚙.':'')+'</div>'; }   /* 07/12 (chủ dự án): vẫn tính theo số ⚙, hiện thêm số đo thực tế + cảnh báo */
+  h+='<div class="dh-tl3"><div class="dh-tl uu"><span>Còn phải làm</span><b>'+qtSo(tong,0)+' sp</b><small>= '+qtSo(K.tongP,0)+' pcs = <strong>'+ngayCan+' ngày làm</strong> · làm hết khoảng <strong>'+dhNg(xongHet)+'/'+xongHet.slice(0,4)+'</strong> nếu không nhận thêm đơn</small></div>'+
+    '<div class="dh-tl do"><span>Đã quá hạn (hàng sản xuất)</span><b>'+qtSo(nhom.tre.length+K.leQua,0)+' đơn</b><small>'+(K.leQua?'gồm '+qtSo(K.leQua,0)+' đơn lẻ / POD quá hạn ngầm · ':'')+'đơn có deadline: '+qtSo(treSp,0)+' sp = '+(K.CN?Math.ceil(K.treP/K.CN):0)+' ngày làm chỉ để trả nợ</small></div>'+
+    '<div class="dh-tl vang"><span>Chưa trễ nhưng sẽ trễ</span><b>'+qtSo(nhom.setre.length,0)+' đơn</b><small>'+qtSo(sum(nhom.setre),0)+' sp · '+qtSo(nhom.kip.length,0)+' đơn kịp hạn</small></div></div>';
   var P1=h.length;   /* 15/11 (chủ dự án): Thử nhận đơn / Thử đẩy ưu tiên / Ngày dự kiến xong lên đầu */
   /* tải lũy kế theo tuần so với năng lực lũy kế */
   var ky=K.ky;
@@ -2006,6 +2014,7 @@ function dhVeCongSuat(){
     ky.map(function(k){ var p=Math.round(k.tl*100), l=k.tl>1?'tre':(k.tl>0.85?'sap':''); return '<tr><td>'+dhNg(k.t[0])+' – '+dhNg(k.t[1])+'</td><td class="qt-so">'+qtSo(k.den,0)+'</td><td class="qt-so"><b>'+qtSo(k.phai,0)+'</b></td><td class="qt-so">'+k.nl+'</td><td class="qt-so">'+qtSo(k.nang,0)+'</td><td class="qt-so">'+(k.nang?p+'%':'–')+'</td><td><span class="dh-han '+l+'">'+(k.tl>1?'Không kịp · thiếu '+qtSo(k.phai-k.nang,0)+' pcs':(k.tl>0.85?'Rủi ro':'Kịp'))+'</span></td></tr>'; }).join('')+'</tbody></table></div>'+
     dhCachDoc('<b>Tải</b> = hàng phải xong cộng dồn ÷ hàng làm được cộng dồn tới cuối tuần đó (quan-ly-van-hanh). Dưới 85%: kịp; 85–100%: rủi ro (không còn đệm cho hỏng / máy hỏng / nghỉ ốm); trên 100%: không kịp, phải tăng ca, thêm người, giao từng phần hoặc dời hạn. Hàng đã quá hạn được tính là phải xong ngay từ tuần đầu.')+'</div>';
   var P2=h.length;
+  h+='<details class="card dh-thunep"'+(DHCSThu||DHUT||DHTHUMO?' open':'')+' ontoggle="DHTHUMO=this.open"><summary>🔍 Thử nếu… <span class="pdesc">nhận đơn mới · đẩy một đơn lên ưu tiên</span></summary>';   /* 07/12 (ux-architect): thử nếu gập vào ngăn kéo, câu trả lời lên đầu */
   /* thử nhận đơn mới */
   var thu='';
   var GY=DHCSThu?dhGoiYHen(DHCSThu.sl,DHCSThu.tab):null, kTen=DHCSThu?(dhLanTen(dhLanSo(DHCSThu.tab))):'';
@@ -2014,7 +2023,7 @@ function dhVeCongSuat(){
     var g1={ma:'(đơn mới – làm ngay)',tab:DHCSThu.tab,thieu:DHCSThu.sl,dl:'0000-00-00'}, u1={}, ds3; u1[g1.ma+'|'+g1.tab]=1; ds3=dhMoPhong(dhCSDon(),g1,u1);   /* làm ngay = lên trước mọi bậc */
     var bi=ds3.filter(function(g){return g!==g1&&g.lop==='setre'}).length-don.filter(function(g){return g.lop==='setre'}).length;   /* số đơn đang kịp bị đẩy thành trễ nếu chen đơn mới lên đầu */
     thu='<div class="dh-csthu '+(tl>1?'tre':(tl>0.85?'sap':'ok'))+'"><b>'+(tl>1?'Không khả thi':(tl>0.85?'Rủi ro':'Nhận được'))+'</b> – tải tới '+dhNg(DHCSThu.dl)+' là <b>'+Math.round(tl*100)+'%</b> ('+qtSo(den,0)+' pcs phải xong / '+qtSo(nl*K.CN,0)+' pcs làm được). <b>Xong khoảng '+dhNg(g0.eta)+'</b> nếu nhận với deadline '+dhNg(DHCSThu.dl)+' (đơn vào làn '+esc(kTen)+', xếp theo deadline trong làn)'+(g0.lech>0?' – trễ '+g0.lech+' ngày':'')+'. Nếu làm ngay trước mọi đơn: xong khoảng <b>'+dhNg(ngay0)+'</b>'+(bi>0?', nhưng làm thêm '+bi+' đơn khác bị trễ':'')+'.</div>'+(function(){ var m=dhSoHen(DHCSThu.dl,GY); return GY?'<div class="dh-csthu '+(m==='do'?'tre':(m?'sap':'ok'))+'"><b>Hẹn khách an toàn: '+dhNg(GY.hen)+'/'+GY.hen.slice(0,4)+'</b> (xếp cuối làn '+esc(kTen)+' xong khoảng '+dhNg(GY.xong)+' + '+DH_HEN_DU+' ngày làm dự phòng)'+(m?' – deadline '+dhNg(DHCSThu.dl)+' <b>sớm hơn</b>'+(m==='do'?' cả ngày xong khi xếp cuối làn (phải chen lên trước đơn khác)':' ngày hẹn an toàn (ăn vào phần dự phòng)')+'. Chỉ cảnh báo, vẫn nhận được nếu ưu tiên đơn này.':' – deadline này an toàn.')+'</div>':''; })(); }
-  h+='<div class="card"><div style="font-weight:600;margin-bottom:4px">Thử nhận đơn mới</div><div class="dh-loc" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Kênh <select id="dhCsKenh">'+((DH&&DH.kenhDs)||[['DEALER','Dealer'],['KHO','Kho'],['NỘI ĐỊA','Nội địa'],['OEM','OEM'],['WEB LẺ ĐƠN THƯỜNG','Web lẻ – Thường']]).map(function(k){ return '<option value="'+esc(k[0])+'"'+((DHCSThu?DHCSThu.tab:'KHO')===k[0]?' selected':'')+'>'+esc(k[1])+' (làn '+esc(dhLanTen(dhLanSo(k[0])))+')</option>'; }).join('')+'</select></label><label>Số lượng <input id="dhCsSL" type="number" min="1" style="width:110px" value="'+(DHCSThu?DHCSThu.sl:'')+'"></label><label>Deadline <small>(để trống = web gợi ý)</small> <input id="dhCsDL" type="date" value="'+(DHCSThu?DHCSThu.dl:'')+'"></label><button class="btn sm" type="button" onclick="dhCSThu()">Tính</button>'+(DHCSThu?'<button class="btn sm" type="button" onclick="DHCSThu=null;dhVeLai()">Xoá</button>':'')+'</div>'+thu+'</div>';
+  h+='<div class="card"><div style="font-weight:600;margin-bottom:4px">Thử nhận đơn mới</div><div class="dh-loc" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Kênh <select id="dhCsKenh">'+((DH&&DH.kenhDs)||[['DEALER','Dealer'],['KHO','Kho'],['NỘI ĐỊA','Nội địa'],['OEM','OEM'],['WEB LẺ ĐƠN THƯỜNG','Web lẻ – Thường']]).map(function(k){ return '<option value="'+esc(k[0])+'"'+((DHCSThu?DHCSThu.tab:'KHO')===k[0]?' selected':'')+'>'+esc(k[1])+' (làn '+esc(dhLanTen(dhLanSo(k[0])))+')</option>'; }).join('')+'</select></label><label>Số lượng (sp) <small>(tính như gậy 2 khúc = 2 pcs)</small> <input id="dhCsSL" type="number" min="1" style="width:110px" value="'+(DHCSThu?DHCSThu.sl:'')+'"></label><label>Deadline <small>(để trống = web gợi ý)</small> <input id="dhCsDL" type="date" value="'+(DHCSThu?DHCSThu.dl:'')+'"></label><button class="btn sm" type="button" onclick="dhCSThu()">Tính</button>'+(DHCSThu?'<button class="btn sm" type="button" onclick="DHCSThu=null;dhVeLai()">Xoá</button>':'')+'</div>'+thu+'</div>';
   /* thử đẩy 1 đơn / 1 tên hàng lên trước mọi bậc -> các đơn khác lùi bao nhiêu ngày */
   var dsUt=[], utSeen={};
   don.forEach(function(g){ if(g.ma&&!utSeen['M|'+g.ma]){ utSeen['M|'+g.ma]=1; dsUt.push(g.ma); }
@@ -2055,6 +2064,8 @@ function dhVeCongSuat(){
     }
   }
   h+='<div class="card"><div style="font-weight:600;margin-bottom:4px">Thử đẩy một đơn lên ưu tiên</div><div class="dh-loc" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label>Mã đơn hoặc tên hàng <input id="dhUtGT" list="dhUtDs" style="width:300px;max-width:100%" placeholder="vd #31/10 hoặc GẬY …" value="'+esc(DHUT?DHUT.nhan:'')+'"></label><button class="btn sm" type="button" onclick="dhUTinh()">Tính</button>'+(DHUT?'<button class="btn sm" type="button" onclick="dhUTXoa()">Xoá</button>':'')+'</div><datalist id="dhUtDs">'+dsUt.slice(0,600).map(function(x){ return '<option value="'+esc(x)+'"></option>'; }).join('')+'</datalist>'+utKQ+'</div>';
+  h+='</details>';
+  var Pu=h.length;
   /* bảng đơn theo nhóm */
   var ten={tre:'Đã quá hạn',setre:'Chưa trễ nhưng dự kiến trễ',kip:'Dự kiến kịp hạn',khong:'Chưa có deadline',cho:'Trễ quá '+DH_TRE_MAX+' ngày – chờ kênh đặt hạn mới (chưa xếp lịch)'}, spDo=K.spDo;
   /* 21/11 (chủ dự án): bảng xếp THEO KÊNH (deadline sớm trước, nhãn tình trạng); thêm card THEO NGÀY ĐẾN HẠN; đơn LẺ + POD tách card riêng */
@@ -2105,7 +2116,8 @@ function dhVeCongSuat(){
     '<div><button class="btn sm" type="button" onclick="dhCSLuu()">Lưu</button></div>'+dhLnVe()+
     '<div style="border-top:1px solid var(--line);padding-top:8px"><b>Email báo cáo 7h30 sáng</b> (thứ 2 – thứ 7, trừ ngày lễ; gửi tới email tài khoản Ban điều hành; kèm báo cáo đầy đủ như bản gửi Giám đốc sản xuất – PDF + HTML): '+((DH.email||{}).bat!==false?'<span class="dh-han">đang bật</span>':'<span class="dh-han tre">đang tắt</span>')+((DH.email||{}).lan?' · lần gửi gần nhất '+dhNg(DH.email.lan):'')+
     '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" type="button" onclick="dhEmailBat('+((DH.email||{}).bat===false)+')">'+((DH.email||{}).bat===false?'Bật email':'Tắt email')+'</button><button class="btn sm" type="button" onclick="dhEmailThu()">Gửi thử ngay</button></div></div></div></details>';
-  h=h.slice(P2,P3)+h.slice(0,P2)+h.slice(P3);
+  /* 07/12 (ux-architect + chủ dự án Đợt 3): câu trả lời trước – cảnh báo thực đo + 3 ô → Thử nếu… → biểu đồ tải → bảng ngày dự kiến → ⚙; đoạn giả định gập vào ⓘ Cách tính */
+  h=h.slice(P0,P1)+'<details class="dh-doc"><summary>ⓘ Cách tính ngày dự kiến</summary>'+h.slice(0,P0)+'</details>'+h.slice(P2,Pu)+h.slice(P1,P2)+h.slice(Pu,P3)+h.slice(P3);
   return h;
 }
 /* ===== 07/11 (chủ dự án + quan-ly-van-hanh): BÁO CÁO LÃNH ĐẠO – PDF 2+ trang (đọc trên điện thoại) + Excel nhiều sheet (tra cứu)

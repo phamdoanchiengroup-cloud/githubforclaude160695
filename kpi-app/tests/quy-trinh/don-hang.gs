@@ -1740,7 +1740,8 @@ function dhGuiEmail_(thu) {
     if (o.dung) return;   // 17/11: đơn TẠM DỪNG không tính vào báo cáo email
     tongSl += o.sl; tongThieu += o.thieu; if (l !== 'PK' && l !== 'NOI') thieuSX += o.thieu;
     var k = o.maDon + '|' + o.tab, g = don[k] || (don[k] = { ma: o.maDon, kenh: o.kenh, nguoiDat: o.nguoiDat || '', sl: 0, thieu: 0, dl: '' });
-    g.sl += o.sl; g.thieu += o.thieu; if (o.thieu > 0 && o.dl && (!g.dl || o.dl < g.dl)) g.dl = o.dl;
+    var dlx = o.dl || (l !== 'PK' && l !== 'NOI' ? dhDlNgam_(o) : '');   // 07/12 (chủ dự án): đơn lẻ / POD quá hạn ngầm cũng tính trễ hạn trong email
+    g.sl += o.sl; g.thieu += o.thieu; if (o.thieu > 0 && dlx && (!g.dl || dlx < g.dl)) g.dl = dlx;
   });
   var ds = Object.keys(don).map(function(k) { return don[k]; }), soNgay = function(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5); };
   var tre = ds.filter(function(g) { return g.thieu > 0 && g.dl && g.dl < hn; }), sap = ds.filter(function(g) { return g.thieu > 0 && g.dl && g.dl >= hn && soNgay(hn, g.dl) <= 3; });
