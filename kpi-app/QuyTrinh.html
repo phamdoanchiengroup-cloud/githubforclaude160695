@@ -4472,7 +4472,7 @@ function hlVe(){
   if(typeof tabHienTai!=='undefined'&&tabHienTai!=='hl') return;
   var M=$('main'); if(!M) return;
   var dau='<div class="dh-dau" style="flex-wrap:wrap"><div style="flex:1 1 240px"><div class="ptitle">Hàng lẻ + POD</div><div class="dh-mota">'+(HL.d&&HL.d.luc?'Sheet đơn đọc lúc '+esc(HL.d.luc)+' · ':'')+'In UV → Hoàn thiện → Đóng gói → Gửi khách</div></div>'+
-    '<div class="hl-nut"><button class="btn pri" type="button" onclick="hlQuetMo()">📷 Quét</button> <button class="btn" type="button" onclick="hlInTem()">🖨 In tem</button> <button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳</button></div></div>';
+    '<div class="hl-nut"><button class="btn pri" type="button" onclick="hlQuetMo()">📷 Quét</button> <button class="btn" type="button" onclick="hlInTem()">🖨 In tem</button> <button class="btn" type="button" onclick="HL.d=null;hlTai(true)" title="Tải lại">⟳</button>'+(HL.d&&HL.d.chu?' <button class="btn" type="button" onclick="hlKiemTra()" title="Kiểm tra quyền ghi Sheet đơn (không sửa gì)">🔎 Kiểm tra quyền ghi Sheet</button>':'')+'</div></div>';
   if(!HL.d){ M.innerHTML=dau+'<div class="pdesc">Đang tải…</div>'; hlTai(); return; }
   if(HL.d.loi){ M.innerHTML=dau+'<div class="alert a-wn">'+esc(HL.d.loi)+'</div>'; return; }
   var ds=hlDs(), dem=function(f){ return ds.filter(f).length; }, hn=HL.d.hn;
@@ -4586,5 +4586,15 @@ function hlInTem(chiChon){
   '.hl-kq{max-height:45vh;overflow:auto}.hl-kqo{border-radius:8px;padding:8px 10px;margin:6px 0;border:2px solid var(--line)}.hl-kqo.dung{border-color:#1e7f5c}.hl-kqo.canh{border-color:#e08a1e}.hl-kqo.sai{border-color:#c0392b}.hl-kqma{font-size:20px;font-weight:800}.hl-kqsku{font-size:16px;font-weight:700}.hl-kqtt{margin-top:4px;font-weight:600}'+
   '.hl-kqnoi{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:9600;background:var(--panel,#fff);border-radius:12px;padding:10px;width:min(480px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.5)}';
   document.head.appendChild(st); })();
+
+/* 06/12: kiểm tra quyền ghi Sheet đơn thật (không sửa gì) – ban điều hành */
+function hlKiemTra(){ toast('Đang kiểm tra Sheet đơn…',true); call('hlKiemTraGhi',[],function(r){
+  if(!r||!r.ok){ toast((r&&r.msg)||'Không kiểm tra được'); return; }
+  var h='<div style="font-size:18px;font-weight:800;margin-bottom:4px">'+(r.dat?'✅ Web ghi / chuyển được trên Sheet đơn':'⚠ Có chỗ bị chặn')+'</div><div style="font-size:13px;color:var(--ink3)">Tài khoản chạy web: '+esc(r.ai||'(không đọc được)')+'</div>'+
+    r.kq.map(function(t){ return '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><b>'+esc(t.tab)+'</b> '+(t.loi.length?'<span style="color:#e05b4f">✗</span>':'<span style="color:#1e7f5c">✓</span>')+
+      '<div style="font-size:13px">'+Object.keys(t.cot).map(function(k){ return esc(k)+': '+(t.cot[k]?'"'+esc(t.cot[k])+'"':'<i>không có</i>'); }).join(' · ')+'</div>'+
+      (t.trong?'<div style="font-size:13px">Tab chưa có đơn – bỏ qua</div>':'')+'<div style="font-size:13px">Vùng khóa: '+(t.khoa.length?t.khoa.map(function(k){ return esc(k.loai)+(k.sua?' (web sửa được)':' <b style="color:#e05b4f">(web KHÔNG sửa được)</b>'); }).join(' · '):'không có')+'</div>'+
+      (t.loi.length?'<div style="color:#e05b4f;font-size:13px">'+t.loi.map(esc).join('<br>')+'</div>':'')+'</div>'; }).join('');
+  hlKqNoi({kq:[]}); var n=document.getElementById('hlKqN'); if(n) n.innerHTML=h+'<div style="text-align:right;margin-top:8px"><button class="btn sm" type="button" onclick="this.closest(\'#hlKqN\').remove()">Đóng</button></div>'; }); }
 window.__qtDaNap=true;
 </script>

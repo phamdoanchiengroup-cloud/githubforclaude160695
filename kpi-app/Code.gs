@@ -7775,7 +7775,7 @@ function danhSachVanPhong(token) {
   ds.sort(function(a, b) { return (thuTu[a.vaiTro] - thuTu[b.vaiTro]) || (a.HoTen < b.HoTen ? -1 : 1); });
   return sach_({ ok: true, ds: ds, muc: HS_MUC });
 }
-var KPI_BAN_MAY = '05/12/2026 21:14';   // giờ dựng Code.gs (22/10)
+var KPI_BAN_MAY = '05/12/2026 21:23';   // giờ dựng Code.gs (22/10)
 /* =====================================================================
    KỸ NĂNG (22/10, chủ dự án nhờ thiết kế + tham khảo chuyên gia nhân sự / đào tạo)
    - Danh mục: trưởng / phó phòng đề xuất kỹ năng của xưởng (tên, mô tả, tiêu chí đạt, công đoạn liên quan)
@@ -15349,4 +15349,29 @@ function hlXem(token, ma) {
   var ls = doc_(HL_SHEET).filter(function(r) { return String(r.Id) === id; }).map(function(r) { return { luc: hlNgay_(r.Luc), hd: String(r.HanhDong), bp: String(r.BoPhan || ''), ve: String(r.VeCD || ''), ai: String(r.HoTen || r.Nguoi || ''), gc: String(r.GhiChu || '') }; }).slice(-12);
   if (!x) return sach_({ ok: true, khong: true, ls: ls, msg: 'Cây này không còn trong đơn lẻ đang mở (đã giao xong và chuyển HT, hoặc tem cũ).' });
   return sach_({ ok: true, x: { ma: x.ma, sku: x.sku, ten: x.ten, custom: x.custom, kenh: x.kenh, k: x.k, n: x.n, han: x.han, tre: x.tre, st: x.lai ? 'LAI' : x.st, tt: x.lai ? 'Làm lại tại ' + ({ UV: 'In UV', HT: 'Hoàn thiện', DG: 'Đóng gói' }[x.lai]) : HL_TEN[x.st], lyDo: x.lyDo || '' }, ls: ls });
+}
+
+/* 06/12 (chủ dự án hỏi "có thực sự thao tác được trên Sheet không hay bị chặn"): KIỂM TRA KHÔNG SỬA GÌ – tài khoản chạy web, tab kênh lẻ + HT-<năm>,
+   cột sẽ ghi, vùng / trang bị khóa và tài khoản chạy web có được sửa không (canEdit), có xóa dòng được không (dòng giao với vùng khóa). Chỉ ban điều hành. */
+function hlKiemTraGhi(token) {
+  var q = hlQuyen_(token); if (q.loi) return q.loi;
+  if (!q.chu) return sach_({ ok: false, msg: 'Chỉ ban điều hành chạy kiểm tra.' });
+  var ss = SpreadsheetApp.openById(DH_SHEET_ID), kq = [], ai = '';
+  try { ai = Session.getEffectiveUser().getEmail() || ''; } catch (e) {}
+  var tabs = ss.getSheets().filter(function(sh) { return hlLaTab_(String(sh.getName()).trim()); }), ht = hlTabHT_(ss);
+  if (ht) tabs.push(ht);
+  tabs.forEach(function(sh) {
+    var ten = String(sh.getName()).trim(), m = dhMetaTab_(sh, ten), r = { tab: ten, cot: {}, khoa: [], loi: [] };
+    if (!m) { if (sh.getLastRow() > 3) r.loi.push('không đọc được dòng tiêu đề'); else r.trong = 1; kq.push(r); return; }   // tab chưa có đơn (vd POD-ECOMSTONE): bỏ qua
+    var hdr = sh.getRange(m.hdr, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];
+    [['UV', m.qty && m.qty.UV], ['Hoàn thiện', m.qty && m.qty.HT], ['Đóng gói', m.qty && m.qty.DG], ['Hàng đi', m.tra]].forEach(function(p) { r.cot[p[0]] = p[1] == null || p[1] < 0 ? '' : String(hdr[p[1]] || ''); if (!r.cot[p[0]] && ten === sh.getName() && hlLaTab_(ten)) r.loi.push('không thấy cột ' + p[0]); });
+    try {
+      sh.getProtections(SpreadsheetApp.ProtectionType.SHEET).forEach(function(p) { r.khoa.push({ loai: 'cả tab', mo: p.getDescription() || '', sua: p.canEdit() }); });
+      sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(function(p) { var g = p.getRange(); r.khoa.push({ loai: g ? g.getA1Notation() : 'vùng', mo: p.getDescription() || '', sua: p.canEdit() }); });
+    } catch (e) { r.loi.push('không đọc được vùng khóa: ' + String(e && e.message || e).slice(0, 80)); }
+    r.khoa.forEach(function(k) { if (!k.sua) r.loi.push('vùng khóa ' + k.loai + (k.mo ? ' (' + k.mo + ')' : '') + ' KHÔNG cho tài khoản chạy web sửa → không ghi / xóa dòng được'); });
+    kq.push(r);
+  });
+  if (!ht) kq.push({ tab: 'HT-' + Utilities.formatDate(new Date(), TZ_VN, 'yyyy'), cot: {}, khoa: [], loi: ['không có tab HT-<năm> → không tự chuyển được'] });
+  return sach_({ ok: true, ai: ai, kq: kq, dat: kq.every(function(r) { return !r.loi.length; }) });
 }
