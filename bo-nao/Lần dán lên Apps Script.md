@@ -4,6 +4,7 @@ Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Việc chờ chủ dự án]] · [[KPI Tổng quan và cách dựng]] · [[00 Mục lục]]
 
 ## Web KPI – đã dán (theo sheet thật đọc ngày 21/10)
+- **07/12 (6) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, QuyTrinh.html – Đợt 1 sửa lỗi rà soát đơn hàng (ngày hẹn đảo, deadline nhảy năm, tạm dừng báo trễ, công suất 310/350, đếm trùng đơn tháng hạn). – [[Nhật ký thay đổi]]
 - **07/12 (5) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html, DonBan.html – ngày dự kiến xong theo pcs/ngày + dành trước công suất cho đơn Lẻ + POD sẽ nhận thêm (TB 10 ngày làm). – [[Nhật ký thay đổi]]
 - **07/12 (4) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Index.html – ô ngày trên điện thoại Android không còn 2 ngày chồng nhau. – [[Nhật ký thay đổi]]
 - **07/12 (3) – CHỜ CẬP NHẬT bằng `2-CAP-NHAT.bat`**: Code.gs, Index.html, QuyTrinh.html – in tem hàng lẻ chỉ in cây đã tích chọn. – [[Nhật ký thay đổi]]

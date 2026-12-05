@@ -346,7 +346,7 @@ function dhDocTab_(sh, tab, nam, gioiHan, meta) {
     Object.keys(hong).forEach(function(k) { var x = dhSo_(row[hong[k]]); if (x > 0) o.hong[k] = Math.min(sl, x); });
     Object.keys(hen).forEach(function(k) { var x = dhNgay_(row[hen[k]], nam); if (x) (o.hen = o.hen || {})[k] = x; });
     dhP2Gan_(o, chang.PHOI != null ? row[chang.PHOI] : null, hen.PHOI != null ? row[hen.PHOI] : null, nam);   // 15/11: Phôi 2 nhánh (chuôi / ngọn)
-    if (cHanMoi >= 0) { var hm = dhNgay_(row[cHanMoi], nam); if (hm) { if (o.ngayDat && hm < o.ngayDat) hm = (Number(hm.slice(0, 4)) + 1) + hm.slice(4); o.hanMoi = hm; if (hm !== o.dl) { o.dlGoc = o.dl || ''; o.dl = hm; } } }   // 15/11 (chủ dự án): "Hạn mới HT đơn cũ" = deadline mới, thay deadline gốc ở mọi chỗ (cả email, bản chụp, thống kê máy chủ)
+    if (cHanMoi >= 0) { var hm = dhNgay_(row[cHanMoi], nam); if (hm) { if (o.ngayDat && hm < o.ngayDat) hm = (Number(hm.slice(0, 4)) + 1) + hm.slice(4); hm = dhDlTheoDat_(hm, o.ngayDat); o.hanMoi = hm; if (hm !== o.dl) { o.dlGoc = o.dl || ''; o.dl = hm; } } }   // 15/11 (chủ dự án): "Hạn mới HT đơn cũ" = deadline mới, thay deadline gốc ở mọi chỗ (cả email, bản chụp, thống kê máy chủ)
     if (cKenh >= 0) { var kc = dhKenhTen_(row[cKenh]); if (kc) o.kenhCot = kc; }
     if (nhom) o.kenhNhom = nhom;
     out.push(o);
@@ -415,8 +415,17 @@ function dhMaDon_(o, nam) {
     o.ngayDat = nam + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
     if (o.ngayDat > (DH_HOM_ || (DH_HOM_ = homNayVN_()))) o.ngayDat = (nam - 1) + o.ngayDat.slice(4);   // đặt tháng 12 năm trước
     if (o.dl && o.dl < o.ngayDat) o.dl = (Number(o.dl.slice(0, 4)) + 1) + o.dl.slice(4);
+    o.dl = dhDlTheoDat_(o.dl, o.ngayDat);
   }
   return o;
+}
+/* 05/12 rà soát: deadline không ghi năm đọc theo "năm gần hôm nay" (±6 tháng) nên đơn trễ lâu (đặt 10/05, hạn 20/05,
+   đọc ngày 01/12) bị đẩy sang 20/05 năm sau. Neo theo ngày đặt: hạn cách ngày đặt hơn 300 ngày mà lùi 1 năm vẫn
+   không trước ngày đặt -> lùi 1 năm. */
+function dhDlTheoDat_(dl, nd) {
+  if (!dl || !nd || !/^\d{4}-/.test(dl)) return dl;
+  var lui = (Number(dl.slice(0, 4)) - 1) + dl.slice(4);
+  return (Date.parse(dl) - Date.parse(nd) > 300 * 864e5 && lui >= nd) ? lui : dl;
 }
 /* ===== 14/11: giao/nhận theo bộ phận – dò 10 cột phụ cuối dòng, quyền theo xưởng của tài khoản ===== */
 function dhCotTheoDoi_(sh, nr, hr) {   // -> {tên cột: số cột 1-based} đã có trong Sheet (null nếu chưa tạo). hr = dòng tiêu đề (1-based)
@@ -717,7 +726,7 @@ function luuDonGiaoNhan(token, p) {
       if (p.cu && p.cu.hen !== undefined && p.cu.hen !== null && String(p.cu.hen) !== cuHen && !p.boQua)
         return sach_({ ok: false, xungDot: true, hienTai: { sl: H.qua[actor] == null ? 0 : H.qua[actor], hen: cuHen }, msg: 'Người khác vừa đổi hẹn ' + DH_BP_TEN[actor] + (cuHen ? ' (' + dhDMY_(cuHen) + ')' : ' (xóa hẹn)') + '. Xem lại rồi ghi đè nếu đúng.' });
       if (henMoi !== cuHen) {
-        if (henMoi) { var x = henMoi.split('-'); ghi.push([cHen, new Date(Number(x[0]), Number(x[1]) - 1, Number(x[2]), 12, 0, 0)]); }
+        if (henMoi) { var x = henMoi.split('-'); ghi.push([cHen, "'" + x[2] + '/' + x[1] + '/' + x[0]]); }   // 05/12 rà soát: ghi chữ dd/mm/yyyy (ghi kiểu Ngày thì dhNgay_ đảo ngày ≤ 12 thành tháng)
         else ghi.push([cHen, '']);
         doi.push('Hẹn ' + DH_BP_TEN[actor] + ': ' + (cuHen ? dhDMY_(cuHen) : '–') + ' → ' + (henMoi ? dhDMY_(henMoi) : '–'));
       }
@@ -1360,7 +1369,7 @@ function dhCongSuat_() {
   var o = null; try { o = JSON.parse(PropertiesService.getScriptProperties().getProperty('DH_CONG_SUAT') || 'null'); } catch (e) {}
   if (!o || typeof o !== 'object') o = {};
   var sp = Number(o.sp); if (!(sp >= 1 && sp <= 100000)) sp = DH_CS_MAC;
-  if (sp === 310 || sp === 350) sp = DH_CS_MAC;   // 16/11 tối: 310 / 350 là mặc định của bản cũ đã lỡ lưu -> theo mặc định mới (300); số khác giữ nguyên
+  if ((sp === 310 || sp === 350) && !o.v) sp = DH_CS_MAC;   // 05/12 rà soát: chỉ đổi bản lưu cũ (không có v); lưu mới (v: 2) giữ đúng số anh nhập   // 16/11 tối: 310 / 350 là mặc định của bản cũ đã lỡ lưu -> theo mặc định mới (300); số khác giữ nguyên
   var pcs = Number(o.pcs); if (!(pcs >= 1 && pcs <= 200000)) pcs = DH_PCS_MAC;   // 07/12: công suất tính deadline theo pcs
   var re = /^\d{4}-\d\d-\d\d$/, tay = Array.isArray(o.nghi) ? o.nghi.filter(function(x) { return Array.isArray(x) && re.test(String(x[0])); }).map(function(x) { return [String(x[0]), String(x[1] || '').slice(0, 60)]; }) : [];
   var lam = Array.isArray(o.lam) ? o.lam.filter(function(x) { return re.test(String(x)); }).map(String) : [];   // ngày làm bù (chủ nhật đi làm, hoặc ngày lễ tự tính mà công ty vẫn làm)
@@ -1427,7 +1436,7 @@ function luuCongSuat(token, o) {
   if (bad) return sach_({ ok: false, msg: 'Ngày không hợp lệ: ' + bad + ' (cần dạng năm-tháng-ngày).' });
   var gon = {}; nghi = nghi.filter(function(x) { if (gon[x[0]]) return false; gon[x[0]] = 1; return true; });
   var bpCs = o.bp && typeof o.bp === 'object' ? dhCsBP_(o.bp) : cu0.bp;   // 14/11: công suất từng bộ phận (hạn chuẩn) – web không gửi thì giữ số cũ
-  try { PropertiesService.getScriptProperties().setProperty('DH_CONG_SUAT', JSON.stringify({ sp: sp, pcs: pcs, nghi: nghi, lam: lam, bp: bpCs })); }
+  try { PropertiesService.getScriptProperties().setProperty('DH_CONG_SUAT', JSON.stringify({ sp: sp, pcs: pcs, nghi: nghi, lam: lam, bp: bpCs, v: 2 })); }
   catch (e) { return sach_({ ok: false, msg: 'Không lưu được.' }); }
   ghiLog_(q.me, 'Công suất đơn hàng', pcs + ' pcs/ngày (deadline) · ' + sp + ' sp/ngày (Đóng gói)', cu0.pcs + ' pcs/ngày', nghi.length + ' ngày nghỉ, ' + lam.length + ' ngày làm bù');
   return sach_({ ok: true, msg: 'Đã lưu công suất ' + pcs + ' pcs/ngày (tính deadline), mục tiêu Đóng gói ' + sp + ' sp/ngày và ' + nghi.length + ' ngày nghỉ.', cs: dhCongSuat_() });

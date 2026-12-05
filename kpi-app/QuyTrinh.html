@@ -1522,7 +1522,7 @@ function dhVeLai(){ if(typeof tabHienTai!=='undefined'&&tabHienTai==='dash'){ if
   if(typeof tabHienTai!=='undefined'&&tabHienTai==='dh') dhTrangVe(); else if(typeof tabHienTai!=='undefined'&&tabHienTai==='tk') tkVe(); else if(typeof tabHienTai==='undefined'||tabHienTai==='qt') qtVe(); }   /* 16/11 khuya: dữ liệu đơn tải xong ở nền không còn vẽ đè trang Quy trình lên tab khác (vd Đơn bán hàng) */   /* 07/11: tab chính Thống kê dùng chung dữ liệu Đơn hàng */
 function dhHomNay(){ var d=new Date(Date.now()+7*36e5); return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2); }   /* 16/11 rà soát: giờ Việt Nam (UTC+7) dù máy người xem đặt múi giờ khác */
 function dhCachNgay(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5); }
-function dhSt(o,hn){ if(o.thieu<=0&&o.daTra>0&&o.daTra>=o.sl)return 'daGiao'; if(o.thieu<=0)return 'sanSang'; if(o.dl&&o.dl<hn)return 'treHan'; return 'dangSX'; }
+function dhSt(o,hn){ if(o.thieu<=0&&o.daTra>0&&o.daTra>=o.sl)return 'daGiao'; if(o.thieu<=0)return 'sanSang'; if(o.dung)return 'tamDung'; /* 05/12 rà soát: đơn tạm dừng không bị ghi đè thành Trễ hạn */ if(o.dl&&o.dl<hn)return 'treHan'; return 'dangSX'; }
 function dhNg(d){ return d?d.slice(8,10)+'/'+d.slice(5,7):'–'; }
 /* 07/11 (chủ dự án): thanh % hoàn thành 2 màu cho mọi đơn – đậm = đã xong (đặt − còn thiếu), nhạt = đang làm ở các xưởng
    (đã ghi "đã qua" ở ít nhất 1 xưởng nhưng chưa xong). Mẫu số = SL đặt. */
@@ -1716,9 +1716,11 @@ function dhHTThang(th){   /* đơn có hạn trong tháng: đã chuyển HT (đ�
   var con=Object.keys(mo).map(function(k){return mo[k]}).filter(function(g){ return String(g.dl||g.dlAll).slice(0,7)===th; });
   var htA=Object.keys(ht).map(function(k){return ht[k]}), sum=function(a,f){return a.reduce(function(s,g){return s+g[f]},0)};
   var dang=con.filter(function(g){return g.thieu>0}), du=con.filter(function(g){return g.thieu<=0});
+  /* 05/12 rà soát: đơn đã chuyển HT một phần, phần còn lại vẫn ở tab kênh -> chỉ đếm 1 đơn (trước đếm 2) */
+  var nTrung=con.filter(function(g){ return ht[g.ma+'|'+g.kenh]; }).length;
   return {thang:th, ht:htA, huy:huyA, nHuy:huyA.length, slHuy:sum(huyA,'slHuy')+sum(htA,'slHuy'), dongHuyLe:htA.filter(function(g){return g.dongHuy>0}).length, nHT:htA.length, slHT:sum(htA,'sl'), giao:sum(htA,'sl')-sum(htA,'thieu'), giaoThieu:htA.filter(function(g){return g.thieu>0}).length, thieuHT:sum(htA,'thieu'),
-    du:du, dang:dang, tre:dang.filter(function(g){return g.dl<hn}).length, tong:htA.length+con.length,
-    xongPct:(htA.length+con.length)?Math.round((htA.length+du.length)/(htA.length+con.length)*100):null, fill:sum(htA,'sl')?Math.floor((sum(htA,'sl')-sum(htA,'thieu'))/sum(htA,'sl')*1000)/10:null};
+    du:du, dang:dang, tre:dang.filter(function(g){return g.dl<hn}).length, tong:htA.length+con.length-nTrung, trung:nTrung,
+    xongPct:(htA.length+con.length-nTrung)?Math.round((htA.length-nTrung+du.length)/(htA.length+con.length-nTrung)*100):null, fill:sum(htA,'sl')?Math.floor((sum(htA,'sl')-sum(htA,'thieu'))/sum(htA,'sl')*1000)/10:null};
 }
 function dhVeSanLuong(){
   if(!DHDG) dhTaiDG(); if(!DHHT) dhTaiHT(false);
