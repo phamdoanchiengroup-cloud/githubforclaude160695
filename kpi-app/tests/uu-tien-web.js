@@ -22,10 +22,11 @@ r = c.__goi('luuUuTienDon', gd, { maDon: '#M-01/11', tab: 'OEM', bat: false }); 
 console.log('1b. Máy chủ – sửa deadline đơn (15/11 tối)');
 r = c.__goi('luuBangDon', tp, { ds: [{ tab: 'OEM', dong: 2, ten: 'GAY NOVA X1 MAU DO', dl: { cu: '2026-12-30', moi: '2027-01-15' } }] }); ok(!r.ok, 'trưởng phòng không sửa được deadline đơn', r);
 r = c.__goi('luuBangDon', gd, { ds: [{ tab: 'OEM', dong: 2, ten: 'GAY NOVA X1 MAU DO', dl: { cu: '2026-12-20', moi: '2027-01-15' } }] }); ok(!r.ok && r.xungDot, 'deadline trong Sheet khác số web đang thấy → báo xung đột', r);
-r = c.__goi('luuBangDon', c.__phienDai(tk('C077')), { ds: [{ tab: 'OEM', dong: 2, ten: 'GAY NOVA X1 MAU DO', dl: { cu: '2026-12-30', moi: '2027-01-15' } }] });
+r = c.__goi('luuBangDon', c.__phienDai(tk('C077')), { ds: [{ tab: 'OEM', dong: 2, ten: 'GAY NOVA X1 MAU DO', dl: { cu: '2026-12-30', moi: '2027-01-15' } }] }); ok(!r.ok, '07/12: C077 chỉ xem tab Đơn hàng – không sửa deadline', r);
+r = c.__goi('luuBangDon', c.__phienDai(tk('C056')), { ds: [{ tab: 'OEM', dong: 2, ten: 'GAY NOVA X1 MAU DO', dl: { cu: '2026-12-30', moi: '2027-01-15' } }] });
 const oDl = c.__goi('layDonHangXuong', gd, true).don.find(o => o.maDon === '#M-01/11');
-ok(r.ok && r.n === 1 && oDl.dl === '2027-01-15' && String(c.__ngoai[c.DH_SHEET_ID].sheets.OEM[1][5]).indexOf('15/01/2027') >= 0, 'Phó GĐ C077 ghi deadline mới vào cột DEADLINE của Sheet, web đọc lại đúng (sang năm 2027)', [r, oDl && oDl.dl, c.__ngoai[c.DH_SHEET_ID].sheets.OEM[1]]);
-ok(c.dhCoNote_({ maNV: 'C077' }) && c.dhCoUu_({ maNV: 'C056' }), 'C077 sửa được Note; C056 (Phó GĐ SX) gắn ưu tiên / sửa deadline');
+ok(r.ok && r.n === 1 && oDl.dl === '2027-01-15' && String(c.__ngoai[c.DH_SHEET_ID].sheets.OEM[1][5]).indexOf('15/01/2027') >= 0, 'Phó GĐ SX C056 ghi deadline mới vào cột DEADLINE của Sheet, web đọc lại đúng (sang năm 2027)', [r, oDl && oDl.dl, c.__ngoai[c.DH_SHEET_ID].sheets.OEM[1]]);
+ok(!c.dhCoNote_({ maNV: 'C077' }) && c.dhCoUu_({ maNV: 'C056' }), '07/12: C077 không sửa Note (chỉ xem); C056 (Phó GĐ SX) gắn ưu tiên / sửa deadline');
 (async () => {
   console.log('2. Web');
   const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1300, height: 900 } }), er = []; pg.on('pageerror', e => er.push(e.message));

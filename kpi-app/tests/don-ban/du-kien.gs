@@ -51,7 +51,8 @@ function dbkMoPhong_(G, them, cs, ut) {   // G = dbkGiau_(); them = đơn thử 
   var ks = function(k) { var z = k2(k); return z ? [z.c, z.n].filter(Boolean) : (k ? [String(k)] : []); };
   var sim = function(o, g, uu, dau, i) {
     var route = o ? (o.btp || []) : ['PHOI', 'SON', 'TARO', 'UV', 'HT', 'TIP', 'DG'], co = function(k) { return route.indexOf(k) >= 0; };
-    var need = o ? o.thieu : (g.thieu || 0), sl = o ? (Number(o.sl) || need) : need, base = Math.max(0, sl - need), qua = (o && o.qua) || {}, P2 = (o && o.p2) || null;
+    var need = o ? o.thieu : (g.thieu || 0), sl = o ? (Number(o.sl) || need) : need, base = Math.max(0, sl - need), kp = o ? dhPcsDong_(o) : 2, qua = (o && o.qua) || {}, P2 = (o && o.p2) || null;
+    /* 07/12: kp = pcs / sp (đơn thử không dòng: tính như gậy 2 khúc) */
     var mot = !!o && (((o.pl || {}).loai === 'GAY1K') || (route.indexOf('TARO') < 0 && route.indexOf('SON') >= 0 && route.indexOf('TIP') >= 0));
     var laN = !mot && (co('TARO') || co('TIP')), laC = !mot && (co('SON') || co('UV') || !laN), ch = [];
     var oD = o && o.dn && o.dn.o ? ks(o.dn.o)[0] : '';
@@ -65,7 +66,7 @@ function dbkMoPhong_(G, them, cs, ut) {   // G = dbkGiau_(); them = đơn thử 
       ch.push(st.map(function(k, j) { return Math.min(need, Math.max(0, dd[j] - base)); }));
     });
     var tien = 0, nb = 0; ch.forEach(function(x) { x.forEach(function(y) { tien += need ? y / need : 0; nb++; }); });
-    return { o: o, ly: o ? lyDo(o) : '', g: g, lan: lanSo(o ? o.tab : g.tab), uu: dau ? 0 : (+uu || 2), han: (o && ((o.hanRieng && o.hanRieng.han) || o.dl || dlNgam(o))) || g.dl || '9999', i: i, need: need, dg: 0, eta: '', tien: nb ? tien / nb : 0 };
+    return { o: o, ly: o ? lyDo(o) : '', g: g, lan: lanSo(o ? o.tab : g.tab), uu: dau ? 0 : (+uu || 2), han: (o && ((o.hanRieng && o.hanRieng.han) || o.dl || dlNgam(o))) || g.dl || '9999', i: i, need: need * kp, dg: 0, eta: '', tien: nb ? tien / nb : 0 };
   };
   /* nhóm đơn như dhCSDon: dòng còn thiếu, không phải phụ kiện / hàng nối, gom theo mã đơn + tab */
   var m = {}, ds = [];
@@ -79,26 +80,26 @@ function dbkMoPhong_(G, them, cs, ut) {   // G = dbkGiau_(); them = đơn thử 
     g.dong.forEach(function(o) { if (o.dl && dbkCach_(o.dl, hn) > DBK_TRE_MAX && !dau) { cho += o.thieu; return; } co = true; L.push(sim(o, g, bac(o), dau, i++)); });
     if (!co && !cho) L.push(sim(null, g, g.bac0 || 2, dau, i++)); });
   L.sort(function(a, b) { return (a.uu - b.uu) || String(a.han).localeCompare(String(b.han)) || ((b.tien || 0) - (a.tien || 0)) || (a.i - b.i); });
-  var SP = cs.sp || DH_CS_MAC, lan = {}, con = L.length, ngay = thu(hn, 1), E = 1e-6;
+  var SP = cs.pcs || DH_PCS_MAC, LE = Math.min(SP, Math.max(0, Number(cs.leDK && cs.leDK.pcs) || 0)), lan = {}, con = L.length, ngay = thu(hn, 1), E = 1e-6;   // 07/12: pcs/ngày, trừ trước phần Lẻ + POD dự kiến nhận thêm
   LAN5.forEach(function(x) { lan[x[0]] = L.filter(function(l) { return l.lan === x[0]; }); });
   var lam = function(a, lim) { for (var j = 0; j < a.length && lim > E; j++) { var l = a[j]; if (l.eta) continue; var q = Math.min(l.need - l.dg, lim); if (q > E) { l.dg += q; lim -= q; } } return lim; };
   var conViec = function(k) { return lan[k].some(function(l) { return !l.eta && l.dg < l.need - E; }); };
   for (var t = 0; t < 800 && con > 0; t++) {
-    var du = 0; LAN5.forEach(function(x) { du += lam(lan[x[0]], SP * x[1]); });
+    var du = 0; LAN5.forEach(function(x) { du += lam(lan[x[0]], (SP - LE) * x[1]); });
     LANDU.forEach(function(k) { if (du > E) du = lam(lan[k], du); });   // 17/11 tối: phần dư dồn Dealer → Kho → OEM → A Đông → Lẻ + POD
     L.forEach(function(l) { if (!l.eta && l.dg >= l.need - E) { l.eta = ngay; con--; } });
     ngay = thu(cong(ngay, 1), 1);
   }
   var out = {}; ds.forEach(function(g) { out[g.ma + '|' + g.tab] = { ma: g.ma, tab: g.tab, eta: '', thu: g.thu ? 1 : 0 }; });
   L.forEach(function(l) { var x = out[l.g.ma + '|' + l.g.tab]; var e = l.eta || '9999-12-31'; if (e > x.eta) x.eta = e; });
-  return { m: out, L: L, lan5: LAN5, sp: SP, hn: hn, cong2: function(d) { return thu(cong(d, 1), DBK_DU_PHONG); }, congN: function(d, n) { return thu(cong(d, 1), n); } };
+  return { m: out, L: L, lan5: LAN5, sp: SP, le: LE, hn: hn, cong2: function(d) { return thu(cong(d, 1), DBK_DU_PHONG); }, congN: function(d, n) { return thu(cong(d, 1), n); } };
 }
 /* ngày dự kiến cho Bán hàng (đã cộng 2 ngày làm): { eta: 'yyyy-mm-dd' | '', cho: 1 nếu dòng trễ > 30 ngày chưa có hạn mới (không xếp lịch) }. Đơn đã xong hết: không có trong mô phỏng -> null */
 function dbkHien_(x, R) { if (!x) return null; if (!x.eta || x.eta >= '9999') return { eta: '', cho: 1 }; return { eta: R.cong2(x.eta), goc: x.eta }; }   // eta rỗng = mọi dòng trễ > 30 ngày (không xếp lịch)
 /* gắn ngày dự kiến vào danh sách đơn của layDonBan (out = dbWeb_ đã có .td). d = dhDocDon_() đã đọc sẵn */
 function dbkGanDuKien_(out, d) {
   if (!d) return;
-  var cs = dhCongSuat_(), G = null, R = null, cache = CacheService.getScriptCache(), ky = [d.luc || '', cs.sp, (d.phuDs || []).length], tl = 0, ts = 0;
+  var cs = dhCongSuat_(), G = null, R = null, cache = CacheService.getScriptCache(), ky = [d.luc || '', cs.pcs, cs.leDK ? cs.leDK.pcs : '', (d.phuDs || []).length], tl = 0, ts = 0;
   (d.don || []).forEach(function(o) { tl += o.thieu || 0; ts += o.sl || 0; }); ky.push((d.don || []).length, tl, ts);
   try { ky.push(JSON.stringify([cs.lan.pt, cs.lan.du, cs.lan.kenh])); } catch (eL) {}   // 17/11 khuya: đổi chia làn -> tính lại
   try { var uwK = Object.keys(dhUuWebDoc_()).sort().join(','); ky.push(uwK.length, uwK.slice(-40)); } catch (eU) {}   // 17/11 khuya: gắn / bỏ ★ (vd duyệt đề nghị ưu tiên) -> tính lại   // dữ liệu đổi (duyệt / hủy / nhập số) -> khóa nhớ tạm đổi
@@ -142,7 +143,7 @@ function layBangDonNhaMay(token) {
     tk = Object.keys(theo).sort(function(a, b) { var ta = thu[a] != null ? thu[a] : 99, tb = thu[b] != null ? thu[b] : 99; return (ta - tb) || a.localeCompare(b); }).map(function(t) { return ra(theo[t]); });
     tk.push(ra(tong));
   } catch (eTK) { tk = []; }
-  return sach_({ ok: true, luc: d.luc || '', het: het ? 1 : 0, n: ds.length, kenh: dbKenh_(), tk: tk, duKin: DBK_DU_KIN, cs: dhCongSuat_().sp,
+  return sach_({ ok: true, luc: d.luc || '', het: het ? 1 : 0, n: ds.length, kenh: dbKenh_(), tk: tk, duKin: DBK_DU_KIN, cs: dhCongSuat_().pcs, leDK: (function() { var z = dhCongSuat_().leDK; return z ? z.pcs : 0; })(),
     pct: dbxPctDon_(d.don || []), doiHan: dthDs_(),   // 21/11 (chủ dự án): thanh % hoàn thành theo từng đơn
     ds: dbxTheDs_(d.don || [], thu).slice(0, DBK_BANG_MAX).map(function(o) { return [o.tab, String(o.maDon || ''), o.ten, o.sl || 0, o.dl || '', o.dung ? 1 : 0, o.hanRieng ? o.hanRieng.han : '', Math.max(0, o.thieu || 0), Math.max(0, Number(o.kho) || 0), Math.max(0, Number(o.daTra) || 0)]; }) });   // [8] tồn kho + đóng gói · [9] đã trả khách (22/11)   // [5] tạm dừng · [6] hạn riêng (21/11) · [7] còn thiếu (22/11: chủ dự án cho Bán hàng xem Đặt / Thiếu / Giao như ORDER·FLOW)
 }

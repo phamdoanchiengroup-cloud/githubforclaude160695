@@ -5,6 +5,10 @@ Liên quan: [[Quyết định của chủ dự án]] · [[Quyết định – KP
 Phần "Đơn hàng" tách từ [[Quyết định của chủ dự án]] ngày 29/11/2026 (giữ nguyên chữ, chỉ chuyển chỗ). Mảng này: Đơn hàng, Order-Flow, kênh / làn / hạn / ưu tiên, Thống kê đơn. Mục cũ có nhiều mảng thì mỗi file giữ phần thuộc mảng mình, tiêu đề ghi "– phần thuộc mảng này".
 
 
+## Công suất theo pcs + dành trước cho Lẻ + POD (07/12/2026)
+- Ngày dự kiến xong (web + Bán hàng) tính theo **pcs/ngày** (mặc định 600; gậy 2 khúc = 2 pcs, 1 khúc / ngọn / chuôi = 1, COMBOMAX = 3). Ô sp/ngày cũ chỉ còn là mục tiêu Đóng gói cho báo cáo.
+- Mỗi ngày **dành trước** pcs cho đơn Lẻ + POD sẽ nhận thêm = tổng pcs Lẻ + POD đặt trong **10 ngày làm gần nhất** (đơn đặt chủ nhật vẫn cộng) ÷ 10; **không cho ghi đè tay** (chủ dự án chọn). Phần còn lại chia 5 làn như cũ.
+
 ## Quyền xem theo người (07/12/2026)
 - **Phó GĐ Lê Công Hiếu (C077): tab Đơn hàng chỉ xem** – không sửa, không ghi Note, không gắn ★ / hạn riêng; không dùng Nhật ký, Kế hoạch vật tư, Bàn giao xưởng, Duyệt định mức, Nhân sự. Danh sách ở `CHAN_NV` (tests/chan-nv/chan-nv.gs) + `CHAN_NV_WEB`.
 - **Tài khoản Bán hàng: tab Hàng lẻ + POD chỉ xem** (cả 3 kênh lẻ), tra cứu theo mã đơn, không thấy tên người quét.

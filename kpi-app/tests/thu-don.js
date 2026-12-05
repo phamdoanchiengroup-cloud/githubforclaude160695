@@ -39,7 +39,7 @@ function webMoPhong(DHd, hn, them, ut) {
     return src.slice(i + 1, j + 1); };
   const bien = src.split('\n').filter(s => /^var (DH_TAB_BAC1|DH_LE_TAB|DH_HAN_LE|DH_LAN_MIN|DH_SIM_C|DH_CS_DON|DH_LAN5|DH_LAN_DU|DH_LAN_KENH)\b/.test(s)).join('\n');
   const ham = ['dhCachNgay', 'dhCS', 'dhNgayCong', 'dhLaNgayLam', 'dhSoNgayLam', 'dhNgayLamThu', 'dhLaSX', 'dhGomDon', 'dhTenChuan', 'dhUuTen', 'dhLaUu', 'dhTreTen', 'dhBacDong', 'dhBac',
-    'dhHanLeN', 'dhCongNgayLam', 'dhLanLe', 'dhLaLe', 'dhLan1', 'dhDlNgam', 'dhQua30', 'dhLa1K', 'dhBRoute', 'dhK2', 'dhKs', 'dhSimDong', 'dhMoPhong', 'dhCSDon', 'dhLanSo', 'dhLanNap'].map(lay).join('\n');
+    'dhHanLeN', 'dhCongNgayLam', 'dhLanLe', 'dhLaLe', 'dhLan1', 'dhDlNgam', 'dhQua30', 'dhLa1K', 'dhBRoute', 'dhK2', 'dhKs', 'dhPcs', 'dhLeDK', 'dhSimDong', 'dhMoPhong', 'dhCSDon', 'dhLanSo', 'dhTabK', 'dhLanNap'].map(lay).join('\n');
   const ctx = { DH: DHd, DHHT: null, HN: hn, them, ut: ut || null, kq: null }; vm.createContext(ctx);
   vm.runInContext(bien + '\n' + ham + '\nfunction dhHomNay(){ return HN; }\nkq = dhMoPhong(dhCSDon(), them, ut);', ctx);
   const m = {}; ctx.kq.forEach(g => { m[g.ma + '|' + g.tab] = g.eta; }); return m;
@@ -143,8 +143,8 @@ const D1 = c.__goi('layDonHangXuong', own, true), e1 = webMoPhong(D1, hn, null),
 const lech7 = Object.keys(e1).filter(z => (R7.m[z] || {}).eta !== e1[z]);
 ok(D1.cs.lan && !lech7.length && Object.keys(e1).some(z => e1[z] !== e0[z]), 'web nhận cấu hình mới; ngày xong máy chủ trùng web 100% với tỷ lệ mới (và khác trước)', lech7.slice(0, 3).map(z => [z, e1[z], R7.m[z]]));
 r = c.__goi('thuDonBH', B1, { loai: 'NHAN', tab: 'OEM', sl: 100 }); ok(r.ok && r.lan === 'Dealer', 'Bán hàng thử đơn OEM → xếp vào làn Dealer theo cấu hình', r.lan);
-r = c.__goi('layDonBan', B1); ok(r.lanTxt === 'Lẻ + POD 10% · Dealer 30% · Kho 40% · OEM 0% · A Đông 20%', 'trang Bán hàng hiện tỷ lệ mới: ' + r.lanTxt, r.lanTxt);
-r = c.__goi('layLichSuLan', own); ok(r.ok && r.ls.length === 1 && /OEM → Dealer/.test(r.ls[0].kenh) && /A Đông → Dealer/.test(r.ls[0].du), 'lịch sử đổi làn: cũ → mới, thứ tự dư, kênh đổi làn', r.ls);
+r = c.__goi('layDonBan', B1); ok(r.lanTxt === 'Lẻ + POD 10% · Dealer 30% · Kho 40% · OEM 0% · Nội địa 20%', 'trang Bán hàng hiện tỷ lệ mới: ' + r.lanTxt, r.lanTxt);
+r = c.__goi('layLichSuLan', own); ok(r.ok && r.ls.length === 1 && /OEM → Dealer/.test(r.ls[0].kenh) && /Nội địa → Dealer/.test(r.ls[0].du), 'lịch sử đổi làn: cũ → mới, thứ tự dư, kênh đổi làn', r.ls);
 r = c.__goi('luuLanCongSuat', own, { pt: [10, 20, 50, 5, 15], du: [2, 3, 4, 5, 1], kenh: { OEM: 4 } }); ok(r.ok && !Object.keys(r.cs.lan.kenh).length, 'về mặc định 10·20·50·5·15', r.cs && r.cs.lan);
 
 console.log('\n8. Vì sao đơn này xong ngày này');
@@ -155,10 +155,10 @@ r = c.__goi('viSaoDonBH', B1, { ma: maVs, tab: 'KHO' });
 const R8 = c.dbkMoPhong_(c.dbkGiau_(c.dhDocDon_(false)), null, c.dhCongSuat_()), L8 = R8.L.filter(l => l.lan === 3);
 const keo8 = R8.L.filter(l => l.g.ma === maVs && l.g.tab === 'KHO').reduce((a, l) => (l.eta || '9999') > (a.eta || '9999') ? l : a);
 const truoc8 = L8.slice(0, L8.indexOf(keo8)).filter(l => !(l.g.ma === maVs && l.g.tab === 'KHO')).reduce((a, l) => a + l.need, 0);
-ok(r.ok && r.lanTen === 'Kho' && r.pct === 50 && r.spNgay === 150 && r.xong === w8[kVs] && r.xong2 === R8.cong2(w8[kVs]), 'đơn Kho xong muộn nhất ' + maVs + ': làn Kho 50% = 150 sp/ngày, ngày xong = bảng web ' + w8[kVs], r);
+ok(r.ok && r.lanTen === 'Kho' && r.pct === 50 && r.spTong === 600 && r.sp === 600 - r.le && r.spNgay === Math.round((600 - r.le) * 0.5) && r.xong === w8[kVs] && r.xong2 === R8.cong2(w8[kVs]), 'đơn Kho xong muộn nhất ' + maVs + ': làn Kho 50% × (600 pcs − ' + r.le + ' dành cho Lẻ + POD dự kiến) = ' + r.spNgay + ' pcs/ngày, ngày xong = bảng web ' + w8[kVs], r);
 ok(r.spTruoc === truoc8 && r.nTruoc > 0 && r.truoc.every(z => z.sp > 0 && z.ly && z.kenh) && r.truoc.every((z, i, a) => !i || a[i - 1].sp >= z.sp), 'hàng xếp trước dòng cuối trong làn: ' + r.spTruoc + ' sp của ' + r.nTruoc + ' đơn, có lý do từng đơn, lớn trước', r.truoc && r.truoc.slice(0, 3));
 ok(r.dong.length >= 1 && r.dong.filter(z => z.keo).length === 1 && r.dong[0].keo === 1 && r.keo.sp > 0, 'từng dòng hàng + đánh dấu đúng 1 dòng kéo ngày xong (xong muộn nhất)', r.dong && r.dong.slice(0, 3));
-ok(r.ngayLan === Math.ceil((r.spTruoc + r.spMinh) / 150), 'ước số ngày làm nếu chỉ dùng phần của làn = (trước + của đơn) ÷ 150', [r.ngayLan, r.spTruoc, r.spMinh]);
+ok(r.ngayLan === Math.ceil((r.spTruoc + r.spMinh) / ((600 - r.le) * 0.5)), 'ước số ngày làm nếu chỉ dùng phần của làn = (trước + của đơn) ÷ phần pcs của làn', [r.ngayLan, r.spTruoc, r.spMinh]);
 const kTre = Object.keys(w8).find(z => !w8[z]); const mTre = kTre.split('|');
 r = c.__goi('viSaoDonBH', gd, { ma: mTre[0], tab: mTre[1] }); ok(r.ok && r.khong && /30 ngày/.test(r.msg), 'đơn mọi dòng trễ > 30 ngày → giải thích "chưa có hạn mới, không xếp lịch"', r);
 r = c.__goi('viSaoDonBH', gd, { ma: '#KHO-DUNG-02/11', tab: 'KHO' }); ok(r.ok && (r.khong ? /TẠM DỪNG|không còn/.test(r.msg) : true), 'đơn tạm dừng / không còn hàng → báo rõ', r);

@@ -79,7 +79,7 @@ function thuDonBH(token, p) {
     var ma = '(thử) đơn mới', k = ma + '|' + tab;
     var R1 = dbkMoPhong_(B.G, { ma: ma, tab: tab, thieu: sl, dl: '', bac: 2 }, B.cs), cuoi = (R1.m[k] || {}).eta || '';
     if (!cuoi || cuoi >= '9999') return sach_({ ok: false, msg: 'Chưa tính được – thử lại sau.' });
-    var out = { ok: true, loai: 'NHAN', tab: tab, kenh: kenh[1], lan: DBT_LAN_TEN[dbtLan_(tab)], sl: sl, dl: dl, cuoi: cuoi, hen: R1.congN(cuoi, DBK_DU_KIN), du: DBK_DU_KIN, cs: B.cs.sp };
+    var out = { ok: true, loai: 'NHAN', tab: tab, kenh: kenh[1], lan: DBT_LAN_TEN[dbtLan_(tab)], sl: sl, dl: dl, cuoi: cuoi, hen: R1.congN(cuoi, DBK_DU_KIN), du: DBK_DU_KIN, cs: B.cs.pcs };
     if (dl) {
       var R2 = dbkMoPhong_(B.G, { ma: ma, tab: tab, thieu: sl, dl: dl, bac: 2 }, B.cs), e2 = (R2.m[k] || {}).eta || '', biTre = 0;
       Object.keys(R2.m).forEach(function(x) { if (x === k) return; var a = B.R0.m[x], g = R2.m[x], n = B.N[x] || {}; if (a && n.dl && a.eta && a.eta <= n.dl && g.eta > n.dl) biTre++; });
@@ -180,10 +180,10 @@ function dbvTinh_(R, ma, tab) {
   var dong = minh.map(function(l) { return { ten: l.o ? l.o.ten : '(đơn thử)', sp: l.need, han: l.han < '9999' ? l.han : '', ly: l.uu === 1 ? (l.ly || 'bậc ưu tiên') : '', xong: l.eta, xong2: l.eta ? R.cong2(l.eta) : '', keo: l === keo ? 1 : 0 }; })
     .sort(function(a, b) { return String(b.xong).localeCompare(String(a.xong)); });
   var cho = 0, choDong = []; (minh[0].g.dong || []).forEach(function(o) { if (o.dl && dbkCach_(o.dl, R.hn) > DBK_TRE_MAX) { cho += o.thieu; choDong.push(o.ten); } });
-  return { lan: keo.lan, lanTen: ten[keo.lan], pct: Math.round(pct * 100), spNgay: Math.round(R.sp * pct), sp: R.sp,
+  return { lan: keo.lan, lanTen: ten[keo.lan], pct: Math.round(pct * 100), spNgay: Math.round((R.sp - (R.le || 0)) * pct), sp: R.sp - (R.le || 0), le: R.le || 0, spTong: R.sp,   // 07/12: số đều là pcs
     xong: keo.eta, xong2: keo.eta ? R.cong2(keo.eta) : '', keo: { ten: keo.o ? keo.o.ten : '', sp: keo.need, han: keo.han < '9999' ? keo.han : '', ly: keo.uu === 1 ? (keo.ly || 'bậc ưu tiên') : '' },
     spTruoc: spTruoc, spMinh: spMinh, nTruoc: ds.length, truoc: ds.slice(0, DBV_TRUOC_MAX), dong: dong.slice(0, 60), nDong: dong.length,
-    ngayLan: pct > 0 ? Math.ceil((spTruoc + spMinh) / (R.sp * pct)) : 0, cho: cho, choDong: choDong.slice(0, 10), hn: R.hn };
+    ngayLan: pct > 0 && R.sp > (R.le || 0) ? Math.ceil((spTruoc + spMinh) / ((R.sp - (R.le || 0)) * pct)) : 0, cho: cho, choDong: choDong.slice(0, 10), hn: R.hn };
 }
 function viSaoDonBH(token, p) {
   var q = dbQuyen_(token); if (q.loi) return q.loi;

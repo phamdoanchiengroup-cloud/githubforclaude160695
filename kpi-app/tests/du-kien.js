@@ -37,7 +37,7 @@ function webMoPhong(DHd, hn, them) {
     return src.slice(i + 1, j + 1); };
   const bien = src.split('\n').filter(s => /^var (DH_TAB_BAC1|DH_LE_TAB|DH_HAN_LE|DH_LAN_MIN|DH_SIM_C|DH_CS_DON|DH_LAN5|DH_LAN_DU|DH_LAN_KENH)\b/.test(s)).join('\n');
   const ham = ['dhCachNgay', 'dhCS', 'dhNgayCong', 'dhLaNgayLam', 'dhSoNgayLam', 'dhNgayLamThu', 'dhLaSX', 'dhGomDon', 'dhTenChuan', 'dhUuTen', 'dhLaUu', 'dhTreTen', 'dhBacDong', 'dhBac',
-    'dhHanLeN', 'dhCongNgayLam', 'dhLanLe', 'dhLaLe', 'dhLan1', 'dhDlNgam', 'dhQua30', 'dhLa1K', 'dhBRoute', 'dhK2', 'dhKs', 'dhSimDong', 'dhMoPhong', 'dhCSDon', 'dhLanSo', 'dhLanNap', 'dhTabK'].map(lay).join('\n');
+    'dhHanLeN', 'dhCongNgayLam', 'dhLanLe', 'dhLaLe', 'dhLan1', 'dhDlNgam', 'dhQua30', 'dhLa1K', 'dhBRoute', 'dhK2', 'dhKs', 'dhPcs', 'dhLeDK', 'dhSimDong', 'dhMoPhong', 'dhCSDon', 'dhLanSo', 'dhLanNap', 'dhTabK'].map(lay).join('\n');
   const ctx = { DH: DHd, DHHT: null, HN: hn, them, kq: null }; vm.createContext(ctx);
   vm.runInContext(bien + '\n' + ham + '\nfunction dhHomNay(){ return HN; }\nkq = dhMoPhong(dhCSDon(), them);', ctx);
   const m = {}; ctx.kq.forEach(g => { m[g.ma + '|' + g.tab] = g.eta; }); return m;
@@ -56,6 +56,21 @@ ok(k.some(z => !web[z]), 'có đơn trễ > 30 ngày không xếp lịch (chờ 
 const thu = { ma: '(thử) X', tab: 'OEM', thieu: 250, dl: '2026-12-20', dong: [] };
 const web2 = webMoPhong(DHd, hn, thu), R2 = c.dbkMoPhong_(c.dbkGiau_(c.dhDocDon_(false)), { ma: '(thử) X', tab: 'OEM', thieu: 250, dl: '2026-12-20', bac: 2 }, cs);
 ok(web2['(thử) X|OEM'] && R2.m['(thử) X|OEM'].eta === web2['(thử) X|OEM'], 'đơn thử 250 sp (như "Thử nhận đơn"): ngày xong trùng web ' + web2['(thử) X|OEM'], [web2['(thử) X|OEM'], R2.m['(thử) X|OEM']]);
+/* 07/12 (chủ dự án): tính theo PCS + dành trước công suất cho Lẻ + POD dự kiến (TB 10 ngày làm, gồm đơn đặt chủ nhật) */
+{ const LD = cs.leDK || {}, le = ['WEB LẺ ĐƠN THƯỜNG', 'WEB LẺ CUSTOM', 'POD-A.BÁCH'];
+  let tp = 0; DHd.don.forEach(o => { if (le.indexOf(o.tab) >= 0 && o.ngayDat >= '2026-11-05' && o.ngayDat < '2026-11-17') tp += o.sl * c.dhPcsDong_(o); });   // pcs/sp theo phân loại (cùng quy tắc Lệnh sản xuất)
+  ok(cs.pcs === 600 && LD.tu === '2026-11-05' && LD.den === '2026-11-16' && LD.nNgay === 10, 'công suất mặc định 600 pcs/ngày; cửa sổ 10 ngày làm 05/11 → 16/11 (bỏ chủ nhật 08, 15 khi đếm, đơn đặt chủ nhật vẫn cộng)', LD);
+  ok(LD.tongPcs === tp && LD.pcs === Math.round(tp / 10), 'dự báo = tổng pcs Lẻ + POD đặt trong cửa sổ (' + tp + ') ÷ 10 = ' + LD.pcs + ' pcs/ngày', [LD.tongPcs, tp]);
+  ok(R.sp === 600 && R.le === LD.pcs, 'máy chủ dùng 600 pcs, dành trước ' + R.le);
+  const P = c.PropertiesService.getScriptProperties(), goc = P.getProperty('DH_LE_DK'), to = Object.assign({}, LD, { pcs: 300 }); P.setProperty('DH_LE_DK', JSON.stringify(to));
+  const cs2 = c.dhCongSuat_(), D2 = c.__goi('layDonHangXuong', own, true), w2 = webMoPhong(D2, hn, null), R2b = c.dbkMoPhong_(c.dbkGiau_(c.dhDocDon_(false)), null, cs2), k2 = Object.keys(w2);
+  ok(cs2.leDK.pcs === 300 && k2.every(z => (R2b.m[z] || {}).eta === w2[z]), 'dành trước 300 pcs: máy chủ vẫn trùng web 100%');
+  ok(k2.some(z => /\|(KHO|DEALER|OEM)$/.test(z) && w2[z] > web[z]) && k2.every(z => !web[z] || !w2[z] || w2[z] >= web[z] || /WEB|POD/.test(z)), 'dành trước nhiều hơn → đơn Kho / Dealer / OEM xong muộn hơn (không đơn nào sớm đi)');
+  P.setProperty('DH_LE_DK', goc);
+  let rL = c.__goi('luuCongSuat', own, { sp: 300, pcs: 500, nghi: [], lam: [] }); ok(rL.ok && rL.cs.pcs === 500 && rL.cs.sp === 300 && /500 pcs/.test(rL.msg), 'lưu công suất 500 pcs/ngày (mục tiêu Đóng gói 300 sp giữ riêng)', rL);
+  rL = c.__goi('luuCongSuat', own, { sp: 300, nghi: [], lam: [] }); ok(rL.ok && rL.cs.pcs === 500, 'web cũ không gửi pcs → giữ số pcs đã lưu', rL.cs && rL.cs.pcs);
+  ok(!c.__goi('luuCongSuat', own, { sp: 300, pcs: 0 }).ok && !c.__goi('luuCongSuat', gd, { sp: 300, pcs: 700 }).ok, 'pcs = 0 bị chặn; người không phải chủ sở hữu không lưu được');
+  rL = c.__goi('luuCongSuat', own, { sp: 300, pcs: 600, nghi: [], lam: [] }); ok(rL.ok && rL.cs.pcs === 600, 'trả lại 600 pcs'); }
 ok(R.cong2('2026-11-21') === '2026-11-25', '+2 ngày làm việc bỏ qua chủ nhật 22/11 + ngày nghỉ 24/11 (Ngày Văn hóa VN): 21/11 → 25/11', R.cong2('2026-11-21'));
 ok(R.cong2('2026-11-20') === '2026-11-23', '20/11 → 23/11 (bỏ chủ nhật 22, không có ngày lễ chen)', R.cong2('2026-11-20'));
 

@@ -3,6 +3,7 @@
 Nhóm: Chung · Cập nhật 31/10/2026
 Liên quan: [[Lần dán lên Apps Script]] · [[Quyết định của chủ dự án]] · [[00 Mục lục]]
 
+- **07/12 – Công suất pcs + dành trước đơn Lẻ + POD:** sau 2-CAP-NHAT.bat → Ctrl+F5 → Đơn hàng › ⚙ Công suất: kiểm ô **Công suất tính deadline (pcs/ngày)** (mặc định 600 – sửa nếu xưởng làm được số khác, bấm Lưu) và dòng "Dành trước mỗi ngày cho đơn Lẻ + POD…" (dữ liệu 05/12 ra ~70 pcs/ngày). Ngày dự kiến của mọi đơn sẽ đổi so với trước (đang tính 300 sp/ngày).
 - **07/12 – Ô ngày điện thoại:** sau 2-CAP-NHAT.bat, trên điện thoại kéo trang xuống để tải lại (hoặc đóng mở lại), mở Hàng lẻ › Giao nhận theo ngày: ô ngày chỉ còn 1 dòng dd/mm/yyyy. Còn chồng thì gửi ảnh + tên trình duyệt.
 - **07/12 – Tài khoản Bán hàng + C077:** sau 2-CAP-NHAT.bat: (1) tạo 3 tài khoản Bán hàng cho 3 bạn làm với khách: **Nhân sự › Bộ phận ngoài SX › Tạo tài khoản Bán hàng** (các tài khoản Bán hàng sẵn có c163, c278, c420, c003 cũng thấy tab Hàng lẻ + POD chỉ xem); (2) nhờ anh Hiếu (phogd2) Ctrl+F5 – 5 tab đã ẩn, Đơn hàng chỉ xem. Ngày "Dự kiến Đóng gói nhận" chỉ tính được khi Hoàn thiện **quét tem nhận**.
 - **05/12 tối – Email 7h30 so với hôm trước:** sau 2-CAP-NHAT.bat, sáng thứ 2 (07/12) mail đầu tiên có thể báo "chưa có số hôm trước" nếu web chưa chạy lượt cập nhật nào hôm nay; từ hôm sau sẽ có phần so sánh. Muốn có ngay: mở web → Đơn hàng → Sản xuất → Công suất & deadline → ⚙ → Gửi thử (lưu số hôm nay). – [[KPI Báo cáo tháng]]
